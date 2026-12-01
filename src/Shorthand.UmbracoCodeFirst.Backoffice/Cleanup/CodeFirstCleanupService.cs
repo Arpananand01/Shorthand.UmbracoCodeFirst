@@ -101,8 +101,8 @@ internal sealed class CodeFirstCleanupService(
         var removed = new List<CodeFirstCleanupItem>();
         var failed = new List<CodeFirstCleanupFailure>();
 
+        // Compositions and members go first so obsolete types are no longer referenced when deleted.
         foreach(var item in preview.Items
-                // Compositions and members go first so obsolete types are no longer referenced when deleted.
                 .OrderBy(item => item.Kind is "Composition" or "Property" or "Group" or "Tab" ? 0 : 1)
                 .ThenBy(item => item.ParentAlias, StringComparer.Ordinal)
                 .ThenBy(item => item.Alias, StringComparer.Ordinal)) {
