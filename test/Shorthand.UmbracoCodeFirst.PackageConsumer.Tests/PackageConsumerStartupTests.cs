@@ -125,11 +125,15 @@ public class PackageConsumerStartupTests : IDisposable {
             stateKey = new Upgrader(plan).StateValueKey;
             finalState = plan.FinalState;
 
+            // Rewind to a state from Umbraco 18.1 whose remaining migrations are idempotent, which forces an
+            // upgrade on the next start. Umbraco 19 still includes it in its plan; if a future Umbraco major
+            // drops it, pick a newer state with idempotent remaining migrations.
+            const string rewoundState = "{6FE4656E-8B8D-452F-AE2A-438A615B61BC}";
+            plan.Transitions.ShouldContainKey(rewoundState, "The Umbraco upgrade plan no longer contains the rewound migration state.");
+
             var scopes = restarted.Services.GetRequiredService<ICoreScopeProvider>();
             using var scope = scopes.CreateCoreScope();
-            // This state precedes Umbraco 18.1's idempotent final migration.
-            restarted.Services.GetRequiredService<IKeyValueService>().SetValue(
-                stateKey, "{6FE4656E-8B8D-452F-AE2A-438A615B61BC}");
+            restarted.Services.GetRequiredService<IKeyValueService>().SetValue(stateKey, rewoundState);
             scope.Complete();
         }
 

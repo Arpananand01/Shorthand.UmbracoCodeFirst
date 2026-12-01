@@ -36,6 +36,7 @@ const kindLocalizationKeys: Record<string, string> = {
   Property: "codeFirst_kindProperty",
   Group: "codeFirst_kindGroup",
   Tab: "codeFirst_kindTab",
+  Composition: "codeFirst_kindComposition",
 };
 
 @customElement("shorthand-code-first-view")

@@ -24,7 +24,13 @@ The service can remove:
 - owned Data Types no longer present in the generated registry;
 - owned Document Types no longer present in the generated registry;
 - direct properties on owned Document Types that are no longer declared;
-- empty obsolete direct groups and tabs on owned Document Types.
+- empty obsolete direct groups and tabs on owned Document Types;
+- compositions that code-first added to an owned Document Type and that are no longer declared
+  with `UCFComposite`. Removing a composition also deletes the content stored in the composition's
+  properties on every item of that type, so synchronization leaves this to cleanup.
+
+Compositions and members are removed before obsolete types are deleted, so a composition type that
+was removed from code is no longer in use when its own deletion is attempted.
 
 Properties, groups and tabs that come from a composition are excluded. An obsolete group is only
 removed after its obsolete direct properties have been removed and it has no remaining properties.

@@ -65,7 +65,7 @@ export default {
     cleanupButton: "Rensa inaktuella objekt",
     cleanupHeadline: "Rensa inaktuella Code First-objekt",
     cleanupDescription:
-      "Följande objekt ägs av Code First men deklareras inte längre av de aktuella C#-modellerna. Granska listan noggrant innan du fortsätter. Åtgärden kan inte ångras.",
+      "Följande objekt ägs av Code First men deklareras inte längre av de aktuella C#-modellerna. Om en komposition tas bort raderas även innehållet som lagrats i dess egenskaper. Granska listan noggrant innan du fortsätter. Åtgärden kan inte ångras.",
     cleanupItemCount: "{0} objekt kommer att tas bort.",
     cleanupNothing: "Inga inaktuella objekt hittades.",
     cleanupCancel: "Avbryt",
@@ -84,6 +84,7 @@ export default {
     kindProperty: "Egenskap",
     kindGroup: "Grupp",
     kindTab: "Flik",
+    kindComposition: "Komposition",
     parent: "Överordnad",
     settings: "Inställningar",
     icon: "Ikon",

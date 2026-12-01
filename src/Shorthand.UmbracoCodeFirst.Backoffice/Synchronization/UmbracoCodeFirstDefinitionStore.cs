@@ -342,7 +342,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
             await ApplyCollectionAsync(created, definition);
 
-            ApplyCompositions(created, definition);
+            ApplyCompositions(created, definition, ownedCompositionAliases: null, out _);
 
             ApplyAllowedChildren(created, definition.Settings, contentTypeService.Get);
 
@@ -372,24 +372,18 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         changed |= ApplyTypeSettings(contentType, definition.Settings);
         changed |= ApplyAllowedChildren(contentType, definition.Settings, contentTypeService.Get);
         changed |= ApplyPropertyGroups(contentType, definition);
-        changed |= ApplyCompositions(contentType, definition, ownership?.CompositionAliases ?? legacyCompositions);
+        changed |= ApplyCompositions(contentType, definition, ownership?.CompositionAliases ?? legacyCompositions, out var ownedCompositions);
         changed |= await ApplyTemplatesAsync(contentType, definition.Settings);
         changed |= await ApplyGroupsAndPropertiesAsync(contentType, definition);
 
         if(!changed) {
-            ownershipStore.Set(
-                definition.Alias,
-                contentType.Key,
-                definition.CompositionAliases ?? []);
+            ownershipStore.Set(definition.Alias, contentType.Key, ownedCompositions);
 
             return SynchronizationStatus.Unchanged;
         }
 
         var result = await UpdateContentTypeAsync(contentType);
-        ownershipStore.Set(
-            definition.Alias,
-            contentType.Key,
-            definition.CompositionAliases ?? []);
+        ownershipStore.Set(definition.Alias, contentType.Key, ownedCompositions);
 
         return result;
     }
@@ -656,28 +650,33 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             .Where(segment => segment is not "." and not "..");
     }
 
+    /// <summary>
+    /// Adds declared compositions. Compositions that code-first owns but that are no longer declared are kept,
+    /// because removing a composition deletes the stored values of its properties (Umbraco 19+). They stay in
+    /// <paramref name="ownedAliases"/> so the explicit cleanup action can list and remove them.
+    /// </summary>
     private bool ApplyCompositions(
             IContentType contentType,
             CodeFirstDefinition definition,
-            IReadOnlyList<string>? ownedCompositionAliases = null) {
+            IReadOnlyList<string>? ownedCompositionAliases,
+            out IReadOnlyList<string> ownedAliases) {
         var changed = false;
         var desiredAliases = definition.CompositionAliases ?? [];
         var desired = desiredAliases.ToHashSet(StringComparer.Ordinal);
-        var owned = (ownedCompositionAliases ?? []).ToHashSet(StringComparer.Ordinal);
+        var previouslyOwned = (ownedCompositionAliases ?? []).ToHashSet(StringComparer.Ordinal);
 
-        foreach(var existingAlias in contentType.CompositionAliases().ToArray()) {
-            if(desired.Contains(existingAlias)
-                || !owned.Contains(existingAlias)) {
-                continue;
-            }
-
-            contentType.RemoveContentType(existingAlias);
-            logger.LogDebug(
-                "Removing owned composition {CompositionAlias} from document type {DefinitionAlias}",
-                existingAlias,
+        var obsoleteAliases = contentType.CompositionAliases()
+            .Where(alias => previouslyOwned.Contains(alias) && !desired.Contains(alias))
+            .OrderBy(alias => alias, StringComparer.Ordinal)
+            .ToArray();
+        foreach(var obsoleteAlias in obsoleteAliases) {
+            logger.LogInformation(
+                "Composition {CompositionAlias} is no longer declared on document type {DefinitionAlias}; it is kept until it is removed with the code-first cleanup action",
+                obsoleteAlias,
                 definition.Alias);
-            changed = true;
         }
+
+        ownedAliases = [.. desiredAliases, .. obsoleteAliases];
 
         foreach(var compositionAlias in desiredAliases) {
             var composition = contentTypeService.Get(compositionAlias);

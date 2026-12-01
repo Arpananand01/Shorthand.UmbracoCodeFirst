@@ -43,13 +43,13 @@ documentation](https://docs.umbraco.com/umbraco-cms/model-your-content/property-
 When an editor has confusing historical aliases, its stable catalog ID and display name preserve
 the documented distinction.
 
-For Umbraco 18.3.1, Code Editor uses the `Umbraco.Plain.String` schema with the
+Since Umbraco 18.3.1 (including Umbraco 19), Code Editor uses the `Umbraco.Plain.String` schema with the
 `Umb.PropertyEditorUi.CodeEditor` UI. `CodeEditor.Configuration.Height` is an integer number of
 pixels; configurations using the previous string property must change, for example, `"600"` to
 `600`. References to the previous `Umbraco.CodeEditor` schema alias should use
 `Umbraco.Plain.String` instead.
 
-Umbraco 18.3.1 offers these Code Editor languages: `csharp`, `css`, `html`, `javascript`,
+Umbraco 18.3.1 and 19 offer these Code Editor languages: `csharp`, `css`, `html`, `javascript`,
 `json`, `markdown`, `razor`, and `typescript`. Use the constants in
 `Shorthand.UmbracoCodeFirst.PropertyEditors.UmbracoCodeEditorLanguages`:
 
@@ -125,7 +125,7 @@ legacy string values in `CodeFirstEditorConfiguration` remain supported.
 ## Block editors
 
 The Block List, Block Grid, Single Block and Rich Text/Tiptap configuration classes support typed
-block definitions for Umbraco 18.3.1. Reference a code-first element by its CLR model type or its
+block definitions for Umbraco 18.3.1 and later. Reference a code-first element by its CLR model type or its
 generated alias. Content and settings references must resolve to owned code-first element types.
 
 ```csharp
@@ -217,7 +217,7 @@ public sealed class ArticleRichTextConfiguration : UmbracoEditors.RichTextEditor
 
 Tiptap's configuration class starts with Umbraco's default toolbar, extensions, image size, and
 overlay size. `TiptapToolbar`, `TiptapExtension`, and `TiptapStatusbar` in
-`Shorthand.UmbracoCodeFirst.PropertyEditors` provide the built-in aliases from Umbraco 18.3.2;
+`Shorthand.UmbracoCodeFirst.PropertyEditors` provide the built-in aliases from Umbraco 19;
 custom or version-specific aliases remain ordinary strings. Some toolbar and statusbar items
 require specific extensions: for example, `TiptapStatusbar.WordCount` requires
 `TiptapExtension.WordCount`, which is not enabled by default.

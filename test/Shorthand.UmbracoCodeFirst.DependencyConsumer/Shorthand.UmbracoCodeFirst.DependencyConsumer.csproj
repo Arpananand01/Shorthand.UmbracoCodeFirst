@@ -7,14 +7,16 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Explicitly selecting these packages is the purpose of this consumer. -->
     <NoWarn>$(NoWarn);NU1510</NoWarn>
+    <!-- Umbraco 19 RC3 + .NET SDK 11.0.100 static asset compression failure; see PackageConsumer.Tests. -->
+    <CompressionEnabled>false</CompressionEnabled>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Shorthand.UmbracoCodeFirst" Version="$(CodeFirstPackageVersion)" />
     <PackageReference Include="Shorthand.UmbracoCodeFirst.SourceGenerators" Version="$(CodeFirstPackageVersion)" />
     <PackageReference Include="Shorthand.UmbracoCodeFirst.Analyzers" Version="$(CodeFirstPackageVersion)" />
-    <PackageReference Include="Umbraco.Cms" Version="18.3.2" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Umbraco.Cms" Version="$(ConsumerUmbracoVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="$(ConsumerOpenApiVersion)" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="$(ConsumerExtensionsPackageVersion)" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="$(ConsumerPackageVersion)" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="$(ConsumerPackageVersion)" />

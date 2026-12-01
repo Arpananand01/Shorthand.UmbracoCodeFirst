@@ -5,6 +5,8 @@ $config = Join-Path $root 'test\Shorthand.UmbracoCodeFirst.PackageConsumer.Tests
 $feed = Join-Path $root 'artifacts\package-consumer-feed'
 $version = "0.0.2-dependencies-$([Guid]::NewGuid().ToString('N'))"
 $sdk10Directory = Join-Path ([System.IO.Path]::GetTempPath()) "codefirst-sdk10-$([Guid]::NewGuid().ToString('N'))"
+$umbracoMajor = (dotnet msbuild (Join-Path $root 'src\Shorthand.UmbracoCodeFirst.Core\Shorthand.UmbracoCodeFirst.Core.csproj') '-getProperty:UmbracoMajor').Trim()
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($umbracoMajor)) { throw 'Could not determine UmbracoMajor.' }
 $packages = @('Shorthand.UmbracoCodeFirst.Core', 'Shorthand.UmbracoCodeFirst.Backoffice', 'Shorthand.UmbracoCodeFirst', 'Shorthand.UmbracoCodeFirst.SourceGenerators', 'Shorthand.UmbracoCodeFirst.Analyzers')
 New-Item -ItemType Directory -Force -Path $feed | Out-Null
 New-Item -ItemType Directory -Path $sdk10Directory | Out-Null
@@ -23,6 +25,12 @@ try {
             if ($entry.Count -ne 1) { throw "Expected one nuspec in $name." }
             $reader = [System.IO.StreamReader]::new($entry[0].Open())
             try { [xml]$nuspec = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            if ($name -in @('Shorthand.UmbracoCodeFirst.SourceGenerators', 'Shorthand.UmbracoCodeFirst.Analyzers')) {
+                # Analyzer-only packages must be development dependencies without dependency groups, or
+                # NuGet lists them as regular netstandard2.0 libraries.
+                if ($nuspec.package.metadata.developmentDependency -ne 'true') { throw "$name is not marked as a development dependency." }
+                if ($null -ne $nuspec.package.metadata.dependencies) { throw "$name declares a dependencies element." }
+            }
             $dependencies = @($nuspec.package.metadata.dependencies.group.dependency | Where-Object { $_.id })
             foreach ($dependency in $dependencies) {
                 if ($dependency.id -match '^(Microsoft|System)\.' -and
@@ -38,7 +46,7 @@ try {
                 'Shorthand.UmbracoCodeFirst' { @($ids | Where-Object { $_ -notin @('Shorthand.UmbracoCodeFirst.Core', 'Shorthand.UmbracoCodeFirst.Backoffice') }) }
                 'Shorthand.UmbracoCodeFirst.Backoffice' { @($ids | Where-Object { $_ -in @('Umbraco.Cms.Web.Website', 'Microsoft.Extensions.Http.Resilience', 'Microsoft.Extensions.Logging.Abstractions') }) }
                 'Shorthand.UmbracoCodeFirst.SourceGenerators' { @($ids | Where-Object { $_ -match '^Microsoft\.(CodeAnalysis|Extensions\.Logging)' }) }
-                'Shorthand.UmbracoCodeFirst.Analyzers' { @($ids | Where-Object { $_ -match '^Microsoft\.(CodeAnalysis|Extensions\.Logging)' }) }
+                'Shorthand.UmbracoCodeFirst.Analyzers' { $ids }
                 default { @() }
             })
             if ($unexpected.Count -ne 0) { throw "$name has unexpected dependencies: $($unexpected -join ', ')" }
@@ -47,12 +55,22 @@ try {
         }
     }
 
-    foreach ($case in @(
-        @{ Framework = 'net10.0'; Version = '10.0.15'; ExtensionsVersion = '10.11.0' },
-        @{ Framework = 'net11.0'; Version = '10.0.15'; ExtensionsVersion = '10.11.0' },
-        @{ Framework = 'net11.0'; Version = '11.0.0'; ExtensionsVersion = '11.0.0' }
-    )) {
-        $properties = @("-p:CodeFirstPackageVersion=$version", "-p:ConsumerTargetFramework=$($case.Framework)", "-p:ConsumerPackageVersion=$($case.Version)", "-p:ConsumerExtensionsPackageVersion=$($case.ExtensionsVersion)")
+    # Consumer cases per Umbraco version line: the lowest Microsoft/System versions the line supports, plus
+    # newer framework/package combinations, to prove the packages don't pin Microsoft/System upper bounds.
+    $cases = switch ($umbracoMajor) {
+        '18' { @(
+            @{ Framework = 'net10.0'; Version = '10.0.15'; ExtensionsVersion = '10.11.0'; Umbraco = '18.3.2'; OpenApi = '10.0.15' },
+            @{ Framework = 'net11.0'; Version = '10.0.15'; ExtensionsVersion = '10.11.0'; Umbraco = '18.3.2'; OpenApi = '10.0.15' },
+            @{ Framework = 'net11.0'; Version = '11.0.0'; ExtensionsVersion = '11.0.0'; Umbraco = '18.3.2'; OpenApi = '10.0.15' }
+        ) }
+        '19' { @(
+            @{ Framework = 'net11.0'; Version = '11.0.0'; ExtensionsVersion = '11.0.0'; Umbraco = '19.0.0-rc3'; OpenApi = '11.0.0' }
+        ) }
+        default { throw "No dependency consumer cases for Umbraco $umbracoMajor." }
+    }
+
+    foreach ($case in $cases) {
+        $properties = @("-p:CodeFirstPackageVersion=$version", "-p:ConsumerTargetFramework=$($case.Framework)", "-p:ConsumerPackageVersion=$($case.Version)", "-p:ConsumerExtensionsPackageVersion=$($case.ExtensionsVersion)", "-p:ConsumerUmbracoVersion=$($case.Umbraco)", "-p:ConsumerOpenApiVersion=$($case.OpenApi)")
         if ($case.Framework -eq 'net10.0') { Push-Location $sdk10Directory }
         try {
             dotnet restore $fixture --configfile $config @properties --verbosity quiet
