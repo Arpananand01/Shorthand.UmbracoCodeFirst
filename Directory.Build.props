@@ -1,9 +1,38 @@
 <Project>
+  <!--
+    Umbraco version line. Every build targets exactly one Umbraco major; override with -p:UmbracoMajor=NN.
+    The major selects the target framework, the Umbraco/Microsoft package versions (Directory.Packages.props)
+    and the package version, so packages are published as e.g. 19.x for Umbraco 19.
+    To add a version line: add a PropertyGroup below and matching ItemGroups in Directory.Packages.props.
+  -->
+  <PropertyGroup>
+    <UmbracoMajor Condition="'$(UmbracoMajor)' == ''">19</UmbracoMajor>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(UmbracoMajor)' == '18'">
+    <!-- Not built in CI; kept as a template and to verify that the version switch works. -->
+    <UmbracoTargetFramework>net10.0</UmbracoTargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(UmbracoMajor)' == '19'">
+    <UmbracoTargetFramework>net11.0</UmbracoTargetFramework>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      UMBRACO_NN for the targeted major plus cumulative UMBRACO_NN_OR_GREATER symbols (like NET8_0_OR_GREATER).
+      Keep version-specific #if blocks small and isolated; see CLAUDE.md.
+    -->
+    <DefineConstants>$(DefineConstants);UMBRACO_$(UmbracoMajor)</DefineConstants>
+    <DefineConstants Condition="'$(UmbracoMajor)' &gt;= '18'">$(DefineConstants);UMBRACO_18_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(UmbracoMajor)' &gt;= '19'">$(DefineConstants);UMBRACO_19_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
   <PropertyGroup>
     <!-- Solution settings -->
-    <VersionPrefix>0.0.3</VersionPrefix>
+    <VersionPrefix>$(UmbracoMajor).0.0</VersionPrefix>
     <LangVersion>latest</LangVersion>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFramework>$(UmbracoTargetFramework)</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <UserSecretsId>8194eee2-e420-419b-bffe-03607e917acd</UserSecretsId>
@@ -44,5 +73,9 @@
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
     <RestoreLockedMode Condition="'$(TF_BUILD)' == 'True' Or '$(CI)' == 'true'">false</RestoreLockedMode>
   </PropertyGroup>
+
+  <Target Name="ValidateUmbracoMajor" BeforeTargets="CollectPackageReferences;Build" Condition="'$(UmbracoTargetFramework)' == ''">
+    <Error Text="Unsupported UmbracoMajor '$(UmbracoMajor)'. Add a version line in Directory.Build.props and Directory.Packages.props." />
+  </Target>
 
 </Project>

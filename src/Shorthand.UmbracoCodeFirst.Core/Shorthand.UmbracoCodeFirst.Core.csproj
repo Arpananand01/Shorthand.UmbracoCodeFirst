@@ -11,7 +11,9 @@
     <Compile Remove="GeneratedSources/**/*" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="!$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+    <!-- Part of the shared framework from .NET 11 (referencing it there fails with NU1510). -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 
   <ItemGroup>

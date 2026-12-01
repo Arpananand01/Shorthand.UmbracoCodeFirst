@@ -65,6 +65,27 @@ public class StartupSynchronizationHandlerTests {
         }
     }
 
+#if UMBRACO_19_OR_GREATER
+    // Umbraco 19 changed the default Models Builder mode to Nothing (umbraco/Umbraco-CMS#23756).
+    [Fact]
+    public async Task HandleAsync_DefaultModelsBuilderMode_DoesNotWarn_Async() {
+        // Arrange
+        var logger = new FakeLogger<StartupSynchronizationHandler>();
+        var settings = new ModelsBuilderSettings();
+        var handler = new StartupSynchronizationHandler(
+            A.Fake<ICodeFirstSynchronizer>(),
+            new ConfigurationBuilder().Build(),
+            Options.Create(settings),
+            logger);
+
+        // Act
+        await handler.HandleAsync(new UmbracoApplicationStartingNotification(RuntimeLevel.Install, false), TestContext.Current.CancellationToken);
+
+        // Assert
+        settings.ModelsMode.ShouldBe("Nothing");
+        logger.Collector.GetSnapshot().ShouldNotContain(entry => entry.Level == LogLevel.Warning);
+    }
+#else
     [Fact]
     public async Task HandleAsync_DefaultModelsBuilderMode_Warns_Async() {
         // Arrange
@@ -84,4 +105,5 @@ public class StartupSynchronizationHandlerTests {
         logger.Collector.GetSnapshot().Single(entry => entry.Level == LogLevel.Warning)
             .Message.ShouldContain("InMemoryAuto");
     }
+#endif
 }

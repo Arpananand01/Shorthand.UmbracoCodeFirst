@@ -89,7 +89,9 @@ try {
     }
     dotnet test $fixture --configuration Release --no-restore "-p:CodeFirstPackageVersion=$version" '-p:CodeFirstSplitConsumer=true'
     if ($LASTEXITCODE -ne 0) { throw "Split package consumer test failed with exit code $LASTEXITCODE." }
-    $publishDirectory = Join-Path (Split-Path $fixture -Parent) 'bin\Release\net11.0\publish'
+    $targetFramework = (dotnet msbuild $fixture "-p:CodeFirstPackageVersion=$version" '-getProperty:TargetFramework').Trim()
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($targetFramework)) { throw "Could not determine the package consumer target framework." }
+    $publishDirectory = Join-Path (Split-Path $fixture -Parent) "bin\Release\$targetFramework\publish"
     New-Item -ItemType Directory -Force -Path $publishDirectory | Out-Null
     dotnet publish $fixture --configuration Release --no-restore "-p:CodeFirstPackageVersion=$version" '-p:CodeFirstSplitConsumer=true' '-p:IsPublishable=true' --verbosity quiet
     if ($LASTEXITCODE -ne 0) { throw "Split package consumer publish failed with exit code $LASTEXITCODE." }
