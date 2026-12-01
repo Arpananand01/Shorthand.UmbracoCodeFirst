@@ -19,9 +19,13 @@ updates:
     schedule:
       interval: "daily"
     open-pull-requests-limit: 5
-    # Keep the repository's .NET 10 dependencies on 10.x while allowing minor,
-    # patch and security updates. Package consumers may still choose newer versions.
+    # Majors are tied to the Umbraco version line (UmbracoMajor in Directory.Build.props and the
+    # per-line blocks in Directory.Packages.props): Umbraco 19 pairs with .NET/Microsoft 11.x. Moving to a new
+    # Umbraco or .NET major is a deliberate version-line change, so Dependabot only proposes minor, patch and
+    # security updates. Package consumers may still choose newer versions.
     ignore:
+      - dependency-name: "Umbraco.Cms*"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.AspNetCore.OpenApi"
         update-types: ["version-update:semver-major"]
       - dependency-name: "Microsoft.Extensions.Diagnostics.Testing"
@@ -39,6 +43,9 @@ updates:
       - dependency-name: "System.Text.Json"
         update-types: ["version-update:semver-major"]
     groups:
+      umbraco:
+        patterns:
+          - "Umbraco.Cms*"
       roslynator:
         patterns:
           - "Roslynator*"

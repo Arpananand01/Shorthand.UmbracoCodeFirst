@@ -82,7 +82,7 @@
   </ItemGroup>
   <ItemGroup Condition="'$(UmbracoMajor)' == '19'">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="[11.0.0,12.0.0)" />
-    <!-- TODO: raise the lower bound to 19.0.0 once Umbraco 19 is released (target 2026-12-10). -->
+    <!-- 19.0.0-rc3 is the supported minimum so sites can run the release candidate; the range also accepts 19.0.0 GA and later 19.x. -->
     <PackageVersion Include="Umbraco.Cms.Api.Common" Version="[19.0.0-rc3, 20.0.0)" />
     <PackageVersion Include="Umbraco.Cms.Api.Management" Version="[19.0.0-rc3, 20.0.0)" />
     <PackageVersion Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="[19.0.0-rc3, 20.0.0)" />
