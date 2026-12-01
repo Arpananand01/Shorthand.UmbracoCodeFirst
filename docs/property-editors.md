@@ -37,7 +37,7 @@ value limits in range objects, so the catalog uses keys for them:
 | Editors | Properties | Stored as |
 | ------- | ---------- | --------- |
 | Integer, Decimal | `Min`, `Max` | `validationRange.min`, `validationRange.max` |
-| Slider | `Minimum`, `Maximum` | `validationRange.min`, `validationRange.max` |
+| Slider, Range Slider | `Minimum`, `Maximum` | `validationRange.min`, `validationRange.max` |
 | Repeatable textstrings, Block List, Block Grid | `MinItems`, `MaxItems` | `validationLimit.min`, `validationLimit.max` |
 | Multi URL Picker, multiple document/member pickers, Multi Node Tree Picker | `MinNumber`, `MaxNumber` | `validationLimit.min`, `validationLimit.max` |
 
@@ -47,6 +47,10 @@ keys stay in the stored configuration but have no effect.
 
 An entry may also set `obsoleteMessage`; the generated `UmbracoEditors.<Editor>` class is then
 marked `[Obsolete]` with that message, so consuming code gets a compiler warning.
+
+Umbraco 19 also added two editors that are separate schemas rather than UI variants: `DropdownSingle`
+(`Umbraco.DropDown.Single`, publishes a `string`) and `SliderRange` (`Umbraco.Slider.Range`, publishes
+`Range<decimal>`, with `MinimumRange` for the smallest allowed span).
 
 Every catalog entry generates a `Configuration` base class with nullable setters, including entries
 whose configuration array is empty. A consuming project derives from that class, sets the desired

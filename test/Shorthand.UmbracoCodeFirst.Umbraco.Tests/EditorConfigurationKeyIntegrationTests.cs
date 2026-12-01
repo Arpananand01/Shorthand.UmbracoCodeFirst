@@ -23,6 +23,7 @@ public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fi
         { UmbracoEditors.Integer.Alias, typeof(IntegerConfiguration), UmbracoEditors.Integer.UiAlias, "validationRange", """{"max":5,"min":1}""" },
         { UmbracoEditors.Decimal.Alias, typeof(DecimalConfiguration), UmbracoEditors.Decimal.UiAlias, "validationRange", """{"max":9.5,"min":0.5}""" },
         { UmbracoEditors.Slider.Alias, typeof(SliderConfiguration), UmbracoEditors.Slider.UiAlias, "validationRange", """{"max":10,"min":2}""" },
+        { UmbracoEditors.SliderRange.Alias, typeof(SliderRangeConfiguration), UmbracoEditors.SliderRange.UiAlias, "validationRange", """{"max":20,"min":5}""" },
         { UmbracoEditors.RepeatableTextstrings.Alias, typeof(RepeatableTextstringsConfiguration), UmbracoEditors.RepeatableTextstrings.UiAlias, "validationLimit", """{"max":4,"min":1}""" },
         { UmbracoEditors.MultiUrlPicker.Alias, typeof(MultiUrlPickerConfiguration), UmbracoEditors.MultiUrlPicker.UiAlias, "validationLimit", """{"max":3,"min":1}""" },
         { UmbracoEditors.DocumentPickerMultiple.Alias, typeof(DocumentPickerMultipleConfiguration), UmbracoEditors.DocumentPickerMultiple.UiAlias, "validationLimit", """{"max":2,"min":1}""" },
@@ -119,6 +120,28 @@ public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fi
         services.GetRequiredService<IDataTypeService>().ValidateConfigurationData(dataType).ShouldBeEmpty();
     }
 
+    [Fact]
+    public async Task ApplyAsync_SingleDropdown_IsCreatedWithItems_Async() {
+        // Arrange
+        if(!fixture.IsEnabled) {
+            throw SkipException.ForSkip("Umbraco integration tests are disabled.");
+        }
+
+        using var scope = fixture.Services.CreateScope();
+        var services = scope.ServiceProvider;
+
+        // Act
+        var dataType = await ApplyAsync(
+            services.GetRequiredService<ICodeFirstDefinitionStore>(), services, "integrationKeysSingleDropdown",
+            UmbracoEditors.DropdownSingle.Alias, UmbracoEditors.DropdownSingle.UiAlias, typeof(DropdownSingleConfiguration),
+            TestContext.Current.CancellationToken);
+
+        // Assert
+        dataType.EditorAlias.ShouldBe("Umbraco.DropDown.Single");
+        JsonSerializer.Serialize(dataType.ConfigurationData["items"]).ShouldBe("""["Red","Green"]""");
+        services.GetRequiredService<IDataTypeService>().ValidateConfigurationData(dataType).ShouldBeEmpty();
+    }
+
     private static async Task<IDataType> ApplyAsync(
             ICodeFirstDefinitionStore store,
             IServiceProvider services,
@@ -161,6 +184,20 @@ public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fi
             Minimum = 2;
             Maximum = 10;
             Step = 1;
+        }
+    }
+
+    private sealed class SliderRangeConfiguration : UmbracoEditors.SliderRange.Configuration {
+        public SliderRangeConfiguration() {
+            Minimum = 5;
+            Maximum = 20;
+            MinimumRange = 1;
+        }
+    }
+
+    private sealed class DropdownSingleConfiguration : UmbracoEditors.DropdownSingle.Configuration {
+        public DropdownSingleConfiguration() {
+            Items = JsonSerializer.SerializeToElement(new[] { "Red", "Green" });
         }
     }
 

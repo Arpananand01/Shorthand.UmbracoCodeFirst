@@ -106,7 +106,7 @@ public class UmbracoEditorGeneratorTests {
         var editors = document.RootElement.GetProperty("editors");
 
         // Assert
-        editors.GetArrayLength().ShouldBe(42);
+        editors.GetArrayLength().ShouldBe(44);
         editors.EnumerateArray().ShouldAllBe(editor =>
             editor.GetProperty("configuration").GetProperty("properties").ValueKind
                 == JsonValueKind.Array);
@@ -173,7 +173,7 @@ public class UmbracoEditorGeneratorTests {
         var normalizedSource = generatedSource.ReplaceLineEndings("\n");
         normalizedSource.ShouldContain("[global::System.Obsolete(\"The multi node tree picker is deprecated in Umbraco 19");
         normalizedSource.ShouldContain("public const string UiAlias = \"Umb.PropertyEditorUi.ContentPicker\";");
-        foreach(var editorName in new[] { "DocumentPickerMultiple", "MemberPickerMultiple", "MediaPickerSingle", "UrlPickerSingle" }) {
+        foreach(var editorName in new[] { "DocumentPickerMultiple", "MemberPickerMultiple", "MediaPickerSingle", "UrlPickerSingle", "DropdownSingle", "SliderRange" }) {
             generatedTypes.ShouldContain(type => type.Identifier.ValueText == editorName);
         }
 
