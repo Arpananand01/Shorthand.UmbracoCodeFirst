@@ -1,0 +1,13 @@
+{
+  "name": "shorthand-umbraco-code-first-openapi-generator",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Isolated tooling for generating the backoffice API client. @hey-api/openapi-ts needs the TypeScript 6 compiler API, which TypeScript 7 (used by the client itself) no longer exposes.",
+  "dependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
+    "chalk": "^6.0.1",
+    "node-fetch": "^3.3.2",
+    "typescript": "6.0.3"
+  }
+}

@@ -50,7 +50,14 @@ npm install
 npm test      # Vitest
 npm run build
 npm run watch # Development mode
+
+# Regenerate the API client in src/api after changing the backoffice controllers.
+# Needs the site running (aspire run); the generator lives in scripts/openapi with its own
+# TypeScript 6 install because @hey-api/openapi-ts cannot use TypeScript 7.
+npm run generate-client
 ```
+
+The backoffice OpenAPI document (`/umbraco/openapi/shorthandumbracocodefirstbackoffice.json`) includes endpoints whose API explorer group is `Constants.ApiName`; keep new controllers in that group.
 
 ## Local Development
 

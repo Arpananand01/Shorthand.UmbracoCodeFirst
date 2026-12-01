@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import fetch from 'node-fetch';
 import chalk from 'chalk';
 import { createClient, defaultPlugins } from '@hey-api/openapi-ts';
@@ -9,7 +11,7 @@ const openApiUrl = process.argv[2];
 if (openApiUrl === undefined) {
   console.error(chalk.red(`ERROR: Missing URL to OpenAPI spec`));
   console.error(`Please provide the URL to the OpenAPI spec as the first argument found in ${chalk.yellow('package.json')}`);
-  console.error(`Example: node generate-openapi.js ${chalk.yellow('https://localhost:5000/umbraco/openapi/REPLACE_ME.json')}`);
+  console.error(`Example: node scripts/openapi/generate-openapi.js ${chalk.yellow('https://localhost:44363/umbraco/openapi/REPLACE_ME.json')}`);
   process.exit();
 }
 
@@ -33,7 +35,8 @@ fetch(openApiUrl).then(async (response) => {
 
   await createClient({
     input: openApiUrl,
-    output: 'src/api',
+    // Relative to the client folder, independent of the working directory.
+    output: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/api'),
     plugins: [
       // Spread defaults so future @hey-api/openapi-ts additions come along automatically,
       // but filter out @hey-api/sdk because we override its responseStyle below.
