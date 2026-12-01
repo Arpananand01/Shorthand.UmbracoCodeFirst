@@ -155,6 +155,11 @@ The catalog changed with these editors: `DocumentPicker.Configuration` no longer
 `Umb.PropertyEditorUi.ContentPicker` UI, and `StartNode` (raw JSON tree source) replaces its
 `DynamicRoot` property.
 
+Settings that Umbraco 19 does not have were removed instead of being silently ignored:
+`UserPicker.Configuration` has no settings (`MinNumber`, `MaxNumber` and `Multiple` are gone),
+`Tags.Configuration` keeps only `Group` and `StorageType`, and `MultiUrlPicker.Configuration`
+replaces `AllowSameWindow` with `AllowCultureSpecificDocumentLinks`.
+
 ## Element Picker
 
 `UmbracoEditors.ElementPicker.Configuration` accepts `MinNumber`, `MaxNumber`, and `Filter`.
