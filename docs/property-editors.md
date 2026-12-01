@@ -28,6 +28,26 @@ without referencing Umbraco runtime assemblies.
 Each configuration property also requires a non-empty `comment`, emitted as the generated
 property's XML documentation summary. Comments are plain text; XML-sensitive characters are escaped.
 
+A property is written to the Data Type configuration under its camelCase name unless it declares a
+`key`: a dot-separated JSON path such as `validationLimit.min`. The generator emits
+`[CodeFirstConfigurationKey("validationLimit.min")]` on the property, and
+`CodeFirstEditorConfiguration.FromType` writes the value at that path. Umbraco 19 stores item and
+value limits in range objects, so the catalog uses keys for them:
+
+| Editors | Properties | Stored as |
+| ------- | ---------- | --------- |
+| Integer, Decimal | `Min`, `Max` | `validationRange.min`, `validationRange.max` |
+| Slider | `Minimum`, `Maximum` | `validationRange.min`, `validationRange.max` |
+| Repeatable textstrings, Block List, Block Grid | `MinItems`, `MaxItems` | `validationLimit.min`, `validationLimit.max` |
+| Multi URL Picker, multiple document/member pickers, Multi Node Tree Picker | `MinNumber`, `MaxNumber` | `validationLimit.min`, `validationLimit.max` |
+
+Earlier versions wrote these as top-level keys (`min`, `minNumber`, `minItems`, ...), which
+Umbraco 19 ignores. The next synchronization adds the range keys to existing Data Types; the old
+keys stay in the stored configuration but have no effect.
+
+An entry may also set `obsoleteMessage`; the generated `UmbracoEditors.<Editor>` class is then
+marked `[Obsolete]` with that message, so consuming code gets a compiler warning.
+
 Every catalog entry generates a `Configuration` base class with nullable setters, including entries
 whose configuration array is empty. A consuming project derives from that class, sets the desired
 values in a constructor, and passes the derived type through `UCFDataType.ConfigurationType`. This
@@ -35,8 +55,10 @@ keeps editor options discoverable while allowing the catalog to remain the singl
 
 Compatibility diagnostics are conservative. Scalar and string collection editors are checked
 directly; nullable values are accepted. Media Picker checks the supported media shapes and, when
-statically known, selection multiplicity. Other Umbraco return types are treated as compatible when
-the catalog cannot safely resolve the consuming type.
+statically known, selection multiplicity. Editors returning a collection of Umbraco types (such as
+the multiple document and member pickers) require an enumerable property, without checking the
+element type. Other Umbraco return types are treated as compatible when the catalog cannot safely
+resolve the consuming type.
 
 The catalog currently follows the [Umbraco built-in property editor
 documentation](https://docs.umbraco.com/umbraco-cms/model-your-content/property-editors/built-in-umbraco-property-editors).
@@ -100,6 +122,38 @@ when multiplicity cannot be established statically, including externally managed
 This replaces the former Media Picker `MinNumber`, `MaxNumber`, raw JSON `Crops` and `StartNode`
 members. Use `ValidationLimit`, typed `Crops` and `StartNodeId` instead. Raw
 `UCFDataType.ConfigurationJson` remains available.
+
+## Document, member, media and URL pickers (Umbraco 19)
+
+Umbraco 19 deprecates the Multi Node Tree Picker (`Umbraco.MultiNodeTreePicker`, catalog
+`UmbracoEditors.ContentPicker`) and replaces it with dedicated pickers. The Umbraco types behind it
+are scheduled for removal in Umbraco 22. Existing Multi Node Tree Picker Data Types keep working,
+but the editor is hidden from the backoffice editor picker, and `UmbracoEditors.ContentPicker` is
+marked `[Obsolete]`.
+
+| Need | Catalog class | Editor alias | Published value |
+| ---- | ------------- | ------------ | --------------- |
+| One document | `DocumentPicker` | `Umbraco.ContentPicker` | `IPublishedContent` |
+| Several documents | `DocumentPickerMultiple` | `Umbraco.DocumentPicker.Multiple` | `IEnumerable<IPublishedContent>` |
+| One member | `MemberPicker` | `Umbraco.MemberPicker` | `IPublishedContent` |
+| Several members | `MemberPickerMultiple` | `Umbraco.MemberPicker.Multiple` | `IEnumerable<IPublishedContent>` |
+| One media item | `MediaPickerSingle` | `Umbraco.MediaPicker.Single` | `MediaWithCrops` |
+| Several media items | `MediaPicker` | `Umbraco.MediaPicker3` | `IEnumerable<MediaWithCrops>` |
+| Elements | `ElementPicker` | `Umbraco.ElementPicker` | elements collection |
+| One URL | `UrlPickerSingle` | `Umbraco.UrlPicker.Single` | `Link` |
+
+Document pickers accept `AllowedContentTypes` (comma-separated Document Type keys), `StartNodeId`,
+`DynamicRoot` and `IgnoreUserStartNodes`; the multiple picker adds `MinNumber`/`MaxNumber`. Member
+pickers accept `Filter` (comma-separated Member Type keys); the multiple picker adds
+`MinNumber`/`MaxNumber`. `MediaPickerSingle.Configuration` has the Media Picker settings below
+except `Multiple` and `ValidationLimit`.
+
+The catalog changed with these editors: `DocumentPicker.Configuration` no longer has `MinNumber`,
+`MaxNumber` or `Filter` (use `AllowedContentTypes`, or `DocumentPickerMultiple` for limits), and
+`MemberPicker.Configuration` no longer has `MinNumber`, `MaxNumber` or `Multiple` (use
+`MemberPickerMultiple`). The Multi Node Tree Picker entry now uses its own
+`Umb.PropertyEditorUi.ContentPicker` UI, and `StartNode` (raw JSON tree source) replaces its
+`DynamicRoot` property.
 
 ## Element Picker
 

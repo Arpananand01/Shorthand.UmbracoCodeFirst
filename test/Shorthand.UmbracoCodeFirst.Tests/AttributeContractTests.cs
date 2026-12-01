@@ -189,6 +189,32 @@ public class AttributeContractTests {
     }
 
     [Fact]
+    public void CodeFirstEditorConfiguration_FromType_KeyAttribute_WritesValuesAtNestedPath() {
+        // Act
+        var configuration = CodeFirstEditorConfiguration.FromType(typeof(TestRangeConfiguration), "Umbraco.Integer");
+
+        // Assert
+        configuration.Json.ShouldBe("""{"step":2,"validationRange":{"max":10,"min":1}}""");
+    }
+
+    [Fact]
+    public void CodeFirstEditorConfiguration_FromType_KeyAttributeWithUnsetValue_OmitsIt() {
+        // Act
+        var configuration = CodeFirstEditorConfiguration.FromType(typeof(TestMaximumOnlyConfiguration), "Umbraco.Integer");
+
+        // Assert
+        configuration.Json.ShouldBe("""{"validationRange":{"max":10}}""");
+    }
+
+    [Fact]
+    public void CodeFirstEditorConfiguration_FromType_KeyAttributeTargetAlreadySet_Throws() {
+        // Act & Assert
+        Should.Throw<InvalidOperationException>(() =>
+                CodeFirstEditorConfiguration.FromType(typeof(TestConflictingRangeConfiguration), "Umbraco.Integer"))
+            .Message.ShouldContain("validationRange.min");
+    }
+
+    [Fact]
     public void CodeFirstEditorConfiguration_FromType_SerializesMediaPickerSettings() {
         // Act
         var configuration = CodeFirstEditorConfiguration.FromType(
@@ -353,6 +379,32 @@ public class AttributeContractTests {
 
     private sealed class TestTextConfiguration : CodeFirstEditorConfigurationDefinition {
         public int? MaxChars { get; set; } = 255;
+    }
+
+    private sealed class TestRangeConfiguration : CodeFirstEditorConfigurationDefinition {
+        [CodeFirstConfigurationKey("validationRange.min")]
+        public int? Min { get; set; } = 1;
+
+        [CodeFirstConfigurationKey("validationRange.max")]
+        public int? Max { get; set; } = 10;
+
+        public int? Step { get; set; } = 2;
+    }
+
+    private sealed class TestMaximumOnlyConfiguration : CodeFirstEditorConfigurationDefinition {
+        [CodeFirstConfigurationKey("validationRange.min")]
+        public int? Min { get; set; }
+
+        [CodeFirstConfigurationKey("validationRange.max")]
+        public int? Max { get; set; } = 10;
+    }
+
+    private sealed class TestConflictingRangeConfiguration : CodeFirstEditorConfigurationDefinition {
+        [CodeFirstConfigurationKey("validationRange.min")]
+        public int? Min { get; set; } = 1;
+
+        [CodeFirstConfigurationKey("validationRange.min")]
+        public int? Minimum { get; set; } = 2;
     }
 
     private sealed class TestMediaPickerConfiguration : UmbracoEditors.MediaPicker.Configuration {
