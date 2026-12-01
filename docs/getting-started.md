@@ -4,9 +4,10 @@
 
 - .NET SDK 11.0.100 (`global.json`), `net11.0`
 - Umbraco 19 (use the 19.x Code First packages; the package major matches the Umbraco major)
-- The consuming project references `Shorthand.UmbracoCodeFirst`, the source generator and the
-  analyzers (in this repository the sample site does this with project references), and the
-  `Shorthand.UmbracoCodeFirst.Backoffice` project for synchronization and the backoffice page.
+- The site references the `Shorthand.UmbracoCodeFirst` package, which brings everything else:
+  Core, the Backoffice synchronization and page, the source generator and the analyzers
+  (`dotnet add package Shorthand.UmbracoCodeFirst`). A separate models project references the same
+  package. In this repository the sample site uses project references instead.
 
 Declaration classes must be `partial` and the code-first properties must be `partial` properties
 (the generator supplies their implementation).

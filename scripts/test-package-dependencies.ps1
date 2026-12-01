@@ -43,13 +43,22 @@ try {
 
             $ids = @($dependencies | ForEach-Object { $_.id })
             $unexpected = @(switch ($name) {
-                'Shorthand.UmbracoCodeFirst' { @($ids | Where-Object { $_ -notin @('Shorthand.UmbracoCodeFirst.Core', 'Shorthand.UmbracoCodeFirst.Backoffice') }) }
+                'Shorthand.UmbracoCodeFirst' { @($ids | Where-Object { $_ -notin @('Shorthand.UmbracoCodeFirst.Core', 'Shorthand.UmbracoCodeFirst.Backoffice', 'Shorthand.UmbracoCodeFirst.SourceGenerators', 'Shorthand.UmbracoCodeFirst.Analyzers') }) }
                 'Shorthand.UmbracoCodeFirst.Backoffice' { @($ids | Where-Object { $_ -in @('Umbraco.Cms.Web.Website', 'Microsoft.Extensions.Http.Resilience', 'Microsoft.Extensions.Logging.Abstractions') }) }
                 'Shorthand.UmbracoCodeFirst.SourceGenerators' { @($ids | Where-Object { $_ -match '^Microsoft\.(CodeAnalysis|Extensions\.Logging)' }) }
                 'Shorthand.UmbracoCodeFirst.Analyzers' { $ids }
                 default { @() }
             })
             if ($unexpected.Count -ne 0) { throw "$name has unexpected dependencies: $($unexpected -join ', ')" }
+            if ($name -eq 'Shorthand.UmbracoCodeFirst') {
+                # Installing the wrapper alone must bring the generator and analyzers, including their analyzer
+                # and buildTransitive assets, so those dependencies must not exclude anything.
+                foreach ($id in @('Shorthand.UmbracoCodeFirst.SourceGenerators', 'Shorthand.UmbracoCodeFirst.Analyzers')) {
+                    $dependency = @($dependencies | Where-Object { $_.id -eq $id })
+                    if ($dependency.Count -ne 1) { throw "$name does not depend on $id." }
+                    if (-not [string]::IsNullOrEmpty($dependency[0].exclude)) { throw "$name excludes $($dependency[0].exclude) from $id." }
+                }
+            }
         } finally {
             $zip.Dispose()
         }

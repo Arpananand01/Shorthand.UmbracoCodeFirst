@@ -3,7 +3,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $fixture = Join-Path $root 'test\Shorthand.UmbracoCodeFirst.PackageConsumer.Tests\Shorthand.UmbracoCodeFirst.PackageConsumer.Tests.csproj'
 $feed = Join-Path $root 'artifacts\package-consumer-feed'
 $version = "0.0.2-fixture-$([Guid]::NewGuid().ToString('N'))"
-$packages = @('Shorthand.UmbracoCodeFirst.Core', 'Shorthand.UmbracoCodeFirst.Backoffice', 'Shorthand.UmbracoCodeFirst', 'Shorthand.UmbracoCodeFirst.SourceGenerators')
+$packages = @('Shorthand.UmbracoCodeFirst.Core', 'Shorthand.UmbracoCodeFirst.Backoffice', 'Shorthand.UmbracoCodeFirst', 'Shorthand.UmbracoCodeFirst.SourceGenerators', 'Shorthand.UmbracoCodeFirst.Analyzers')
 New-Item -ItemType Directory -Force -Path $feed | Out-Null
 
 try {
