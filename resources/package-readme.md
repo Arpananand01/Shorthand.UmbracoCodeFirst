@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/karl-sjogren/Shorthand.UmbracoCodeFirst/develop/resources/logo.svg" alt="Umbraco Code First logo" width="240">
+![Umbraco Code First logo](https://raw.githubusercontent.com/karl-sjogren/Shorthand.UmbracoCodeFirst/develop/resources/logo.svg)
 
 # Umbraco CodeFirst
 
