@@ -16,7 +16,7 @@
 
 ## Declared and synchronized
 
-The Umbraco adapter applies these settings where the Umbraco 18.3 API exposes them directly:
+The Umbraco adapter applies these settings where the Umbraco 19 API exposes them directly:
 
 - `DefaultTemplateAlias` and `AllowedTemplateAliases` for Document Types
 - `AllowedChildAliases` for Document, Media and Member Types
@@ -37,7 +37,8 @@ collection layouts and the workspace icon, name and content-first settings are n
 - Persisting the synchronization report across restarts
 - Per-property/group ownership markers (cleanup currently treats direct structure on an owned
   type as code-first-managed)
-- Multi-version support: the code targets Umbraco 18.3 and .NET 10 only
+- One Umbraco major per package version: 19.x targets Umbraco 19 on .NET 11 only (see
+  [Umbraco version lines](development.md#umbraco-version-lines))
 
 ## Known behaviours worth knowing
 
@@ -50,7 +51,7 @@ collection layouts and the workspace icon, name and content-first settings are n
 - A Document Type that already exists without the marker is skipped, not adopted.
 - Analyzer help links point at the `feature/initial-implementation` branch until merged.
 
-## Backoffice parity gaps (Umbraco 18)
+## Backoffice parity gaps (reviewed against Umbraco 18)
 
 ### Document Type settings
 

@@ -61,6 +61,7 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
                 var uiAlias = GetString(editor, "uiAlias");
                 var returnType = GetString(editor, "returnType");
                 var documentationUrl = GetString(editor, "documentationUrl");
+                var obsoleteMessage = GetString(editor, "obsoleteMessage");
                 if(new[] { id, name, description, alias, uiAlias, returnType, documentationUrl }
                     .Any(static value => string.IsNullOrWhiteSpace(value))) {
                     return MetadataResult.Failure("Every editor metadata entry must define all required fields.");
@@ -83,7 +84,8 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
                     uiAlias!,
                     returnType!,
                     documentationUrl!,
-                    configurationProperties));
+                    configurationProperties,
+                    string.IsNullOrWhiteSpace(obsoleteMessage) ? null : obsoleteMessage));
             }
 
             var duplicate = entries
@@ -142,6 +144,10 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
             builder.AppendLine($"    /// <summary>{EscapeXml(editor.Description)}</summary>");
             builder.AppendLine($"    /// <remarks><see href=\"{editor.DocumentationUrl}\">Documentation</see></remarks>");
             builder.AppendLine($"    {_generatedCodeAttribute}");
+            if(editor.ObsoleteMessage is not null) {
+                builder.AppendLine($"    [global::System.Obsolete(\"{EscapeString(editor.ObsoleteMessage)}\")]");
+            }
+
             builder.AppendLine($"    public static class {className} {{");
             builder.AppendLine($"        public const string Alias = \"{EscapeString(editor.Alias)}\";");
             builder.AppendLine($"        public const string UiAlias = \"{EscapeString(editor.UiAlias)}\";");
@@ -172,6 +178,7 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
         var baseType = editorId switch {
             "richTextEditor" => "CodeFirstRichTextEditorConfigurationDefinition",
             "mediaPicker" => "CodeFirstMediaPickerConfigurationDefinition",
+            "mediaPickerSingle" => "CodeFirstSingleMediaPickerConfigurationDefinition",
             "blockList" or "blockGrid" or "singleBlock" => "CodeFirstBlockEditorConfigurationDefinition",
             _ => "CodeFirstEditorConfigurationDefinition",
         };
@@ -188,6 +195,11 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
             }
 
             builder.AppendLine("            /// </summary>");
+            if(property.Key is not null) {
+                builder.AppendLine(
+                    $"            [global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstConfigurationKey(\"{EscapeString(property.Key)}\")]");
+            }
+
             builder.AppendLine($"            public {property.CSharpType}? {property.Name} {{ get; set; }}");
         }
 
@@ -241,7 +253,13 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
                 _ => throw new JsonException(
                     $"Configuration property '{name}' on editor '{editorId}' uses unsupported type '{type}'."),
             };
-            result.Add(new ConfigurationPropertyMetadata(name!, csharpType, comment!));
+            var key = GetString(property, "key");
+            if(key is not null && !IsValidKeyPath(key)) {
+                throw new JsonException(
+                    $"Configuration property '{name}' on editor '{editorId}' has an invalid key '{key}'; use a dot-separated path of JSON property names.");
+            }
+
+            result.Add(new ConfigurationPropertyMetadata(name!, csharpType, comment!, key));
         }
 
         var duplicate = result
@@ -254,6 +272,12 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
 
         return result;
     }
+
+    private static bool IsValidKeyPath(string key) =>
+        key.Split('.').All(static segment =>
+            segment.Length > 0
+            && char.IsLetter(segment[0])
+            && segment.All(static character => char.IsLetterOrDigit(character)));
 
     private static string EscapeString(string value) =>
         value.Replace("\\", "\\\\").Replace("\"", "\\\"");
@@ -272,7 +296,8 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
             string uiAlias,
             string returnType,
             string documentationUrl,
-            IReadOnlyList<ConfigurationPropertyMetadata> configurationProperties) {
+            IReadOnlyList<ConfigurationPropertyMetadata> configurationProperties,
+            string? obsoleteMessage) {
             Id = id;
             Name = name;
             Description = description;
@@ -281,6 +306,7 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
             ReturnType = returnType;
             DocumentationUrl = documentationUrl;
             ConfigurationProperties = configurationProperties;
+            ObsoleteMessage = obsoleteMessage;
         }
 
         public string Id { get; }
@@ -291,18 +317,25 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
         public string ReturnType { get; }
         public string DocumentationUrl { get; }
         public IReadOnlyList<ConfigurationPropertyMetadata> ConfigurationProperties { get; }
+
+        /// <summary>When set, the generated editor class is marked <c>[Obsolete]</c> with this message.</summary>
+        public string? ObsoleteMessage { get; }
     }
 
     private sealed class ConfigurationPropertyMetadata {
-        public ConfigurationPropertyMetadata(string name, string cSharpType, string comment) {
+        public ConfigurationPropertyMetadata(string name, string cSharpType, string comment, string? key) {
             Name = name;
             CSharpType = cSharpType;
             Comment = comment;
+            Key = key;
         }
 
         public string Name { get; }
         public string CSharpType { get; }
         public string Comment { get; }
+
+        /// <summary>Optional JSON path the value is written to instead of the camelCase property name.</summary>
+        public string? Key { get; }
     }
 
     private sealed class MetadataResult {

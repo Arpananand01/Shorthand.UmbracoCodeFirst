@@ -124,7 +124,7 @@ internal static class CodeFirstStatusMapping {
     private static string GetFolder(CodeFirstDefinition definition) {
         if(definition.Kind == CodeFirstDefinitionKind.Template && !string.IsNullOrWhiteSpace(definition.TemplateViewPath)) {
             var path = definition.TemplateViewPath.Replace('\\', '/');
-            var separator = path.LastIndexOf('/');
+            var separator = path.LastIndexOf("/", StringComparison.Ordinal);
             return separator > 0 ? path[..separator] : "/";
         }
 

@@ -7,17 +7,14 @@
     "watch": "tsc && vite build --watch",
     "build": "tsc && vite build",
     "test": "vitest run",
-    "generate-client": "node scripts/generate-openapi.js https://localhost:5000/umbraco/openapi/shorthandumbracocodefirstbackoffice.json"
+    "generate-client": "npm ci --prefix scripts/openapi --no-audit --no-fund && node scripts/openapi/generate-openapi.js https://localhost:44363/umbraco/openapi/shorthandumbracocodefirstbackoffice.json"
   },
   "devDependencies": {
     "@codecov/vite-plugin": "^2.0.1",
-    "@hey-api/openapi-ts": "^0.99.0",
     "@types/node": "^26.6.6",
-    "@umbraco-cms/backoffice": "^18.3.1",
+    "@umbraco-cms/backoffice": "^19.0.0-rc3",
     "@vitest/coverage-v8": "^5.1.0",
-    "chalk": "^6.0.1",
     "cross-env": "^10.1.0",
-    "node-fetch": "^3.3.2",
     "typescript": "^7.0.2",
     "vite": "^8.3.7",
     "vitest": "^5.1.0"

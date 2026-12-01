@@ -2,11 +2,12 @@
 
 ## Requirements
 
-- .NET SDK 10.0.403 (`global.json`), `net10.0`
-- Umbraco 18.3
-- The consuming project references `Shorthand.UmbracoCodeFirst`, the source generator and the
-  analyzers (in this repository the sample site does this with project references), and the
-  `Shorthand.UmbracoCodeFirst.Backoffice` project for synchronization and the backoffice page.
+- .NET SDK 11.0.100 (`global.json`), `net11.0`
+- Umbraco 19 (use the 19.x Code First packages; the package major matches the Umbraco major)
+- The site references the `Shorthand.UmbracoCodeFirst` package, which brings everything else:
+  Core, the Backoffice synchronization and page, the source generator and the analyzers
+  (`dotnet add package Shorthand.UmbracoCodeFirst`). A separate models project references the same
+  package. In this repository the sample site uses project references instead.
 
 Declaration classes must be `partial` and the code-first properties must be `partial` properties
 (the generator supplies their implementation).
@@ -26,8 +27,13 @@ to avoid conflicts with generated code-first models:
 }
 ```
 
-The package logs a startup warning when the effective Models Builder mode is not `Nothing`,
-including when it comes from the Umbraco default or an environment-specific override.
+Umbraco 19 defaults to `Nothing`, so this only matters when a configuration file or environment
+override sets another mode. The package logs a startup warning when the effective Models Builder
+mode is not `Nothing`.
+
+With Umbraco 19 RC builds and .NET SDK 11.0.100, building any Umbraco site can fail in the static
+web asset `ApplyCompressionNegotiation` task ("Endpoints not found for related asset"). Until this
+is fixed upstream, set `<CompressionEnabled>false</CompressionEnabled>` in the site project.
 
 Keep `RazorCompileOnBuild` and `RazorCompileOnPublish` enabled in the web project. Explicitly
 setting either to `false` produces build warnings UCFB001 and UCFB002 respectively. Disabling

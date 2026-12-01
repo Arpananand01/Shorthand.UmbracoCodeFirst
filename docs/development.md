@@ -13,13 +13,26 @@ Warnings are errors and code style is enforced in builds (`Directory.Build.props
 managed centrally in `Directory.Packages.props`; the solution file is `.slnx`. CI
 (`.github/workflows/build.yml`) restores, builds and tests with coverage.
 
+## Umbraco version lines
+
+Each build targets one Umbraco major through the `UmbracoMajor` MSBuild property in
+`Directory.Build.props` (default `19`). It selects the target framework, the Umbraco and Microsoft
+package versions in `Directory.Packages.props`, the `UMBRACO_NN` / `UMBRACO_NN_OR_GREATER`
+compilation symbols and the package version, so the packages ship as `19.x` for Umbraco 19.
+Override it with `-p:UmbracoMajor=NN` or an `UmbracoMajor` environment variable (the package
+scripts pick that up too). Only the default line is built in CI; the `18` line (`net10.0`) is kept
+as a template for adding a line. To add a line, add a `PropertyGroup` in `Directory.Build.props`,
+matching `ItemGroup`s in `Directory.Packages.props`, consumer cases in
+`scripts/test-package-dependencies.ps1`, and a CI matrix entry.
+
 The packaged dependency contract can be checked with `pwsh -File scripts/test-package-dependencies.ps1`
-after a solution restore. It packs all published packages and exercises isolated .NET 10 and 11
-consumers with their respective SDKs.
-The fixture uses ASP.NET Core OpenAPI 10 on both frameworks: Umbraco 18 depends on its
-registration internals, which changed in OpenAPI 11. Other tested Microsoft and System dependencies
-can resolve to version 11. The package ranges permit later versions where possible but do not imply
-that future major versions have been runtime-tested.
+after a solution restore. It packs all published packages, checks that they do not put upper bounds
+on Microsoft and System dependencies (except `Microsoft.AspNetCore.OpenApi`, whose registration
+internals Umbraco depends on per ASP.NET Core major) and that the analyzer package carries no
+dependencies, then builds and runs an isolated consumer for each case of the active version line.
+The analyzer compiles against System.Text.Json 10.0.15 on every line so it loads in older compiler
+hosts. The package ranges permit later versions where possible but do not imply that future major
+versions have been runtime-tested.
 
 ## Analyzer release tracking
 

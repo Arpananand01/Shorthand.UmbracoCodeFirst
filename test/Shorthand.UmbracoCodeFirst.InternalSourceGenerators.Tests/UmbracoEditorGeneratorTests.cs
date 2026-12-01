@@ -106,7 +106,7 @@ public class UmbracoEditorGeneratorTests {
         var editors = document.RootElement.GetProperty("editors");
 
         // Assert
-        editors.GetArrayLength().ShouldBe(38);
+        editors.GetArrayLength().ShouldBe(44);
         editors.EnumerateArray().ShouldAllBe(editor =>
             editor.GetProperty("configuration").GetProperty("properties").ValueKind
                 == JsonValueKind.Array);
@@ -168,6 +168,22 @@ public class UmbracoEditorGeneratorTests {
         richTextConfiguration.Members.OfType<PropertyDeclarationSyntax>()
             .Select(property => property.Identifier.ValueText)
             .ShouldNotContain(name => name == "Extensions" || name == "MaxImageSize" || name == "OverlaySize");
+
+        // Umbraco 19: the Multi Node Tree Picker is deprecated and limits are stored in range objects.
+        var normalizedSource = generatedSource.ReplaceLineEndings("\n");
+        normalizedSource.ShouldContain("[global::System.Obsolete(\"The multi node tree picker is deprecated in Umbraco 19");
+        normalizedSource.ShouldContain("public const string UiAlias = \"Umb.PropertyEditorUi.ContentPicker\";");
+        foreach(var editorName in new[] { "DocumentPickerMultiple", "MemberPickerMultiple", "MediaPickerSingle", "UrlPickerSingle", "DropdownSingle", "SliderRange" }) {
+            generatedTypes.ShouldContain(type => type.Identifier.ValueText == editorName);
+        }
+
+        generatedTypes.Single(type => type.Identifier.ValueText == "MediaPickerSingle")
+            .Members.OfType<ClassDeclarationSyntax>().Single().BaseList.ShouldNotBeNull().Types.Single().ToString()
+            .ShouldBe("global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstSingleMediaPickerConfigurationDefinition");
+        normalizedSource.ShouldContain(
+            "[global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstConfigurationKey(\"validationRange.min\")]\n            public int? Min { get; set; }");
+        normalizedSource.ShouldContain(
+            "[global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstConfigurationKey(\"validationLimit.max\")]\n            public int? MaxNumber { get; set; }");
     }
 
     [Fact]
@@ -260,6 +276,68 @@ public class UmbracoEditorGeneratorTests {
         diagnostics.ShouldContain(diagnostic =>
             diagnostic.Id == "UCF200"
             && diagnostic.GetMessage().Contains("'comment'", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void GenerateEditorCatalog_PropertyKeyAndObsoleteMessage_EmitsAttributes() {
+        // Arrange
+        const string metadata = """
+            {
+              "editors": [{
+                "id": "integer",
+                "name": "Numeric",
+                "description": "An integer editor.",
+                "alias": "Umbraco.Integer",
+                "uiAlias": "Umb.PropertyEditorUi.Integer",
+                "returnType": "int",
+                "documentationUrl": "https://docs.umbraco.com/example",
+                "obsoleteMessage": "Use the \"other\" editor.",
+                "configuration": { "properties": [
+                  { "name": "Min", "type": "int", "comment": "Minimum.", "key": "validationRange.min" },
+                  { "name": "Step", "type": "int", "comment": "Step." }
+                ] }
+              }]
+            }
+            """;
+
+        // Act
+        var source = GenerateSource(metadata).ReplaceLineEndings("\n");
+
+        // Assert
+        source.ShouldContain("""    [global::System.Obsolete("Use the \"other\" editor.")]""" + "\n    public static class Integer {");
+        source.ShouldContain("""            [global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstConfigurationKey("validationRange.min")]""" + "\n            public int? Min { get; set; }");
+        CountOccurrences(source, "CodeFirstConfigurationKey").ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("validationRange.")]
+    [InlineData("validation range")]
+    [InlineData("1min")]
+    public void GenerateEditorCatalog_InvalidPropertyKey_ReportsDiagnostic(string key) {
+        // Arrange
+        var metadata = $$"""
+            {
+              "editors": [{
+                "id": "integer",
+                "name": "Numeric",
+                "description": "An integer editor.",
+                "alias": "Umbraco.Integer",
+                "uiAlias": "Umb.PropertyEditorUi.Integer",
+                "returnType": "int",
+                "documentationUrl": "https://docs.umbraco.com/example",
+                "configuration": { "properties": [{ "name": "Min", "type": "int", "comment": "Minimum.", "key": "{{key}}" }] }
+              }]
+            }
+            """;
+
+        // Act
+        var diagnostics = GenerateDiagnostics(metadata);
+
+        // Assert
+        diagnostics.ShouldContain(diagnostic =>
+            diagnostic.Id == "UCF200"
+            && diagnostic.GetMessage().Contains("invalid key", StringComparison.Ordinal));
     }
 
     private static string ReadCatalog() {

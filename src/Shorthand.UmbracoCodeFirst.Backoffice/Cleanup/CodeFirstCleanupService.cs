@@ -82,6 +82,7 @@ internal sealed class CodeFirstCleanupService(
                     && string.Equals(candidate.Alias, alias, StringComparison.OrdinalIgnoreCase));
 
             AddObsoleteMembers(items, documentType, definition);
+            AddObsoleteCompositions(items, documentType, definition);
         }
 
         foreach(var mediaType in mediaTypes) {
@@ -100,8 +101,9 @@ internal sealed class CodeFirstCleanupService(
         var removed = new List<CodeFirstCleanupItem>();
         var failed = new List<CodeFirstCleanupFailure>();
 
+        // Compositions and members go first so obsolete types are no longer referenced when deleted.
         foreach(var item in preview.Items
-                .OrderBy(item => item.Kind is "Property" or "Group" or "Tab" ? 0 : 1)
+                .OrderBy(item => item.Kind is "Composition" or "Property" or "Group" or "Tab" ? 0 : 1)
                 .ThenBy(item => item.ParentAlias, StringComparer.Ordinal)
                 .ThenBy(item => item.Alias, StringComparer.Ordinal)) {
             try {
@@ -192,6 +194,10 @@ internal sealed class CodeFirstCleanupService(
 
         if(item.ParentAlias is null) {
             return false;
+        }
+
+        if(item.Kind == "Composition") {
+            return await RemoveCompositionAsync(item.ParentAlias, item.Alias);
         }
 
         IContentTypeComposition? parent = item.ParentKind switch {
@@ -304,6 +310,56 @@ internal sealed class CodeFirstCleanupService(
                     ? null
                     : definition.Kind.ToString()));
         }
+    }
+
+    private void AddObsoleteCompositions(
+            ICollection<CodeFirstCleanupItem> items,
+            IContentType contentType,
+            CodeFirstDefinition definition) {
+        var owned = ownershipStore.Get(definition.Alias, contentType.Key)?.CompositionAliases;
+        if(owned is null) {
+            return;
+        }
+
+        var desired = (definition.CompositionAliases ?? []).ToHashSet(StringComparer.Ordinal);
+        foreach(var composition in contentType.ContentTypeComposition
+                    .Where(composition => owned.Contains(composition.Alias, StringComparer.Ordinal))
+                    .Where(composition => !desired.Contains(composition.Alias))
+                    .OrderBy(composition => composition.Alias, StringComparer.Ordinal)) {
+            items.Add(new(
+                "Composition",
+                composition.Alias,
+                composition.Name ?? composition.Alias,
+                definition.Alias));
+        }
+    }
+
+    /// <summary>
+    /// Removes an obsolete code-first composition. On Umbraco 19+ this also deletes the stored values of the
+    /// composition's properties, which is why it only happens through the explicit cleanup action.
+    /// </summary>
+    private async Task<bool> RemoveCompositionAsync(string documentTypeAlias, string compositionAlias) {
+        var contentType = contentTypeService.Get(documentTypeAlias);
+        var ownership = contentType is null ? null : ownershipStore.Get(documentTypeAlias, contentType.Key);
+        if(contentType is null
+            || ownership is null
+            || !ownership.CompositionAliases.Contains(compositionAlias, StringComparer.Ordinal)
+            || !contentType.ContentTypeCompositionExists(compositionAlias)) {
+            return false;
+        }
+
+        contentType.RemoveContentType(compositionAlias);
+        var result = await contentTypeService.UpdateAsync(contentType, UmbracoConstants.Security.SuperUserKey);
+        if(!result.Success) {
+            throw new InvalidOperationException(
+                $"Could not remove the composition '{compositionAlias}' from '{documentTypeAlias}': {result.Result}.");
+        }
+
+        ownershipStore.Set(
+            documentTypeAlias,
+            contentType.Key,
+            ownership.CompositionAliases.Where(alias => !string.Equals(alias, compositionAlias, StringComparison.Ordinal)));
+        return true;
     }
 
     private void AddTypeCleanupItems<T>(

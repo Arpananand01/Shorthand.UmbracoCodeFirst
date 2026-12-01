@@ -2,6 +2,11 @@
 
   <PropertyGroup>
     <IsIntegrationTestProject>true</IsIntegrationTestProject>
+    <!--
+      Umbraco 19 RC3 + .NET SDK 11.0.100 fail in ApplyCompressionNegotiation ("Endpoints not found for related asset")
+      for any site, independent of Code First. Re-check once Umbraco 19 is released.
+    -->
+    <CompressionEnabled>false</CompressionEnabled>
     <UmbracoCodeFirstGenerateTemplates Condition="'$(CodeFirstSplitConsumer)' == 'true'">false</UmbracoCodeFirstGenerateTemplates>
     <DefineConstants Condition="'$(CodeFirstSplitConsumer)' == 'true'">$(DefineConstants);CODEFIRST_SPLIT</DefineConstants>
   </PropertyGroup>
@@ -17,9 +22,7 @@
 
   <ItemGroup>
     <PackageVersion Include="Shorthand.UmbracoCodeFirst" Version="$(CodeFirstPackageVersion)" />
-    <PackageVersion Include="Shorthand.UmbracoCodeFirst.SourceGenerators" Version="$(CodeFirstPackageVersion)" />
     <PackageReference Include="Shorthand.UmbracoCodeFirst" />
-    <PackageReference Include="Shorthand.UmbracoCodeFirst.SourceGenerators" />
     <PackageReference Include="Testcontainers.MsSql" />
     <PackageReference Include="Umbraco.Cms" />
   </ItemGroup>

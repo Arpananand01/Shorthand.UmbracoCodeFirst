@@ -17,7 +17,7 @@ namespace Shorthand.UmbracoCodeFirst.Backoffice.Controllers;
 [ApiVersion("1.0")]
 [VersionedApiBackOfficeRoute("shorthandumbracocodefirstbackoffice")]
 [Authorize(Policy = AuthorizationPolicies.BackOfficeAccess)]
-[ApiExplorerSettings(GroupName = "Shorthand.UmbracoCodeFirst.Backoffice")]
+[ApiExplorerSettings(GroupName = Constants.ApiName)]
 public class ShorthandUmbracoCodeFirstBackofficeApiController : ShorthandUmbracoCodeFirstBackofficeApiControllerBase {
     [HttpGet("ping")]
     [ProducesResponseType<string>(StatusCodes.Status200OK)]

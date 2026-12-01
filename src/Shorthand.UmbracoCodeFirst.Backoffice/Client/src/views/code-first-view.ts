@@ -2,7 +2,11 @@ import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 import { umbOpenModal } from "@umbraco-cms/backoffice/modal";
 import { css, html, customElement, state } from "@umbraco-cms/backoffice/external/lit";
 import logoUrl from "../../../../../resources/logo.svg";
-import { client } from "../api/client.gen.js";
+import {
+  getShorthandumbracocodefirstbackofficeCleanupPreview,
+  getShorthandumbracocodefirstbackofficeStatus,
+  postShorthandumbracocodefirstbackofficeCleanup,
+} from "../api/sdk.gen.js";
 import type {
   CleanupResponse,
   CleanupResult,
@@ -36,6 +40,7 @@ const kindLocalizationKeys: Record<string, string> = {
   Property: "codeFirst_kindProperty",
   Group: "codeFirst_kindGroup",
   Tab: "codeFirst_kindTab",
+  Composition: "codeFirst_kindComposition",
 };
 
 @customElement("shorthand-code-first-view")
@@ -635,11 +640,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
 
   private async loadStatus(): Promise<void> {
     try {
-      const result = await client.get<StatusResponse>({
-        security: [{ scheme: "bearer", type: "http" }],
-        url: "/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/status",
-        throwOnError: false,
-      });
+      const result = await getShorthandumbracocodefirstbackofficeStatus({ throwOnError: false });
 
       const data = result.data as StatusResponse | undefined;
       const responseStatus = result.response?.status ?? 0;
@@ -662,11 +663,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
     this.cleanupError = undefined;
     this.cleanupResult = undefined;
     try {
-      const result = await client.get<CleanupResponse>({
-        security: [{ scheme: "bearer", type: "http" }],
-        url: "/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/cleanup-preview",
-        throwOnError: false,
-      });
+      const result = await getShorthandumbracocodefirstbackofficeCleanupPreview({ throwOnError: false });
       if (!result.response?.ok || !result.data) {
         throw new Error(
           this.localize.term(
@@ -696,11 +693,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
     this.cleanupRunning = true;
     this.cleanupError = undefined;
     try {
-      const result = await client.post<CleanupResult>({
-        security: [{ scheme: "bearer", type: "http" }],
-        url: "/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/cleanup",
-        throwOnError: false,
-      });
+      const result = await postShorthandumbracocodefirstbackofficeCleanup({ throwOnError: false });
       if (!result.response?.ok || !result.data) {
         throw new Error(
           this.localize.term(

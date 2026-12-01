@@ -4,7 +4,7 @@ import type { UmbInputDropdownListElement } from "@umbraco-cms/backoffice/compon
 import { css, customElement, html, state } from "@umbraco-cms/backoffice/external/lit";
 import type { PropertyValues } from "@umbraco-cms/backoffice/external/lit";
 import { UmbModalBaseElement } from "@umbraco-cms/backoffice/modal";
-import { client } from "../api/client.gen.js";
+import { getShorthandumbracocodefirstbackofficeGeneratedSourceById } from "../api/sdk.gen.js";
 import type { GeneratedSource } from "../types/code-first.types.js";
 import type { GeneratedSourceModalData } from "./generated-source-modal.token.js";
 
@@ -32,9 +32,8 @@ export default class ShorthandGeneratedSourceModalElement
     this.error = undefined;
     this.selectedIndex = 0;
     try {
-      const result = await client.get<GeneratedSource[]>({
-        security: [{ scheme: "bearer", type: "http" }],
-        url: `/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/generated-source/${encodeURIComponent(id)}`,
+      const result = await getShorthandumbracocodefirstbackofficeGeneratedSourceById({
+        path: { id },
         throwOnError: false,
       });
       if (!result.response?.ok || !result.data) {

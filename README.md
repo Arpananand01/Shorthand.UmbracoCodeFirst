@@ -108,8 +108,9 @@ configuration. The source generator also reports generator-specific errors docum
 
 ## Requirements
 
-- .NET SDK 10.0.403, selected by [`global.json`](global.json)
-- Umbraco CMS 18.3
+- .NET SDK 11.0.100, selected by [`global.json`](global.json)
+- Umbraco CMS 19 (packages are versioned per Umbraco major: 19.x targets Umbraco 19 on `net11.0`;
+  see [Umbraco version lines](docs/development.md#umbraco-version-lines))
 - Docker Desktop for the opt-in SQL-backed integration tests
 - Node.js and npm for the backoffice client
 

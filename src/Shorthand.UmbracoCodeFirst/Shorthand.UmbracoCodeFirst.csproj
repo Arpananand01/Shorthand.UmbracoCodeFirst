@@ -8,6 +8,18 @@
   <ItemGroup>
     <ProjectReference Include="..\Shorthand.UmbracoCodeFirst.Backoffice\Shorthand.UmbracoCodeFirst.Backoffice.csproj" />
     <ProjectReference Include="..\Shorthand.UmbracoCodeFirst.Core\Shorthand.UmbracoCodeFirst.Core.csproj" />
+    <!--
+      The generator and analyzers ship as package dependencies so installing this package is enough.
+      PrivateAssets="none" keeps their analyzers and buildTransitive props flowing to consumers (the default
+      would pack the dependency with exclude="Build,Analyzers"). NuGet only packs referenced projects as dependencies,
+      so ReferenceOutputAssembly must stay true; the wrapper has no code that uses them.
+    -->
+    <ProjectReference Include="..\Shorthand.UmbracoCodeFirst.SourceGenerators\Shorthand.UmbracoCodeFirst.SourceGenerators.csproj"
+                      Private="false"
+                      PrivateAssets="none" />
+    <ProjectReference Include="..\Shorthand.UmbracoCodeFirst.Analyzers\Shorthand.UmbracoCodeFirst.Analyzers.csproj"
+                      Private="false"
+                      PrivateAssets="none" />
   </ItemGroup>
 
   <ItemGroup>

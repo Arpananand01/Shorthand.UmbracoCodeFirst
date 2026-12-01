@@ -72,7 +72,7 @@ public class GeneratedDefinitionsRegistryTests {
         definition.EditorUiAlias.ShouldBe("Umb.PropertyEditorUi.Integer");
         definition.EditorConfiguration.ShouldNotBeNull();
         definition.EditorConfiguration.EditorId.ShouldBe("Umbraco.Integer");
-        definition.EffectiveConfigurationJson.ShouldBe("{\"max\":1000000,\"min\":0}");
+        definition.EffectiveConfigurationJson.ShouldBe("{\"validationRange\":{\"max\":1000000,\"min\":0}}");
     }
 
     [Fact]

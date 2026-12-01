@@ -23,9 +23,23 @@ internal static class EditorCompatibilityHelpers {
                 "System.Collections.Generic.IEnumerable<string>",
                 StringComparison.Ordinal)
                 => IsEnumerableOf(actual, SpecialType.System_String),
+            _ when returnType.StartsWith(
+                "System.Collections.Generic.IEnumerable<Umbraco.",
+                StringComparison.Ordinal)
+                => IsEnumerable(actual),
             _ => returnType.StartsWith("Umbraco.", StringComparison.Ordinal),
         };
     }
+
+    // Used for IEnumerable<Umbraco.*> return types: Umbraco element types are not always resolvable in the
+    // consuming compilation, so only the enumerable shape is checked.
+    private static bool IsEnumerable(ITypeSymbol type) =>
+        type.SpecialType != SpecialType.System_String
+        && (type is IArrayTypeSymbol
+            || type is INamedTypeSymbol namedType
+                && (namedType.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_IEnumerable_T
+                    || namedType.AllInterfaces.Any(static interfaceType =>
+                        interfaceType.OriginalDefinition.SpecialType == SpecialType.System_Collections_Generic_IEnumerable_T)));
 
     private static bool IsEnumerableOf(ITypeSymbol type, SpecialType elementType) =>
         type is IArrayTypeSymbol array && array.ElementType.SpecialType == elementType

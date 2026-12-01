@@ -14,7 +14,10 @@ public class ShorthandUmbracoCodeFirstBackofficeApiComposer : IComposer {
                 .WithTitle("Shorthand Umbraco Code First Backoffice Backoffice API")
                 .WithBackOfficeAuthentication()
                 .WithJsonOptions(UmbracoConstants.JsonOptionsNames.BackOffice)
-                .ConfigureOpenApiOptions(options =>
+                .ConfigureOpenApiOptions(options => {
+                    // Umbraco does not filter custom documents for us; include exactly this package's endpoints.
+                    options.ShouldInclude = description =>
+                        string.Equals(description.GroupName, Constants.ApiName, StringComparison.Ordinal);
                     options.AddDocumentTransformer((doc, _, _) => {
                         doc.Info.Version = "1.0";
                         doc.Info.Contact = new OpenApiContact {
@@ -23,5 +26,6 @@ public class ShorthandUmbracoCodeFirstBackofficeApiComposer : IComposer {
                             Url = new Uri("https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst")
                         };
                         return Task.CompletedTask;
-                    })));
+                    });
+                }));
 }

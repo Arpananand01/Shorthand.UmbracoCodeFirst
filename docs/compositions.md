@@ -55,8 +55,11 @@ de-duplicated list in `CodeFirstDefinition.CompositionAliases`.
   that does not exist in Umbraco fails the composing type with a descriptive message.
 - **Ownership** – each composition added by code-first is recorded in Umbraco's persisted
   key/value store rather than the composing type's editor-facing description.
-- **Removing** – if a composition is removed from code, it is removed from Umbraco **only** when
-  its ownership record exists. Compositions added manually in the backoffice are preserved.
+- **Removing** – synchronization never removes a composition. Removing a composition deletes the
+  content stored in its properties (Umbraco 19 deletes the property data), so a composition that is
+  no longer declared stays on the type, keeps its ownership record and is listed as a `Composition`
+  candidate in [explicit cleanup](cleanup.md). Compositions added manually in the backoffice are
+  never candidates.
 - Compositions of non-owned Document Types are never changed.
 
 The sample `Article` and `ProductPage` compose `SeoComposite` and `HappySparkles`; `CoolElement`

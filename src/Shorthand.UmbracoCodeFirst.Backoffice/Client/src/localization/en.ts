@@ -65,7 +65,7 @@ export default {
     cleanupButton: "Clean up obsolete items",
     cleanupHeadline: "Clean up obsolete code-first items",
     cleanupDescription:
-      "The following items are owned by code-first but are no longer declared by the current C# models. Review the list carefully before proceeding. This action cannot be undone.",
+      "The following items are owned by code-first but are no longer declared by the current C# models. Removing a composition also deletes the content stored in its properties. Review the list carefully before proceeding. This action cannot be undone.",
     cleanupItemCount: "{0} item(s) will be removed.",
     cleanupNothing: "No obsolete items were found.",
     cleanupCancel: "Cancel",
@@ -84,6 +84,7 @@ export default {
     kindProperty: "Property",
     kindGroup: "Group",
     kindTab: "Tab",
+    kindComposition: "Composition",
     parent: "Parent",
     settings: "Settings",
     icon: "Icon",

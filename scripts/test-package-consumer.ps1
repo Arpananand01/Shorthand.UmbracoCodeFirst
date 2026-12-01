@@ -3,7 +3,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $fixture = Join-Path $root 'test\Shorthand.UmbracoCodeFirst.PackageConsumer.Tests\Shorthand.UmbracoCodeFirst.PackageConsumer.Tests.csproj'
 $feed = Join-Path $root 'artifacts\package-consumer-feed'
 $version = "0.0.2-fixture-$([Guid]::NewGuid().ToString('N'))"
-$packages = @('Shorthand.UmbracoCodeFirst.Core', 'Shorthand.UmbracoCodeFirst.Backoffice', 'Shorthand.UmbracoCodeFirst', 'Shorthand.UmbracoCodeFirst.SourceGenerators')
+$packages = @('Shorthand.UmbracoCodeFirst.Core', 'Shorthand.UmbracoCodeFirst.Backoffice', 'Shorthand.UmbracoCodeFirst', 'Shorthand.UmbracoCodeFirst.SourceGenerators', 'Shorthand.UmbracoCodeFirst.Analyzers')
 New-Item -ItemType Directory -Force -Path $feed | Out-Null
 
 try {
@@ -89,7 +89,9 @@ try {
     }
     dotnet test $fixture --configuration Release --no-restore "-p:CodeFirstPackageVersion=$version" '-p:CodeFirstSplitConsumer=true'
     if ($LASTEXITCODE -ne 0) { throw "Split package consumer test failed with exit code $LASTEXITCODE." }
-    $publishDirectory = Join-Path (Split-Path $fixture -Parent) 'bin\Release\net10.0\publish'
+    $targetFramework = (dotnet msbuild $fixture "-p:CodeFirstPackageVersion=$version" '-getProperty:TargetFramework').Trim()
+    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($targetFramework)) { throw "Could not determine the package consumer target framework." }
+    $publishDirectory = Join-Path (Split-Path $fixture -Parent) "bin\Release\$targetFramework\publish"
     New-Item -ItemType Directory -Force -Path $publishDirectory | Out-Null
     dotnet publish $fixture --configuration Release --no-restore "-p:CodeFirstPackageVersion=$version" '-p:CodeFirstSplitConsumer=true' '-p:IsPublishable=true' --verbosity quiet
     if ($LASTEXITCODE -ne 0) { throw "Split package consumer publish failed with exit code $LASTEXITCODE." }

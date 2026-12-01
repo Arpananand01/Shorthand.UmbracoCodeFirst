@@ -1,8 +1,10 @@
 using Shorthand.UmbracoCodeFirst.Backoffice.Cleanup;
 using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 using Shorthand.UmbracoCodeFirst.Metadata;
+using Umbraco.Cms.Core;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
+using Umbraco.Cms.Core.Services.OperationStatus;
 using Umbraco.Cms.Core.Strings;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Tests;
@@ -412,12 +414,136 @@ public class CodeFirstCleanupServiceTests {
             .ShouldAllBe(message => message == "update failed");
     }
 
+    [Fact]
+    public async Task PreviewAsync_OwnedCompositionNoLongerDeclared_ReportsOnlyThatComposition_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var persistedContentType = AsContentType(CreateContentType("productPage", "Product Page", null));
+        A.CallTo(() => persistedContentType.ContentTypeComposition).Returns([
+            CreateComposition("seo", "SEO"),
+            CreateComposition("declared", "Declared"),
+            CreateComposition("manual", "Manual"),
+        ]);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
+        var keyValueService = CreateOwnershipKeyValueService("productPage", ["seo", "declared"]);
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(
+                CodeFirstDefinitionKind.DocumentType,
+                "productPage",
+                "Product Page",
+                null,
+                [],
+                CompositionAliases: ["declared"])],
+            keyValueService);
+
+        // Act
+        var result = await service.PreviewAsync();
+
+        // Assert
+        result.Items.ShouldBe([new("Composition", "seo", "SEO", "productPage")]);
+    }
+
+    [Fact]
+    public async Task ApplyAsync_ObsoleteComposition_RemovesItAndForgetsOwnership_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var persistedContentType = AsContentType(CreateContentType("productPage", "Product Page", null));
+        A.CallTo(() => persistedContentType.ContentTypeComposition).Returns([CreateComposition("seo", "SEO")]);
+        A.CallTo(() => persistedContentType.ContentTypeCompositionExists("seo")).Returns(true);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
+        A.CallTo(() => contentTypeService.Get("productPage")).Returns(persistedContentType);
+        A.CallTo(() => contentTypeService.UpdateAsync(persistedContentType, A<Guid>._))
+            .Returns(Task.FromResult(Attempt.Succeed(ContentTypeOperationStatus.Success)));
+        var keyValueService = CreateOwnershipKeyValueService("productPage", ["seo", "kept"]);
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(CodeFirstDefinitionKind.DocumentType, "productPage", "Product Page", null, [])],
+            keyValueService);
+
+        // Act
+        var result = await service.ApplyAsync();
+
+        // Assert
+        result.Failed.ShouldBeEmpty();
+        result.Removed.ShouldBe([new("Composition", "seo", "SEO", "productPage")]);
+        A.CallTo(() => persistedContentType.RemoveContentType("seo")).MustHaveHappenedOnceExactly();
+        A.CallTo(() => contentTypeService.UpdateAsync(persistedContentType, A<Guid>._))
+            .MustHaveHappenedOnceExactly();
+        A.CallTo(() => keyValueService.SetValue(
+                "shorthand.umbraco-codefirst:content-type:productPage",
+                A<string>.That.Matches(value => !value.Contains("\"seo\"") && value.Contains("\"kept\""))))
+            .MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public async Task ApplyAsync_ObsoleteCompositionAndObsoleteCompositionType_RemovesCompositionFirst_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var page = AsContentType(CreateContentType("productPage", "Product Page", null));
+        var seo = AsContentType(CreateContentType("seo", "SEO", "shorthand.umbraco-codefirst:seo"));
+        A.CallTo(() => page.ContentTypeComposition).Returns([seo]);
+        A.CallTo(() => page.ContentTypeCompositionExists("seo")).Returns(true);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([page, seo]);
+        A.CallTo(() => contentTypeService.Get("productPage")).Returns(page);
+        A.CallTo(() => contentTypeService.Get("seo")).Returns(seo);
+        A.CallTo(() => contentTypeService.UpdateAsync(page, A<Guid>._))
+            .Returns(Task.FromResult(Attempt.Succeed(ContentTypeOperationStatus.Success)));
+        A.CallTo(() => contentTypeService.DeleteAsync(A<Guid>._, A<Guid>._))
+            .Returns(Task.FromResult(ContentTypeOperationStatus.Success));
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(CodeFirstDefinitionKind.DocumentType, "productPage", "Product Page", null, [])],
+            CreateOwnershipKeyValueService("productPage", ["seo"]));
+
+        // Act
+        var result = await service.ApplyAsync();
+
+        // Assert
+        result.Failed.ShouldBeEmpty();
+        result.Removed.Select(item => item.Kind).ShouldBe(["Composition", "DocumentType"]);
+        A.CallTo(() => page.RemoveContentType("seo")).MustHaveHappenedOnceExactly()
+            .Then(A.CallTo(() => contentTypeService.DeleteAsync(A<Guid>._, A<Guid>._)).MustHaveHappenedOnceExactly());
+    }
+
+    private static IContentTypeComposition CreateComposition(string alias, string name) {
+        var composition = A.Fake<IContentTypeComposition>();
+        A.CallTo(() => composition.Alias).Returns(alias);
+        A.CallTo(() => composition.Name).Returns(name);
+        return composition;
+    }
+
+    private static IKeyValueService CreateOwnershipKeyValueService(string alias, IReadOnlyList<string> compositionAliases) {
+        var keyValueService = A.Fake<IKeyValueService>();
+        A.CallTo(() => keyValueService.GetValue(A<string>._)).Returns(null);
+        A.CallTo(() => keyValueService.GetValue($"shorthand.umbraco-codefirst:content-type:{alias}"))
+            .Returns(System.Text.Json.JsonSerializer.Serialize(
+                new CodeFirstDocumentTypeOwnership(Guid.Empty, alias, compositionAliases)));
+        return keyValueService;
+    }
+
     private static CodeFirstCleanupService CreateService(
         IDataTypeService dataTypeService,
         IContentTypeService contentTypeService,
-        IReadOnlyList<CodeFirstDefinition> definitions) {
-        var keyValueService = A.Fake<IKeyValueService>();
-        A.CallTo(() => keyValueService.GetValue(A<string>._)).Returns(null);
+        IReadOnlyList<CodeFirstDefinition> definitions,
+        IKeyValueService? keyValueService = null) {
+        if(keyValueService is null) {
+            keyValueService = A.Fake<IKeyValueService>();
+            A.CallTo(() => keyValueService.GetValue(A<string>._)).Returns(null);
+        }
+
         return new(
             new TestRegistry(definitions),
             dataTypeService,

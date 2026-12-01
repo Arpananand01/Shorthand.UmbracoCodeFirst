@@ -1,4 +1,6 @@
+using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace Shorthand.UmbracoCodeFirst.Metadata;
@@ -68,7 +70,10 @@ public sealed record CodeFirstEditorConfiguration(
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         };
-        var json = JsonSerializer.Serialize(definition, configurationType, options);
+        var json = ApplyConfigurationKeys(
+            configurationType,
+            JsonSerializer.SerializeToNode(definition, configurationType, options)!.AsObject(),
+            options).ToJsonString();
         var result = FromJson(
             definition.EditorId ?? editorId,
             json,
@@ -94,6 +99,50 @@ public sealed record CodeFirstEditorConfiguration(
                 typedSettings.Add(name, JsonSerializer.SerializeToElement(value, options));
             }
         }
+    }
+
+    /// <summary>
+    /// Moves properties marked with <see cref="CodeFirstConfigurationKeyAttribute"/> from their camelCase name to
+    /// the declared JSON path, creating intermediate objects as needed.
+    /// </summary>
+    private static JsonObject ApplyConfigurationKeys(
+            Type configurationType,
+            JsonObject json,
+            JsonSerializerOptions options) {
+        foreach(var property in configurationType.GetProperties(BindingFlags.Public | BindingFlags.Instance)) {
+            var key = property.GetCustomAttribute<CodeFirstConfigurationKeyAttribute>();
+            if(key is null) {
+                continue;
+            }
+
+            var name = property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name
+                ?? options.PropertyNamingPolicy?.ConvertName(property.Name)
+                ?? property.Name;
+            if(!json.Remove(name, out var value)) {
+                continue;
+            }
+
+            var segments = key.Path.Split('.');
+            var target = json;
+            foreach(var segment in segments[..^1]) {
+                if(!target.TryGetPropertyValue(segment, out var child)) {
+                    child = new JsonObject();
+                    target[segment] = child;
+                }
+
+                target = child as JsonObject ?? throw new InvalidOperationException(
+                    $"Configuration '{configurationType.FullName}' maps '{property.Name}' to '{key.Path}', but '{segment}' is not a JSON object.");
+            }
+
+            if(target.ContainsKey(segments[^1])) {
+                throw new InvalidOperationException(
+                    $"Configuration '{configurationType.FullName}' sets '{key.Path}' more than once.");
+            }
+
+            target[segments[^1]] = value;
+        }
+
+        return json;
     }
 
     private static string Canonicalize(JsonElement element) {

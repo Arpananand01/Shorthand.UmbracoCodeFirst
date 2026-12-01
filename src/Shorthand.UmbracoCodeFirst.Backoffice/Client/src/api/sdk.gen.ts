@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetPingData, GetPingErrors, GetPingResponses, GetWhatsMyNameData, GetWhatsMyNameErrors, GetWhatsMyNameResponses, GetWhatsTheTimeMrWolfData, GetWhatsTheTimeMrWolfErrors, GetWhatsTheTimeMrWolfResponses, GetWhoAmIData, GetWhoAmIErrors, GetWhoAmIResponses } from './types.gen';
+import type { GetShorthandumbracocodefirstbackofficeCleanupPreviewData, GetShorthandumbracocodefirstbackofficeCleanupPreviewErrors, GetShorthandumbracocodefirstbackofficeCleanupPreviewResponses, GetShorthandumbracocodefirstbackofficeGeneratedSourceByIdData, GetShorthandumbracocodefirstbackofficeGeneratedSourceByIdErrors, GetShorthandumbracocodefirstbackofficeGeneratedSourceByIdResponses, GetShorthandumbracocodefirstbackofficePingData, GetShorthandumbracocodefirstbackofficePingErrors, GetShorthandumbracocodefirstbackofficePingResponses, GetShorthandumbracocodefirstbackofficeReconciliationPreviewData, GetShorthandumbracocodefirstbackofficeReconciliationPreviewErrors, GetShorthandumbracocodefirstbackofficeReconciliationPreviewResponses, GetShorthandumbracocodefirstbackofficeStatusData, GetShorthandumbracocodefirstbackofficeStatusErrors, GetShorthandumbracocodefirstbackofficeStatusResponses, PostShorthandumbracocodefirstbackofficeCleanupData, PostShorthandumbracocodefirstbackofficeCleanupErrors, PostShorthandumbracocodefirstbackofficeCleanupResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -18,26 +18,38 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
 
-export const getPing = <ThrowOnError extends boolean = true>(options?: Options<GetPingData, ThrowOnError>): RequestResult<GetPingResponses, GetPingErrors, ThrowOnError> => (options?.client ?? client).get<GetPingResponses, GetPingErrors, ThrowOnError>({
+export const postShorthandumbracocodefirstbackofficeCleanup = <ThrowOnError extends boolean = true>(options?: Options<PostShorthandumbracocodefirstbackofficeCleanupData, ThrowOnError>): RequestResult<PostShorthandumbracocodefirstbackofficeCleanupResponses, PostShorthandumbracocodefirstbackofficeCleanupErrors, ThrowOnError> => (options?.client ?? client).post<PostShorthandumbracocodefirstbackofficeCleanupResponses, PostShorthandumbracocodefirstbackofficeCleanupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/umbraco/shorthandumbracocodefirstbackoffice/api/v1/ping',
+    url: '/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/cleanup',
     ...options
 });
 
-export const getWhatsMyName = <ThrowOnError extends boolean = true>(options?: Options<GetWhatsMyNameData, ThrowOnError>): RequestResult<GetWhatsMyNameResponses, GetWhatsMyNameErrors, ThrowOnError> => (options?.client ?? client).get<GetWhatsMyNameResponses, GetWhatsMyNameErrors, ThrowOnError>({
+export const getShorthandumbracocodefirstbackofficeCleanupPreview = <ThrowOnError extends boolean = true>(options?: Options<GetShorthandumbracocodefirstbackofficeCleanupPreviewData, ThrowOnError>): RequestResult<GetShorthandumbracocodefirstbackofficeCleanupPreviewResponses, GetShorthandumbracocodefirstbackofficeCleanupPreviewErrors, ThrowOnError> => (options?.client ?? client).get<GetShorthandumbracocodefirstbackofficeCleanupPreviewResponses, GetShorthandumbracocodefirstbackofficeCleanupPreviewErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/umbraco/shorthandumbracocodefirstbackoffice/api/v1/whatsMyName',
+    url: '/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/cleanup-preview',
     ...options
 });
 
-export const getWhatsTheTimeMrWolf = <ThrowOnError extends boolean = true>(options?: Options<GetWhatsTheTimeMrWolfData, ThrowOnError>): RequestResult<GetWhatsTheTimeMrWolfResponses, GetWhatsTheTimeMrWolfErrors, ThrowOnError> => (options?.client ?? client).get<GetWhatsTheTimeMrWolfResponses, GetWhatsTheTimeMrWolfErrors, ThrowOnError>({
+export const getShorthandumbracocodefirstbackofficeGeneratedSourceById = <ThrowOnError extends boolean = true>(options: Options<GetShorthandumbracocodefirstbackofficeGeneratedSourceByIdData, ThrowOnError>): RequestResult<GetShorthandumbracocodefirstbackofficeGeneratedSourceByIdResponses, GetShorthandumbracocodefirstbackofficeGeneratedSourceByIdErrors, ThrowOnError> => (options.client ?? client).get<GetShorthandumbracocodefirstbackofficeGeneratedSourceByIdResponses, GetShorthandumbracocodefirstbackofficeGeneratedSourceByIdErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/umbraco/shorthandumbracocodefirstbackoffice/api/v1/whatsTheTimeMrWolf',
+    url: '/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/generated-source/{id}',
     ...options
 });
 
-export const getWhoAmI = <ThrowOnError extends boolean = true>(options?: Options<GetWhoAmIData, ThrowOnError>): RequestResult<GetWhoAmIResponses, GetWhoAmIErrors, ThrowOnError> => (options?.client ?? client).get<GetWhoAmIResponses, GetWhoAmIErrors, ThrowOnError>({
+export const getShorthandumbracocodefirstbackofficePing = <ThrowOnError extends boolean = true>(options?: Options<GetShorthandumbracocodefirstbackofficePingData, ThrowOnError>): RequestResult<GetShorthandumbracocodefirstbackofficePingResponses, GetShorthandumbracocodefirstbackofficePingErrors, ThrowOnError> => (options?.client ?? client).get<GetShorthandumbracocodefirstbackofficePingResponses, GetShorthandumbracocodefirstbackofficePingErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/umbraco/shorthandumbracocodefirstbackoffice/api/v1/whoAmI',
+    url: '/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/ping',
+    ...options
+});
+
+export const getShorthandumbracocodefirstbackofficeReconciliationPreview = <ThrowOnError extends boolean = true>(options?: Options<GetShorthandumbracocodefirstbackofficeReconciliationPreviewData, ThrowOnError>): RequestResult<GetShorthandumbracocodefirstbackofficeReconciliationPreviewResponses, GetShorthandumbracocodefirstbackofficeReconciliationPreviewErrors, ThrowOnError> => (options?.client ?? client).get<GetShorthandumbracocodefirstbackofficeReconciliationPreviewResponses, GetShorthandumbracocodefirstbackofficeReconciliationPreviewErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/reconciliation-preview',
+    ...options
+});
+
+export const getShorthandumbracocodefirstbackofficeStatus = <ThrowOnError extends boolean = true>(options?: Options<GetShorthandumbracocodefirstbackofficeStatusData, ThrowOnError>): RequestResult<GetShorthandumbracocodefirstbackofficeStatusResponses, GetShorthandumbracocodefirstbackofficeStatusErrors, ThrowOnError> => (options?.client ?? client).get<GetShorthandumbracocodefirstbackofficeStatusResponses, GetShorthandumbracocodefirstbackofficeStatusErrors, ThrowOnError>({
+    security: [{ scheme: 'bearer', type: 'http' }],
+    url: '/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/status',
     ...options
 });

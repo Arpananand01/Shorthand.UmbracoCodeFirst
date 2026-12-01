@@ -50,7 +50,14 @@ npm install
 npm test      # Vitest
 npm run build
 npm run watch # Development mode
+
+# Regenerate the API client in src/api after changing the backoffice controllers.
+# Needs the site running (aspire run); the generator lives in scripts/openapi with its own
+# TypeScript 6 install because @hey-api/openapi-ts cannot use TypeScript 7.
+npm run generate-client
 ```
+
+The backoffice OpenAPI document (`/umbraco/openapi/shorthandumbracocodefirstbackoffice.json`) includes endpoints whose API explorer group is `Constants.ApiName`; keep new controllers in that group.
 
 ## Local Development
 
@@ -62,6 +69,10 @@ dotnet run --project src/Shorthand.UmbracoCodeFirst.AppHost
 # Local Umbraco backoffice available at https://localhost:44363/umbraco/
 # Test credentials in test/Shorthand.UmbracoCodeFirst.Umbraco.Tests/UmbracoIntegrationFixture.cs
 ```
+
+### Verifying backoffice changes in the browser
+
+Claude can start the Aspire host itself with `aspire run` (run it in the background; it needs Docker for SQL Server, storage and Redis). Once the sample site is up, use the Playwright MCP to open `https://localhost:44363/umbraco/`, sign in with the unattended-install credentials defined in `src/Shorthand.UmbracoCodeFirst.AppHost/Extensions/IDistributedApplicationBuilder.AddUmbracoProject.cs` (`Umbraco__CMS__Unattended__UnattendedUserEmail` / `...Password`), and check the backoffice views, e.g. the Code First dashboard under Settings > Advanced > Code First and the synchronized Data Types, Document Types and Templates. Use this to confirm UI or Management API changes actually work, not just that tests pass. Stop the Aspire host when done.
 
 ## Architecture
 
@@ -96,7 +107,8 @@ Backoffice UI (Settings > Advanced > Code First)
 - **Central package management:** All versions in `Directory.Packages.props`; no ad hoc versions in .csproj files
 - **Solution file:** `.slnx` (modern format), not traditional `.sln`
 - **SDK:** .NET SDK 11.0.100 with rollforward to latest feature (see `global.json`)
-- **Target framework:** `net10.0`
+- **Umbraco version line:** every build targets one Umbraco major via the `UmbracoMajor` MSBuild property (default `19`, override with `-p:UmbracoMajor=NN`). It selects the target framework (`19` → `net11.0`, `18` → `net10.0`), the Umbraco and Microsoft package versions in `Directory.Packages.props`, and the package version (`$(UmbracoMajor).0.0`, so packages ship as 19.x for Umbraco 19). CI builds, tests and packs each line in the `umbraco` matrix of `.github/workflows/build.yml` (currently `[19]`, passed as the `UmbracoMajor` environment variable); the `18` line is kept as a template. Adding a line means a `Directory.Build.props`/`Directory.Packages.props` block, a matrix entry and dependency-script cases. Analyzer, generator and internal generator projects stay `netstandard2.0`.
+- **Version-specific code:** use the `UMBRACO_NN` / `UMBRACO_NN_OR_GREATER` symbols, keep `#if` blocks small, and isolate Umbraco API differences behind internal helpers in the Backoffice project rather than scattering them through the synchronizer. Prefer APIs available on every supported framework (e.g. the `string` + `StringComparison` overloads instead of the .NET 11-only `char` + `StringComparison` overloads).
 - **Build enforcement:** `Nullable` enabled, `TreatWarningsAsErrors` enabled, `EnforceCodeStyleInBuild` enabled
 - **Partial classes required:** Declaration classes and properties must be `partial`
 - **Compositions:** Use `UCFComposite(typeof(OtherType))` instead of C# inheritance

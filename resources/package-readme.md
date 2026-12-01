@@ -12,7 +12,7 @@ don't use this in any serious production scenarios just yet.
 
 | Package | Description |
 | --- | --- |
-| [Shorthand.UmbracoCodeFirst](https://www.nuget.org/packages/Shorthand.UmbracoCodeFirst) | The main package for Umbraco CodeFirst development. |
+| [Shorthand.UmbracoCodeFirst](https://www.nuget.org/packages/Shorthand.UmbracoCodeFirst) | The main package for Umbraco CodeFirst development. Install this one; it brings the packages below. |
 | [Shorthand.UmbracoCodeFirst.Analyzers](https://www.nuget.org/packages/Shorthand.UmbracoCodeFirst.Analyzers) | Provides Roslyn analyzers for Umbraco CodeFirst development. |
 | [Shorthand.UmbracoCodeFirst.Backoffice](https://www.nuget.org/packages/Shorthand.UmbracoCodeFirst.Backoffice) | Provides backoffice integration for Umbraco CodeFirst development. |
 | [Shorthand.UmbracoCodeFirst.Core](https://www.nuget.org/packages/Shorthand.UmbracoCodeFirst.Core) | Provides core functionality for Umbraco CodeFirst development. |
