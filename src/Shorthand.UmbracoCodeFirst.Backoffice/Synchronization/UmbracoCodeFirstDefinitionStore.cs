@@ -317,7 +317,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
         var prefix = desiredName + " (";
         if(dataType.Name is null || !dataType.Name.StartsWith(prefix, StringComparison.Ordinal)
-            || !dataType.Name.EndsWith(')')
+            || !dataType.Name.EndsWith(')', StringComparison.Ordinal)
             || !int.TryParse(dataType.Name.AsSpan(prefix.Length, dataType.Name.Length - prefix.Length - 1), out var suffix)
             || suffix < 1 || dataType.Name != $"{desiredName} ({suffix})") {
             return false;
@@ -1029,7 +1029,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     }
 
     private static string? GetParentAlias(string alias) {
-        var index = alias.LastIndexOf('/');
+        var index = alias.LastIndexOf('/', StringComparison.Ordinal);
         return index < 0 ? null : alias[..index];
     }
 

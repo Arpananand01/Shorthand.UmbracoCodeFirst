@@ -3,7 +3,7 @@
     <!-- Solution settings -->
     <VersionPrefix>0.0.3</VersionPrefix>
     <LangVersion>latest</LangVersion>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <UserSecretsId>8194eee2-e420-419b-bffe-03607e917acd</UserSecretsId>

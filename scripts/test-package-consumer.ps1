@@ -89,7 +89,7 @@ try {
     }
     dotnet test $fixture --configuration Release --no-restore "-p:CodeFirstPackageVersion=$version" '-p:CodeFirstSplitConsumer=true'
     if ($LASTEXITCODE -ne 0) { throw "Split package consumer test failed with exit code $LASTEXITCODE." }
-    $publishDirectory = Join-Path (Split-Path $fixture -Parent) 'bin\Release\net10.0\publish'
+    $publishDirectory = Join-Path (Split-Path $fixture -Parent) 'bin\Release\net11.0\publish'
     New-Item -ItemType Directory -Force -Path $publishDirectory | Out-Null
     dotnet publish $fixture --configuration Release --no-restore "-p:CodeFirstPackageVersion=$version" '-p:CodeFirstSplitConsumer=true' '-p:IsPublishable=true' --verbosity quiet
     if ($LASTEXITCODE -ne 0) { throw "Split package consumer publish failed with exit code $LASTEXITCODE." }

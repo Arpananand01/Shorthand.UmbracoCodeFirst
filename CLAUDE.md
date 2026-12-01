@@ -63,6 +63,10 @@ dotnet run --project src/Shorthand.UmbracoCodeFirst.AppHost
 # Test credentials in test/Shorthand.UmbracoCodeFirst.Umbraco.Tests/UmbracoIntegrationFixture.cs
 ```
 
+### Verifying backoffice changes in the browser
+
+Claude can start the Aspire host itself with `aspire run` (run it in the background; it needs Docker for SQL Server, storage and Redis). Once the sample site is up, use the Playwright MCP to open `https://localhost:44363/umbraco/`, sign in with the unattended-install credentials defined in `src/Shorthand.UmbracoCodeFirst.AppHost/Extensions/IDistributedApplicationBuilder.AddUmbracoProject.cs` (`Umbraco__CMS__Unattended__UnattendedUserEmail` / `...Password`), and check the backoffice views, e.g. the Code First dashboard under Settings > Advanced > Code First and the synchronized Data Types, Document Types and Templates. Use this to confirm UI or Management API changes actually work, not just that tests pass. Stop the Aspire host when done.
+
 ## Architecture
 
 **Data flow:**

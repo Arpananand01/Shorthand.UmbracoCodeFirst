@@ -13,7 +13,7 @@
     "@codecov/vite-plugin": "^2.0.1",
     "@hey-api/openapi-ts": "^0.99.0",
     "@types/node": "^26.6.6",
-    "@umbraco-cms/backoffice": "^18.3.1",
+    "@umbraco-cms/backoffice": "^19.0.0-rc3",
     "@vitest/coverage-v8": "^5.1.0",
     "chalk": "^6.0.1",
     "cross-env": "^10.1.0",
