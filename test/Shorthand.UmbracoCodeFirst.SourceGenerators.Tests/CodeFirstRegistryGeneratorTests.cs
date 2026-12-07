@@ -462,7 +462,7 @@ public class CodeFirstRegistryGeneratorTests {
                 public sealed class UCFElementTypeAttribute : global::System.Attribute
                 {
                     public UCFElementTypeAttribute(string name) { }
-                    public UCFElementTypeAttribute(string alias, string name) { }
+                    public string? Alias { get; set; }
                     public bool AllowInLibrary { get; set; }
                 }
 
@@ -563,7 +563,7 @@ public class CodeFirstRegistryGeneratorTests {
                 public sealed class UCFDocumentAttribute : global::System.Attribute
                 {
                     public UCFDocumentAttribute(string name) { }
-                    public UCFDocumentAttribute(string alias, string name) { }
+                    public string? Alias { get; set; }
                 }
 
                 [global::System.AttributeUsage(global::System.AttributeTargets.Class, AllowMultiple = true)]
@@ -614,13 +614,13 @@ public class CodeFirstRegistryGeneratorTests {
                 public sealed class UCFDocumentAttribute : global::System.Attribute
                 {
                     public UCFDocumentAttribute(string name) { }
-                    public UCFDocumentAttribute(string alias, string name) { }
+                    public string? Alias { get; set; }
                 }
 
                 public sealed class UCFPropertyAttribute : global::System.Attribute
                 {
                     public UCFPropertyAttribute(string name, string dataTypeAlias) { }
-                    public UCFPropertyAttribute(string alias, string name, string dataTypeAlias) { }
+                    public string? Alias { get; set; }
                 }
             }
 
@@ -633,7 +633,7 @@ public class CodeFirstRegistryGeneratorTests {
                     public partial string Title { get; }
                 }
 
-                [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("not-a-model", "Not a model")]
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("Not a model", Alias = "not-a-model")]
                 public class NotAModel
                 {
                 }
@@ -793,26 +793,31 @@ public class CodeFirstRegistryGeneratorTests {
             {
                 public class UCFGroupAttribute : global::System.Attribute
                 {
-                    public UCFGroupAttribute(string alias, string name, int sortOrder) { }
+                    public UCFGroupAttribute(string name, int sortOrder) { }
+                    public string Alias { get; set; }
                 }
 
                 public sealed class MarketingGroupAttribute
                     : UCFGroupAttribute
                 {
                     public MarketingGroupAttribute()
-                        : base("marketing", "Marketing", 3) { }
+                        : base("Marketing", 3) => Alias = "marketingGroup";
                 }
 
                 public class UCFTabAttribute : global::System.Attribute
                 {
-                    public UCFTabAttribute(string alias, string name, int sortOrder) { }
+                    public UCFTabAttribute(string name, int sortOrder) { }
+                    public string Alias { get; set; }
                 }
 
                 public sealed class MarketingTabAttribute
                     : UCFTabAttribute
                 {
                     public MarketingTabAttribute()
-                        : base("marketingTab", "Marketing tab", 4) { }
+                        : base("Marketing tab", 4)
+                    {
+                        this.Alias = "marketingTab";
+                    }
                 }
 
                 public sealed class UCFDocumentAttribute : global::System.Attribute
@@ -859,7 +864,7 @@ public class CodeFirstRegistryGeneratorTests {
 
         // Assert
         generatedSource.ShouldContainCode("""
-                    GroupAlias: "marketing",
+                    GroupAlias: "marketingGroup",
                     GroupName: "Marketing",
                     GroupSortOrder: 3,
                     TabAlias: "marketingTab",
@@ -869,7 +874,7 @@ public class CodeFirstRegistryGeneratorTests {
     }
 
     [Fact]
-    public void GenerateRegistry_PrimaryConstructorDerivedTabAttribute_PreservesExplicitAlias() {
+    public void GenerateRegistry_DerivedTabAttributes_UseAssignedAliasOrDeriveFromName() {
         // Arrange
         const string source = """
             namespace Shorthand.UmbracoCodeFirst.Attributes
@@ -877,14 +882,17 @@ public class CodeFirstRegistryGeneratorTests {
                 public class UCFTabAttribute : global::System.Attribute
                 {
                     public UCFTabAttribute(string name, int sortOrder) { }
-                    public UCFTabAttribute(string alias, string name, int sortOrder) { }
+                    public string Alias { get; set; }
                 }
 
-                public sealed class SeoTabAttribute()
-                    : UCFTabAttribute("seo", "SEO", 4);
+                public sealed class SeoTabAttribute : UCFTabAttribute
+                {
+                    public SeoTabAttribute()
+                        : base("SEO", 4) => Alias = "searchEngine";
+                }
 
                 public sealed class ImplicitSeoTabAttribute()
-                    : UCFTabAttribute("SEO", 4);
+                    : UCFTabAttribute("Metadata", 5);
 
                 public sealed class UCFDocumentAttribute : global::System.Attribute
                 {
@@ -933,13 +941,14 @@ public class CodeFirstRegistryGeneratorTests {
 
         // Assert
         generatedSource.ShouldContainCode("""
-                    TabAlias: "seo",
+                    TabAlias: "searchEngine",
                     TabName: "SEO",
                     TabSortOrder: 4
             """);
         generatedSource.ShouldContainCode("""
-                    Alias: "description",
-                    Name: "Description",
+                    TabAlias: "metadata",
+                    TabName: "Metadata",
+                    TabSortOrder: 5
             """);
     }
 
@@ -951,8 +960,8 @@ public class CodeFirstRegistryGeneratorTests {
             {
                 public sealed class UCFDataTypeAttribute : global::System.Attribute
                 {
-                    public UCFDataTypeAttribute(string name, string editorAlias) { }
-                    public string? EditorUiAlias { get; set; }
+                    public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlias) { }
+                    public string? Alias { get; set; }
                 }
             }
 
@@ -961,7 +970,7 @@ public class CodeFirstRegistryGeneratorTests {
                 [Shorthand.UmbracoCodeFirst.Attributes.UCFDataType(
                     "Text",
                     "Umbraco.TextBox",
-                    EditorUiAlias = "Umb.PropertyEditorUi.TextBox")]
+                    "Umb.PropertyEditorUi.TextBox")]
                 public partial class TextDataType;
             }
             """;
@@ -1133,16 +1142,18 @@ public class CodeFirstRegistryGeneratorTests {
             {
                 public sealed class UCFDataTypeAttribute : global::System.Attribute
                 {
-                    public UCFDataTypeAttribute(string alias, string name, string editorAlias) { }
+                    public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlias) { }
+                    public string? Alias { get; set; }
                 }
             }
 
             namespace Example
             {
                 [Shorthand.UmbracoCodeFirst.Attributes.UCFDataType(
-                    "codeFirstBoolean",
                     "Code First Boolean",
-                    "Umbraco.TrueFalse")]
+                    "Umbraco.TrueFalse",
+                    "Umb.PropertyEditorUi.Toggle",
+                    Alias = "codeFirstBoolean")]
                 public partial class CodeFirstBooleanDataType;
             }
             """;
@@ -1178,7 +1189,8 @@ public class CodeFirstRegistryGeneratorTests {
             {
                 public sealed class UCFDataTypeAttribute : global::System.Attribute
                 {
-                    public UCFDataTypeAttribute(string alias, string name, string editorAlias) { }
+                    public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlias) { }
+                    public string? Alias { get; set; }
                 }
 
                 public sealed class UCFDocumentAttribute : global::System.Attribute
@@ -1188,25 +1200,23 @@ public class CodeFirstRegistryGeneratorTests {
 
                 public sealed class UCFPropertyAttribute : global::System.Attribute
                 {
-                    public UCFPropertyAttribute(string alias, string name, string dataTypeAlias) { }
+                    public string? Alias { get; set; }
                 }
             }
 
             namespace Example
             {
                 [Shorthand.UmbracoCodeFirst.Attributes.UCFDataType(
-                    "codeFirstLongText",
                     "Code First Long Text",
-                    "Umbraco.TextArea")]
+                    "Umbraco.TextArea",
+                    "Umb.PropertyEditorUi.TextArea",
+                    Alias = "codeFirstLongText")]
                 public partial class CodeFirstLongTextDataType;
 
                 [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("Article")]
                 public partial class Article
                 {
-                    [Shorthand.UmbracoCodeFirst.Attributes.UCFProperty(
-                        "description",
-                        "Description",
-                        CodeFirstLongTextDataType.Alias)]
+                    [Shorthand.UmbracoCodeFirst.Attributes.UCFProperty("Description", CodeFirstLongTextDataType.Alias, Alias = "description")]
                     public partial string Description { get; }
                 }
             }
@@ -1394,7 +1404,7 @@ public class CodeFirstRegistryGeneratorTests {
                 public sealed class UCFDocumentAttribute : global::System.Attribute
                 {
                     public UCFDocumentAttribute(string name) { }
-                    public UCFDocumentAttribute(string alias, string name) { }
+                    public string? Alias { get; set; }
                     public string[] AllowedChildAliases { get; set; } = [];
                 }
             }
@@ -1405,7 +1415,7 @@ public class CodeFirstRegistryGeneratorTests {
             }
             namespace Second
             {
-                [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("customAlias", "Second article")]
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("Second article", Alias = "customAlias")]
                 public partial class Article;
             }
             namespace Example

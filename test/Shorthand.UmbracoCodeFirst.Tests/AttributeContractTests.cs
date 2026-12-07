@@ -48,7 +48,8 @@ public class AttributeContractTests {
     [Fact]
     public void UCFDocumentAttribute_ExplicitSettings_PreservesValues() {
         // Arrange
-        var attribute = new UCFDocumentAttribute("productPage", "Product Page") {
+        var attribute = new UCFDocumentAttribute("Product Page") {
+            Alias = "productPage",
             Icon = UmbracoIcons.Barcode,
             AllowAsRoot = true,
             DefaultTemplateAlias = "productTemplate",
@@ -72,7 +73,8 @@ public class AttributeContractTests {
     public void UCFElementTypeAttribute_ExplicitSettings_PreservesValues() {
         // Arrange
         // Act
-        var attribute = new UCFElementTypeAttribute("productElement", "Product Element") {
+        var attribute = new UCFElementTypeAttribute("Product Element") {
+            Alias = "productElement",
             Icon = "icon-custom",
             AllowInLibrary = true,
             Variations = "Culture",
@@ -441,7 +443,7 @@ public class AttributeContractTests {
         }
     }
 
-    [UCFElementType("testElement", "Test Element")]
+    [UCFElementType("Test Element", Alias = "testElement")]
     private sealed class TestElement {
         public const string ModelTypeAlias = "testElement";
     }

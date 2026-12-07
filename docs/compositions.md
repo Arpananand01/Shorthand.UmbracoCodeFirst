@@ -5,10 +5,10 @@ Types. C# inheritance cannot express a type composed of several others, so compo
 explicitly:
 
 ```csharp
-[UCFDocument("seoComposition", "SEO composition")]
+[UCFDocument("SEO composition")]
 public partial class SeoComposition { /* properties */ }
 
-[UCFDocument("productPage", "Product Page")]
+[UCFDocument("Product Page")]
 [UCFComposite(typeof(SeoComposition))]
 [UCFComposite(typeof(Article))]
 public partial class ProductPage { /* properties */ }

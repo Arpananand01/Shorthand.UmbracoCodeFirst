@@ -111,6 +111,7 @@ Backoffice UI (Settings > Advanced > Code First)
 - **Version-specific code:** use the `UMBRACO_NN` / `UMBRACO_NN_OR_GREATER` symbols, keep `#if` blocks small, and isolate Umbraco API differences behind internal helpers in the Backoffice project rather than scattering them through the synchronizer. Prefer APIs available on every supported framework (e.g. the `string` + `StringComparison` overloads instead of the .NET 11-only `char` + `StringComparison` overloads).
 - **Build enforcement:** `Nullable` enabled, `TreatWarningsAsErrors` enabled, `EnforceCodeStyleInBuild` enabled
 - **Partial classes required:** Declaration classes and properties must be `partial`
+- **Attribute shape:** every code-first attribute takes its display name as the first constructor argument; an explicit alias is only ever the settable named `Alias` property (never positional). The generator and analyzers rely on this instead of counting arguments; derived layout attributes set `Alias` in their constructor body.
 - **Compositions:** Use `UCFComposite(typeof(OtherType))` instead of C# inheritance
 
 ## Test Conventions

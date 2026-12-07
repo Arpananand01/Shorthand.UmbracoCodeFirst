@@ -18,5 +18,7 @@ public partial class ImageAsset {
 
 internal sealed class ImageAssetGroupAttribute : UCFGroupAttribute {
     public ImageAssetGroupAttribute()
-        : base("image", "Image") { }
+        : base("Image") {
+        Alias = "image";
+    }
 }

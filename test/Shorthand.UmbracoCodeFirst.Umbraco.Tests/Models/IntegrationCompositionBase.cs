@@ -2,9 +2,9 @@ using Shorthand.UmbracoCodeFirst.Attributes;
 
 namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests.Models;
 
-[UCFDocument("integrationCompositionBase", "Integration Composition Base")]
+[UCFDocument("Integration Composition Base", Alias = "integrationCompositionBase")]
 public partial class IntegrationCompositionBase {
-    [UCFProperty("sharedTitle", "Shared title", IntegrationTextDataType.Alias)]
-    [UCFGroup("shared", "Shared", 0)]
+    [UCFProperty("Shared title", IntegrationTextDataType.Alias, Alias = "sharedTitle")]
+    [UCFGroup("Shared", 0, Alias = "shared")]
     public string SharedTitle { get; } = string.Empty;
 }

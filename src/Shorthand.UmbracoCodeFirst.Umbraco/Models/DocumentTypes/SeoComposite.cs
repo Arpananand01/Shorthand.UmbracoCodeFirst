@@ -9,12 +9,12 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Models.DocumentTypes;
 [UCFFolderPath("Compositions")]
 public partial class SeoComposite {
     [UCFProperty(
-        "seoCompositeTitle",
         "SEO Title",
         CodeFirstTextDataType.Alias,
+        Alias = "seoCompositeTitle",
         SortOrder = 0,
         Mandatory = true,
         LabelOnTop = true)]
-    [UCFGroup("seoCompositeGroup", "SEO")]
+    [UCFGroup("SEO", Alias = "seoCompositeGroup")]
     public partial string SeoCompositeTitle { get; }
 }

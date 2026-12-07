@@ -59,35 +59,35 @@ public class CompositePublishedModelTests {
             using Shorthand.UmbracoCodeFirst.Attributes;
             using Umbraco.Cms.Core.Models.PublishedContent;
             namespace Shared {
-                [UCFDocument("base", "Base")]
+                [UCFDocument("Base", Alias = "base")]
                 public partial class Base {
-                    [UCFProperty("seoTitle", "SEO Title", "text")]
+                    [UCFProperty("SEO Title", "text", Alias = "seoTitle")]
                     public partial string? Title { get; }
                 }
-                [UCFDocument("left", "Left")]
+                [UCFDocument("Left", Alias = "left")]
                 [UCFComposite(typeof(Base))]
                 public partial class Left {
                     [UCFProperty("Count", "text")]
                     public partial int Count { get; }
                 }
-                [UCFDocument("right", "Right")]
+                [UCFDocument("Right", Alias = "right")]
                 [UCFComposite(typeof(Base))]
                 public partial class Right;
-                [UCFElementType("sharedElement", "Shared element")]
+                [UCFElementType("Shared element", Alias = "sharedElement")]
                 public partial class SharedElement {
                     [UCFProperty("Caption", "text")]
                     public partial string? Caption { get; }
                 }
             }
             namespace Pages {
-                [UCFDocument("page", "Page")]
+                [UCFDocument("Page", Alias = "page")]
                 [UCFComposite(typeof(Shared.Left))]
                 [UCFComposite(typeof(Shared.Right))]
                 public partial class Page {
                     [UCFProperty("Heading", "text")]
                     public partial string? Heading { get; }
                 }
-                [UCFElementType("block", "Block")]
+                [UCFElementType("Block", Alias = "block")]
                 [UCFComposite(typeof(Shared.SharedElement))]
                 public partial class Block;
                 public sealed class Input : IPublishedContent {
@@ -202,11 +202,11 @@ public class CompositePublishedModelTests {
             using Shorthand.UmbracoCodeFirst.Attributes;
             [UCFDocument("First")]
             public partial class First {
-                [UCFProperty("firstTitle", "First title", "text")] public partial string? Title { get; }
+                [UCFProperty("First title", "text", Alias = "firstTitle")] public partial string? Title { get; }
             }
             [UCFDocument("Second")]
             public partial class Second {
-                [UCFProperty("secondTitle", "Second title", "text")] public partial string? Title { get; }
+                [UCFProperty("Second title", "text", Alias = "secondTitle")] public partial string? Title { get; }
             }
             [UCFDocument("Page")]
             [UCFComposite(typeof(First))]
@@ -308,7 +308,7 @@ public class CompositePublishedModelTests {
         var baseSource = """
             #nullable enable
             using Shorthand.UmbracoCodeFirst.Attributes;
-            [UCFDocument("base", "Base")]
+            [UCFDocument("Base", Alias = "base")]
             public partial class Base {
                 [UCFProperty("Title", "text")] public partial string? Title { get; }
             }
@@ -320,7 +320,7 @@ public class CompositePublishedModelTests {
         emitted.Diagnostics.Where(item => item.Severity == DiagnosticSeverity.Error).ShouldBeEmpty();
         var consumer = Compilation("""
             using Shorthand.UmbracoCodeFirst.Attributes;
-            [UCFDocument("page", "Page")]
+            [UCFDocument("Page", Alias = "page")]
             [UCFComposite(typeof(Base))]
             public partial class Page;
             """).WithAssemblyName("Consumer").AddReferences(MetadataReference.CreateFromImage(assembly.ToArray()));

@@ -11,12 +11,12 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
                 [UCFDocument("Page")]
                 public partial class Page {
                     [UCFTab("First")]
-                    [UCFGroup("details", "First details")]
+                    [UCFGroup("First details", Alias = "details")]
                     public string First { get; } = null!;
                     [UCFTab("Second")]
-                    [UCFGroup("details", "Second details")]
+                    [UCFGroup("Second details", Alias = "details")]
                     public string Second { get; } = null!;
-                    [UCFGroup("details", "Root details")]
+                    [UCFGroup("Root details", Alias = "details")]
                     public string Root { get; } = null!;
                 }
                 """);
@@ -33,10 +33,10 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
                 [UCFDocument("Page")]
                 public partial class Page {
                     [UCFTab("Content")]
-                    [UCFGroup("details", "Details")]
+                    [UCFGroup("Details", Alias = "details")]
                     public string First { get; } = null!;
                     [UCFTab("Content")]
-                    [[|UCFGroup("details", "Other details")|]]
+                    [[|UCFGroup("Other details", Alias = "details")|]]
                     public string Second { get; } = null!;
                 }
                 """);
@@ -50,14 +50,14 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                public sealed class ContentTabAttribute() : UCFTabAttribute("content", "Content");
+                public sealed class ContentTabAttribute() : UCFTabAttribute("Content");
                 [UCFDocument("Page")]
                 public partial class Page {
                     [ContentTab]
-                    [UCFGroup("details", "Details")]
+                    [UCFGroup("Details", Alias = "details")]
                     public string First { get; } = null!;
-                    [UCFTab("content", "Content")]
-                    [[|UCFGroup("details", "Other details")|]]
+                    [UCFTab("Content", Alias = "content")]
+                    [[|UCFGroup("Other details", Alias = "details")|]]
                     public string Second { get; } = null!;
                 }
                 """);
@@ -71,9 +71,9 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("product", "Product")]
+                [UCFDocument("Product", Alias = "product")]
                 public partial class Product;
-                [[|UCFDataType("product", "Product editor", "text")|]]
+                [[|UCFDataType("Product editor", "text", Alias = "product")|]]
                 public partial class ProductEditor;
                 """);
 
@@ -171,15 +171,15 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("base", "Base")]
+                [UCFDocument("Base", Alias = "base")]
                 public partial class Base {
-                    [UCFProperty("title", "Title", "text")]
+                    [UCFProperty("Title", "text", Alias = "title")]
                     public string Title { get; } = null!;
                 }
-                [UCFDocument("article", "Article")]
+                [UCFDocument("Article", Alias = "article")]
                 [UCFComposite(typeof(Base))]
                 public partial class Article {
-                    [UCFProperty("summary", "Summary", "text")]
+                    [UCFProperty("Summary", "text", Alias = "summary")]
                     public string Summary { get; } = null!;
                 }
                 """);
@@ -194,15 +194,15 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("seo", "SEO")]
+                [UCFDocument("SEO", Alias = "seo")]
                 public partial class Seo {
-                    [UCFProperty("description", "Description", "text")]
+                    [UCFProperty("Description", "text", Alias = "description")]
                     public string Description { get; } = null!;
                 }
-                [UCFDocument("article", "Article")]
+                [UCFDocument("Article", Alias = "article")]
                 [UCFComposite(typeof(Seo))]
                 public partial class Article;
-                [UCFDocument("product", "Product")]
+                [UCFDocument("Product", Alias = "product")]
                 [UCFComposite(typeof(Seo))]
                 public partial class Product;
                 """);
@@ -217,15 +217,15 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("seo", "SEO")]
+                [UCFDocument("SEO", Alias = "seo")]
                 public partial class Seo {
-                    [UCFProperty("description", "Description", "text")]
+                    [UCFProperty("Description", "text", Alias = "description")]
                     public string Description { get; } = null!;
                 }
-                [UCFDocument("article", "Article")]
+                [UCFDocument("Article", Alias = "article")]
                 [UCFComposite(typeof(Seo))]
                 public partial class Article {
-                    [[|UCFProperty("description", "Other description", "text")|]]
+                    [[|UCFProperty("Other description", "text", Alias = "description")|]]
                     public string OtherDescription { get; } = null!;
                 }
                 """);
@@ -240,11 +240,11 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("article", "Article")]
+                [UCFDocument("Article", Alias = "article")]
                 public partial class Article {
-                    [UCFProperty("title", "Title", "text")]
+                    [UCFProperty("Title", "text", Alias = "title")]
                     public string Title { get; } = null!;
-                    [[|UCFProperty("title", "Other title", "text")|]]
+                    [[|UCFProperty("Other title", "text", Alias = "title")|]]
                     public string OtherTitle { get; } = null!;
                 }
                 """);

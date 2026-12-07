@@ -2,9 +2,9 @@ using Shorthand.UmbracoCodeFirst.Attributes;
 
 namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests.Models;
 
-[UCFDocument("integrationMetadataComposition", "Integration Metadata Composition")]
+[UCFDocument("Integration Metadata Composition", Alias = "integrationMetadataComposition")]
 public partial class IntegrationMetadataComposition {
-    [UCFProperty("metadataValue", "Metadata value", IntegrationTextDataType.Alias)]
-    [UCFGroup("metadata", "Metadata", 0)]
+    [UCFProperty("Metadata value", IntegrationTextDataType.Alias, Alias = "metadataValue")]
+    [UCFGroup("Metadata", 0, Alias = "metadata")]
     public string MetadataValue { get; } = string.Empty;
 }

@@ -9,7 +9,7 @@ public class PropertyOutsideDocumentTypeAnalyzerTests : AnalyzerTestBase {
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
                 public partial class Product {
-                    [UCFProperty("name", "Name", "text")]
+                    [UCFProperty("Name", "text", Alias = "name")]
                     public string? [|Name|] { get; }
                 }
                 """);

@@ -1,8 +1,9 @@
 # Attribute reference
 
-All attributes live in the `Shorthand.UmbracoCodeFirst.Attributes` namespace. Constructor
-arguments that appear in two forms exist with and without an explicit `alias`; when omitted the
-alias is [derived from the name](source-generator.md#alias-derivation).
+All attributes live in the `Shorthand.UmbracoCodeFirst.Attributes` namespace. The display name
+is always the first constructor argument. The alias is
+[derived from the name](source-generator.md#alias-derivation) unless you set the named `Alias`
+argument, e.g. `[UCFDocument("Product Page", Alias = "product")]`.
 
 Attribute arguments must be compile-time constants, which is why editor and Data Type references are
 strings (use the provided `Alias` constants).
@@ -26,7 +27,7 @@ Declares a Document Type. Media and Member Types use `UCFMedia` and `UCFMember`.
 | Argument | Kind | Description |
 | -------- | ---- | ----------- |
 | `name` | ctor | Display name. |
-| `alias` | ctor (optional) | Umbraco alias. |
+| `Alias` | named (optional) | Umbraco alias; derived from `name` when omitted. |
 | `Icon` | named | Icon alias, e.g. `icon-document`. |
 | `AllowAsRoot` | named | Allowed at content root. |
 | `DefaultTemplateAlias` | named | Default template alias; must be included in `AllowedTemplateAliases` ([UCF119](analyzers/UCF119.md)). |
@@ -59,7 +60,7 @@ inspect it and remove it manually before rebuilding. Genuine alias collisions re
 Template registration does not automatically associate a document type. Configure both settings:
 
 ```csharp
-[UCFDocument("landingPage", "Landing Page",
+[UCFDocument("Landing Page",
     DefaultTemplateAlias = UmbracoTemplates.LandingPage,
     AllowedTemplateAliases = new[] { UmbracoTemplates.LandingPage })]
 public partial class LandingPage;
@@ -155,7 +156,7 @@ public partial class Articles;
 
 [UCFDocument("Article")]
 public partial class Article {
-    [UCFProperty("articleSummary", "Summary", "text")]
+    [UCFProperty("Summary", "text", Alias = "articleSummary")]
     public partial string Summary { get; }
 }
 
@@ -238,7 +239,7 @@ configured accidentally.
 | Argument | Kind | Description |
 | -------- | ---- | ----------- |
 | `name` | ctor | Display name. |
-| `alias` | ctor (optional) | Umbraco alias. |
+| `Alias` | named (optional) | Umbraco alias; derived from `name` when omitted. |
 | `Icon` | named | Icon alias, e.g. `icon-document`. |
 | `AllowInLibrary` | named | Allowed in the library. |
 | `Variations` | named | Metadata only – *not yet synchronized*. |
@@ -324,10 +325,9 @@ Declares a Document Type property. Must be on a `partial` property of a class th
 | Argument | Kind | Description |
 | -------- | ---- | ----------- |
 | `name` | ctor | Display name. |
-| `alias` | ctor (optional) | Property alias. |
 | `dataTypeAlias` | ctor (optional) | Alias of a code-first Data Type (use `MyDataType.Alias`). |
 | `DataTypeKey` | named (optional) | GUID string identifying an existing Umbraco Data Type. |
-| `Alias` | named (optional) | Explicit property alias, useful with `DataTypeKey`. |
+| `Alias` | named (optional) | Property alias; derived from `name` when omitted. |
 | `SortOrder` | named | Property sort order. |
 | `Mandatory` | named | Whether a value is required. |
 | `LabelOnTop` | named | Show the label above the editor. |
@@ -351,14 +351,16 @@ can change the property's runtime value shape.
 
 Place a property on a tab and/or group.
 
-| Constructor | Meaning |
-| ----------- | ------- |
-| `(name)` | Alias derived from the name. |
-| `(alias, name)` | Explicit alias. |
-| `(alias, name, sortOrder)` | Explicit alias and sort order. |
+| Argument | Kind | Description |
+| -------- | ---- | ----------- |
+| `name` | ctor | Display name. |
+| `sortOrder` | ctor (optional) | Sort order; also available as the named `SortOrder`. |
+| `Alias` | named (optional) | Alias; derived from `name` when omitted. |
 
-`SortOrder` is also a named argument. Both attributes are inheritable and unsealed so they can be
-subclassed (the generator resolves the base-constructor arguments of derived attributes).
+For example `[UCFTab("Pricing", 2)]` or `[UCFGroup("Pricing", Alias = "prices")]`. Both
+attributes are inheritable and unsealed so they can be subclassed; the generator reads the
+arguments passed to the base constructor and constant `Alias`/`SortOrder` assignments in the
+derived constructor (see [Derived attributes](#derived-attributes)).
 
 If a property has both attributes, the group is placed inside the tab:
 
@@ -388,7 +390,33 @@ See [Compositions](compositions.md).
 ## Derived attributes
 
 ```csharp
-public sealed class SeoTabAttribute() : UCFTabAttribute("seo", "SEO", 4);
+public sealed class SeoTabAttribute() : UCFTabAttribute("SEO", 4);
 public sealed class SkuValidationAttribute()
     : UCFValidationAttribute(@"^[A-Z0-9-]{4,32}$", "Use 4-32 uppercase letters, numbers, or hyphens.");
 ```
+
+To give a derived layout attribute an explicit alias, assign it in the constructor:
+
+```csharp
+public sealed class PricingGroupAttribute : UCFGroupAttribute {
+    public PricingGroupAttribute() : base("Pricing", 1) => Alias = "prices";
+}
+```
+
+## Migrating from alias-first constructors
+
+Earlier versions had constructors that took the alias *before* the name, so the meaning of the
+first argument depended on how many arguments followed it. Those constructors have been removed:
+the name always comes first and an explicit alias is set with the named `Alias` argument.
+
+| Before | After |
+| ------ | ----- |
+| `[UCFDocument("home", "Home")]` | `[UCFDocument("Home", Alias = "home")]` |
+| `[UCFElementType("hero", "Hero block")]` | `[UCFElementType("Hero block", Alias = "hero")]` |
+| `[UCFProperty("heading", "Heading", MyDataType.Alias)]` | `[UCFProperty("Heading", MyDataType.Alias, Alias = "heading")]` |
+| `[UCFTab("content", "Content")]` | `[UCFTab("Content", Alias = "content")]` |
+| `[UCFGroup("pricing", "Pricing", 1)]` | `[UCFGroup("Pricing", 1, Alias = "pricing")]` |
+| `: base("pricing", "Pricing", 1)` | `: base("Pricing", 1) => Alias = "pricing";` |
+
+If the old alias is what the name derives to anyway (for example `"home"` for `"Home"`), drop it.
+Old usages fail to compile rather than silently changing meaning.

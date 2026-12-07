@@ -8,12 +8,6 @@ public sealed class UCFDocumentAttribute : UCFTypeAttribute {
     public UCFDocumentAttribute(string name)
         : base(name) { }
 
-    /// <summary>Initializes a document type with an explicit alias.</summary>
-    /// <param name="alias">The Umbraco alias of the document type.</param>
-    /// <param name="name">The display name of the document type.</param>
-    public UCFDocumentAttribute(string alias, string name)
-        : base(alias, name) { }
-
     /// <summary>Gets or sets whether content of this type may be created at the content root.</summary>
     public bool AllowAsRoot { get; set; }
 

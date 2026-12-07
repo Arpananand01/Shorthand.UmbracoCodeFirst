@@ -18,5 +18,5 @@ public partial class MemberProfile {
 
 internal sealed class MemberProfileGroupAttribute : UCFGroupAttribute {
     public MemberProfileGroupAttribute()
-        : base("profile", "Profile") { }
+        : base("Profile") { }
 }

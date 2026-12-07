@@ -98,12 +98,9 @@ public sealed partial class CodeFirstRegistryGenerator {
             return string.Empty;
         }
 
-        var argumentIndex = attribute.ConstructorArguments.Length == 2 ? 1 : 2;
-        if (attribute.ConstructorArguments.Length > argumentIndex) {
-            var value = attribute.ConstructorArguments[argumentIndex].Value?.ToString();
-            if (value is { Length: > 0 }) {
-                return value;
-            }
+        // UCFProperty(name, dataTypeAlias)
+        if (GetStringArgument(attribute, 1) is { Length: > 0 } value) {
+            return value;
         }
 
         if (syntax?.ArgumentList?.Arguments
@@ -121,21 +118,18 @@ public sealed partial class CodeFirstRegistryGenerator {
         return string.Empty;
     }
 
+    // UCFDataType(name, editorAlias, editorUiAlias) or UCFDataType(name, editor[, configurationType]).
     private static string GetDataTypeEditorArgument(AttributeData attribute) =>
-        HasDataTypeAliasProperty(attribute)
-            ? IsTypeArgument(attribute, 1)
-                ? GetEditorTypeValueArgument(attribute, 1, "Alias")
-                : GetStringArgument(attribute, 1)
-            : attribute.ConstructorArguments.Length == 2
-                ? GetStringArgument(attribute, 1)
-                : GetStringArgument(attribute, 2);
+        IsTypeArgument(attribute, 1)
+            ? GetEditorTypeValueArgument(attribute, 1, "Alias")
+            : GetStringArgument(attribute, 1);
 
     private static string GetDataTypeEditorUiArgument(AttributeData attribute) =>
-        HasDataTypeAliasProperty(attribute)
-            ? IsTypeArgument(attribute, 1)
-                ? SymbolDisplay.FormatLiteral(GetEditorTypeValueArgument(attribute, 1, "UiAlias"), true)
-                : SymbolDisplay.FormatLiteral(GetStringArgument(attribute, 2), true)
-            : GetNamedStringLiteral(attribute, "EditorUiAlias");
+        SymbolDisplay.FormatLiteral(
+            IsTypeArgument(attribute, 1)
+                ? GetEditorTypeValueArgument(attribute, 1, "UiAlias")
+                : GetStringArgument(attribute, 2),
+            true);
 
     private static bool IsTypeArgument(AttributeData attribute, int index) =>
         index < attribute.ConstructorArguments.Length

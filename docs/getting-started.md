@@ -62,13 +62,13 @@ class, so properties can reference it as `CodeFirstDecimalDataType.Alias`. Use t
 ## 2. Declare a Document Type
 
 ```csharp
-[UCFDocument("article", "Article", Icon = "icon-document", AllowAsRoot = true)]
+[UCFDocument("Article", Icon = "icon-document", AllowAsRoot = true)]
 [UCFDescription("An article managed by the code-first sample model.")]
 public partial class Article {
-    [UCFProperty("title", "Title", CodeFirstTextDataType.Alias,
+    [UCFProperty("Title", CodeFirstTextDataType.Alias,
         SortOrder = 0, Mandatory = true, LabelOnTop = true)]
     [UCFDescription("The article headline.")]
-    [UCFTab("content", "Content")]
+    [UCFTab("Content")]
     public partial string Title { get; }
 
     [UCFProperty("Body text", CodeFirstLongTextDataType.Alias, SortOrder = 1)]
@@ -87,9 +87,9 @@ instead of repeating arguments (analyzers UCF102/UCF103 suggest this):
 
 ```csharp
 [AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
-public sealed class PricingTabAttribute() : UCFTabAttribute("pricing", "Pricing", 1);
+public sealed class PricingTabAttribute() : UCFTabAttribute("Pricing", 1);
 
-[UCFProperty("price", "Price", CodeFirstDecimalDataType.Alias)]
+[UCFProperty("Price", CodeFirstDecimalDataType.Alias)]
 [PricingTab]
 public partial decimal Price { get; }
 ```
@@ -97,7 +97,7 @@ public partial decimal Price { get; }
 ## 4. Compose Document Types
 
 ```csharp
-[UCFDocument("productPage", "Product Page")]
+[UCFDocument("Product Page")]
 [UCFComposite(typeof(Article))]
 public partial class ProductPage { /* ... */ }
 ```

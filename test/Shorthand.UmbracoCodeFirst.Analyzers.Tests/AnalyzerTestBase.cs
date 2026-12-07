@@ -9,29 +9,32 @@ public abstract class AnalyzerTestBase {
         {
             public sealed class UCFDocumentAttribute : global::System.Attribute {
                 public UCFDocumentAttribute(string name) { }
-                public UCFDocumentAttribute(string alias, string name) { }
+                public string? Alias { get; set; }
                 public string? DefaultTemplateAlias { get; set; }
                 public string[] AllowedTemplateAliases { get; set; } = [];
             }
             public sealed class UCFMediaAttribute : global::System.Attribute {
                 public UCFMediaAttribute(string name) { }
-                public UCFMediaAttribute(string alias, string name) { }
+                public string? Alias { get; set; }
             }
             public sealed class UCFMemberAttribute : global::System.Attribute {
                 public UCFMemberAttribute(string name) { }
-                public UCFMemberAttribute(string alias, string name) { }
+                public string? Alias { get; set; }
             }
             public sealed class UCFElementTypeAttribute : global::System.Attribute {
                 public UCFElementTypeAttribute(string name) { }
-                public UCFElementTypeAttribute(string alias, string name) { }
+                public string? Alias { get; set; }
             }
             public sealed class UCFDataTypeAttribute : global::System.Attribute {
                 public UCFDataTypeAttribute(string name, string editorAlias) { }
-                public UCFDataTypeAttribute(string alias, string name, string editorAlias) { }
+                public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlias) { }
+                public string? Alias { get; set; }
             }
             public sealed class UCFPropertyAttribute : global::System.Attribute {
+                public UCFPropertyAttribute(string name) { }
                 public UCFPropertyAttribute(string name, string dataTypeAlias) { }
-                public UCFPropertyAttribute(string alias, string name, string dataTypeAlias) { }
+                public string? Alias { get; set; }
+                public string? DataTypeKey { get; set; }
             }
             [global::System.AttributeUsage(global::System.AttributeTargets.Class)]
             public sealed class UCFCollectionAttribute(global::System.Type collectionConfiguration) : global::System.Attribute;
@@ -39,12 +42,15 @@ public abstract class AnalyzerTestBase {
             public sealed class UCFCompositeAttribute(global::System.Type contentType) : global::System.Attribute;
             public class UCFGroupAttribute : global::System.Attribute {
                 public UCFGroupAttribute(string name) { }
-                public UCFGroupAttribute(string alias, string name) { }
+                public UCFGroupAttribute(string name, int sortOrder) { }
+                public string? Alias { get; set; }
+                public int SortOrder { get; set; }
             }
             public class UCFTabAttribute : global::System.Attribute {
                 public UCFTabAttribute(string name) { }
                 public UCFTabAttribute(string name, int sortOrder) { }
-                public UCFTabAttribute(string alias, string name) { }
+                public string? Alias { get; set; }
+                public int SortOrder { get; set; }
             }
             public class UCFValidationAttribute(string expression, string message = null!) : global::System.Attribute;
         }

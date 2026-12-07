@@ -2,10 +2,10 @@ using Shorthand.UmbracoCodeFirst.Attributes;
 
 namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests.Models;
 
-[UCFDocument("integrationNestedComposition", "Integration Nested Composition")]
+[UCFDocument("Integration Nested Composition", Alias = "integrationNestedComposition")]
 [UCFComposite(typeof(IntegrationCompositionBase))]
 public partial class IntegrationNestedComposition {
-    [UCFProperty("nestedValue", "Nested value", IntegrationTextDataType.Alias)]
-    [UCFGroup("nested", "Nested", 1)]
+    [UCFProperty("Nested value", IntegrationTextDataType.Alias, Alias = "nestedValue")]
+    [UCFGroup("Nested", 1, Alias = "nested")]
     public string NestedValue { get; } = string.Empty;
 }

@@ -183,7 +183,7 @@ public class CollectionConfigurationTests {
     }
 
     private sealed class TypedModel {
-        [UCFProperty("explicitSummary", "Summary", "text")]
+        [UCFProperty("Summary", "text", Alias = "explicitSummary")]
         public string Summary { get; set; } = string.Empty;
 
         public static class PropertyAliases {

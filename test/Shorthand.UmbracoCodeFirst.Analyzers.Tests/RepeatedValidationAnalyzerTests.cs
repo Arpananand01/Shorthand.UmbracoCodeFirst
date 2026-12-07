@@ -8,12 +8,12 @@ public class RepeatedValidationAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("product", "Product")]
+                [UCFDocument("Product", Alias = "product")]
                 public partial class Product {
-                    [UCFProperty("name", "Name", "text")]
+                    [UCFProperty("Name", "text", Alias = "name")]
                     [UCFValidation("^[A-Z]+$", "Uppercase only")]
                     public string Name { get; } = null!;
-                    [UCFProperty("sku", "SKU", "text")]
+                    [UCFProperty("SKU", "text", Alias = "sku")]
                     [[|UCFValidation("^[A-Z]+$", "Uppercase only")|]]
                     public string Sku { get; } = null!;
                 }
