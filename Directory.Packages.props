@@ -10,10 +10,11 @@
     <CodeFirstRoslynVersion Condition="'$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.Analyzers' Or '$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.SourceGenerators' Or '$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.InternalSourceGenerators'">5.0.0</CodeFirstRoslynVersion>
     <CodeFirstRoslynVersion Condition="'$(CodeFirstRoslynVersion)' == ''">5.12.0</CodeFirstRoslynVersion>
     <!--
-      Analyzers bind to the compiler host's System.Text.Json, so they compile against the lowest supported host
-      (.NET 10 SDK) on every Umbraco version line; .NET unifies the reference up to the host's newer version.
+      Analyzers and generators bind to the compiler host's System.Text.Json, so they compile against the lowest
+      supported host (.NET 10 SDK, also what the IDE language servers run on) on every Umbraco version line;
+      .NET unifies the reference up to the host's newer version.
     -->
-    <CodeFirstSystemTextJsonVersion Condition="'$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.Analyzers'">10.0.15</CodeFirstSystemTextJsonVersion>
+    <CodeFirstSystemTextJsonVersion Condition="'$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.Analyzers' Or '$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.InternalSourceGenerators'">10.0.15</CodeFirstSystemTextJsonVersion>
   </PropertyGroup>
   <ItemGroup>
     <GlobalPackageReference Include="DotNet.ReproducibleBuilds" Version="2.0.5" />
