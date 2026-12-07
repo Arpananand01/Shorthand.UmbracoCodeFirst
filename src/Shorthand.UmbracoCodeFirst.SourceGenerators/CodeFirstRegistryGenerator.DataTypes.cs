@@ -123,7 +123,7 @@ public sealed partial class CodeFirstRegistryGenerator {
 
     private static string GetDataTypeEditorArgument(AttributeData attribute) =>
         HasDataTypeAliasProperty(attribute)
-            ? attribute.ConstructorArguments[1].Kind == TypedConstantKind.Type
+            ? IsTypeArgument(attribute, 1)
                 ? GetEditorTypeValueArgument(attribute, 1, "Alias")
                 : GetStringArgument(attribute, 1)
             : attribute.ConstructorArguments.Length == 2
@@ -132,18 +132,27 @@ public sealed partial class CodeFirstRegistryGenerator {
 
     private static string GetDataTypeEditorUiArgument(AttributeData attribute) =>
         HasDataTypeAliasProperty(attribute)
-            ? attribute.ConstructorArguments[1].Kind == TypedConstantKind.Type
+            ? IsTypeArgument(attribute, 1)
                 ? SymbolDisplay.FormatLiteral(GetEditorTypeValueArgument(attribute, 1, "UiAlias"), true)
                 : SymbolDisplay.FormatLiteral(GetStringArgument(attribute, 2), true)
             : GetNamedStringLiteral(attribute, "EditorUiAlias");
 
-    private static string GetEditorTypeValueArgument(AttributeData attribute, int index, string memberName) {
-        var editorType = (INamedTypeSymbol)attribute.ConstructorArguments[index].Value!;
-        var member = editorType.GetMembers(memberName)
-            .OfType<IFieldSymbol>()
-            .Single(field => field.IsStatic && field.HasConstantValue);
+    private static bool IsTypeArgument(AttributeData attribute, int index) =>
+        index < attribute.ConstructorArguments.Length
+        && attribute.ConstructorArguments[index].Kind == TypedConstantKind.Type;
 
-        return (string)member.ConstantValue!;
+    private static string GetEditorTypeValueArgument(AttributeData attribute, int index, string memberName) {
+        // The editor type may be unresolved (e.g. while the IDE has not yet run the generator that
+        // emits UmbracoEditors) or may lack the constants; never throw from the generator for that.
+        if(attribute.ConstructorArguments.Length <= index
+            || attribute.ConstructorArguments[index].Value is not INamedTypeSymbol editorType) {
+            return string.Empty;
+        }
+
+        return editorType.GetMembers(memberName)
+            .OfType<IFieldSymbol>()
+            .FirstOrDefault(static field => field.IsStatic && field.HasConstantValue)
+            ?.ConstantValue as string ?? string.Empty;
     }
 
     private static string GetConfigurationJsonLiteral(
