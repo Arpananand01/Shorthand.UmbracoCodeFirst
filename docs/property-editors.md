@@ -196,10 +196,10 @@ using Shorthand.UmbracoCodeFirst.Attributes;
 using Shorthand.UmbracoCodeFirst.Metadata;
 using Shorthand.UmbracoCodeFirst.PropertyEditors;
 
-[UCFElementType("textBlock", "Text block")]
+[UCFElementType("Text block")]
 public partial class TextBlock;
 
-[UCFElementType("blockSettings", "Block settings")]
+[UCFElementType("Block settings")]
 public partial class BlockSettings;
 
 [UCFDataType("Article blocks", typeof(UmbracoEditors.BlockList), typeof(ArticleBlocksConfiguration))]

@@ -11,20 +11,10 @@ public sealed class UCFPropertyAttribute : Attribute {
         DataTypeAlias = string.Empty;
     }
 
-    /// <summary>Initializes a property with a code-first data type alias and an alias derived from its name.</summary>
+    /// <summary>Initializes a property with a code-first data type alias; its alias is derived from the name unless <see cref="Alias"/> is set.</summary>
     /// <param name="name">The display name of the property.</param>
     /// <param name="dataTypeAlias">The code-first alias of the property's data type.</param>
     public UCFPropertyAttribute(string name, string dataTypeAlias) {
-        Name = name;
-        DataTypeAlias = dataTypeAlias;
-    }
-
-    /// <summary>Initializes a property with explicit property and code-first data type aliases.</summary>
-    /// <param name="alias">The Umbraco alias of the property.</param>
-    /// <param name="name">The display name of the property.</param>
-    /// <param name="dataTypeAlias">The code-first alias of the property's data type.</param>
-    public UCFPropertyAttribute(string alias, string name, string dataTypeAlias) {
-        Alias = alias;
         Name = name;
         DataTypeAlias = dataTypeAlias;
     }

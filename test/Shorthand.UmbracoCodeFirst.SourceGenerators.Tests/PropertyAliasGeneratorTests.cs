@@ -13,7 +13,7 @@ public class PropertyAliasGeneratorTests {
             public class UCFMemberAttribute(string name) : global::System.Attribute;
             public class UCFPropertyAttribute : global::System.Attribute {
                 public UCFPropertyAttribute(string name, string dataType) { }
-                public UCFPropertyAttribute(string alias, string name, string dataType) { }
+                public string? Alias { get; set; }
             }
         }
         """;
@@ -27,7 +27,7 @@ public class PropertyAliasGeneratorTests {
                 [UCFDocument("Article")]
                 public partial class Article {
                     [UCFProperty("SEO URL", "text")] public partial string Address { get; }
-                    [UCFProperty("customAlias", "Display name", "text")] public partial string @class { get; }
+                    [UCFProperty("Display name", "text", Alias = "customAlias")] public partial string @class { get; }
                 }
                 [UCFElementType("Block")]
                 public partial class Block {
@@ -39,7 +39,7 @@ public class PropertyAliasGeneratorTests {
                 }
                 [UCFMember("Profile")]
                 public partial class Profile {
-                    [UCFProperty("userBio", "Biography", "text")] public string Bio { get; set; }
+                    [UCFProperty("Biography", "text", Alias = "userBio")] public string Bio { get; set; }
                 }
             }
             """;
@@ -73,7 +73,7 @@ public class PropertyAliasGeneratorTests {
         var source = "using Shorthand.UmbracoCodeFirst.Attributes;\n" + _attributes + """
             [UCFMedia("Image")]
             public partial class Image {
-                [UCFProperty("captionAlias", "Caption", "text")]
+                [UCFProperty("Caption", "text", Alias = "captionAlias")]
                 public string Caption { get; set; }
             }
             [UCFMedia("Internal image")]

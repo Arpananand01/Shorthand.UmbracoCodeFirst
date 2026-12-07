@@ -11,7 +11,7 @@ public class InvalidAliasAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [[|ATTRIBUTE("invalid_alias", "Product")|]]
+                [[|ATTRIBUTE("Product", Alias = "invalid_alias")|]]
                 public partial class Product;
                 """.Replace("ATTRIBUTE", attributeName, StringComparison.Ordinal));
 
@@ -25,7 +25,7 @@ public class InvalidAliasAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("product-page.é", "Product")]
+                [UCFDocument("Product", Alias = "product-page.é")]
                 public partial class Product;
                 """);
 

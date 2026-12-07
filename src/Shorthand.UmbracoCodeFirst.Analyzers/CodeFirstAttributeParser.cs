@@ -19,39 +19,7 @@ internal static class CodeFirstAttributeParser {
             return false;
         }
 
-        var dataTypeHasAliasProperty = attributeName == "UCFDataTypeAttribute"
-            && attribute.AttributeClass?.GetMembers("Alias").OfType<IPropertySymbol>().Any() == true;
-        var hasExplicitAlias = attributeName switch {
-            "UCFDocumentAttribute"
-                or "UCFElementTypeAttribute"
-                or "UCFMediaAttribute"
-                or "UCFMemberAttribute" => attribute.ConstructorArguments.Length >= 2,
-            "UCFDataTypeAttribute" => !dataTypeHasAliasProperty && attribute.ConstructorArguments.Length >= 3,
-            "UCFPropertyAttribute" => attribute.ConstructorArguments.Length >= 3,
-            _ => false,
-        };
-        var nameIndex = attributeName switch {
-            "UCFDocumentAttribute"
-                or "UCFElementTypeAttribute"
-                or "UCFMediaAttribute"
-                or "UCFMemberAttribute"
-                or "UCFPropertyAttribute" when hasExplicitAlias => 1,
-            "UCFDataTypeAttribute" when hasExplicitAlias => 1,
-            _ => 0,
-        };
-        if(attribute.ConstructorArguments.Length <= nameIndex
-            || attribute.ConstructorArguments[nameIndex].Value is not string name) {
-            return false;
-        }
-
-        var namedAlias = dataTypeHasAliasProperty || attributeName == "UCFPropertyAttribute"
-            ? attribute.NamedArguments.FirstOrDefault(argument => argument.Key == "Alias").Value.Value as string
-            : null;
-        var alias = namedAlias is { Length: > 0 }
-            ? namedAlias
-            : hasExplicitAlias
-                ? attribute.ConstructorArguments[0].Value?.ToString() ?? string.Empty
-                : CodeFirstAnalyzerHelpers.ToAlias(name);
+        var alias = GetDefinitionAlias(attribute);
         if(alias.Length == 0) {
             return false;
         }
@@ -78,22 +46,19 @@ internal static class CodeFirstAttributeParser {
             return false;
         }
 
+        // UCFGroup/UCFTab(name) or (name, sortOrder); Alias and SortOrder may also be named arguments.
         var arguments = attribute.ConstructorArguments;
-        var nameArgument = arguments.LastOrDefault(static argument => argument.Value is string);
-        if(nameArgument.Value is not string name) {
+        if(arguments.Length == 0 || arguments[0].Value is not string name) {
             return false;
         }
 
-        var hasExplicitAlias = arguments.Length > 1
-            && arguments[0].Value is string
-            && arguments[1].Value is string;
-        var alias = !hasExplicitAlias
-            ? CodeFirstAnalyzerHelpers.ToAlias(name)
-            : arguments[0].Value?.ToString() ?? string.Empty;
-        var sortOrder = arguments.LastOrDefault(static argument => argument.Value is int).Value is int value
-            ? value
-            : attribute.NamedArguments.FirstOrDefault(static argument => argument.Key == "SortOrder").Value.Value is int namedValue
-                ? namedValue
+        var alias = GetNamedString(attribute, "Alias") is { Length: > 0 } namedAlias
+            ? namedAlias
+            : CodeFirstAnalyzerHelpers.ToAlias(name);
+        var sortOrder = attribute.NamedArguments.FirstOrDefault(static argument => argument.Key == "SortOrder").Value.Value is int namedValue
+            ? namedValue
+            : arguments.Length > 1 && arguments[1].Value is int value
+                ? value
                 : 0;
 
         occurrence = new AliasOccurrence(
@@ -167,13 +132,12 @@ internal static class CodeFirstAttributeParser {
             return false;
         }
 
-        var currentConstructor = attribute.AttributeClass?.GetMembers("Alias").OfType<IPropertySymbol>().Any() == true;
-        var editorIndex = currentConstructor || attribute.ConstructorArguments.Length == 2 ? 1 : 2;
-        if(attribute.ConstructorArguments.Length <= editorIndex) {
+        // UCFDataType(name, editorAlias, editorUiAlias) or UCFDataType(name, editor[, configurationType]).
+        if(attribute.ConstructorArguments.Length < 2) {
             return false;
         }
 
-        var editorArgument = attribute.ConstructorArguments[editorIndex];
+        var editorArgument = attribute.ConstructorArguments[1];
         var editorAlias = editorArgument.Value as string
             ?? (editorArgument.Value as INamedTypeSymbol)?.GetMembers("Alias")
                 .OfType<IFieldSymbol>()
@@ -200,30 +164,27 @@ internal static class CodeFirstAttributeParser {
             return false;
         }
 
-        var dataTypeIndex = attribute.ConstructorArguments.Length == 2 ? 1 : 2;
-        var dataTypeAlias = attribute.ConstructorArguments.Length > dataTypeIndex
-            ? attribute.ConstructorArguments[dataTypeIndex].Value as string ?? string.Empty
+        // UCFProperty(name) or UCFProperty(name, dataTypeAlias).
+        var dataTypeAlias = attribute.ConstructorArguments.Length > 1
+            ? attribute.ConstructorArguments[1].Value as string ?? string.Empty
             : string.Empty;
         var key = attribute.NamedArguments.FirstOrDefault(static argument => argument.Key == "DataTypeKey").Value.Value as string;
         occurrence = new EditorPropertyOccurrence(property, dataTypeAlias, key, attribute);
         return true;
     }
 
+    // Every code-first definition attribute takes its name first; an explicit alias is only ever the named Alias property.
     public static string GetDefinitionAlias(AttributeData attribute) {
-        var currentConstructor = attribute.AttributeClass?.GetMembers("Alias").OfType<IPropertySymbol>().Any() == true;
-        var namedAlias = currentConstructor
-            ? attribute.NamedArguments.FirstOrDefault(static argument => argument.Key == "Alias").Value.Value as string
-            : null;
-        var hasExplicitAlias = !currentConstructor && attribute.ConstructorArguments.Length >= 3;
-        var nameIndex = hasExplicitAlias ? 1 : 0;
-        if(attribute.ConstructorArguments.Length <= nameIndex
-            || attribute.ConstructorArguments[nameIndex].Value is not string name) {
+        if(attribute.ConstructorArguments.Length == 0
+            || attribute.ConstructorArguments[0].Value is not string name) {
             return string.Empty;
         }
 
-        return namedAlias is { Length: > 0 } ? namedAlias
-            : hasExplicitAlias
-            ? attribute.ConstructorArguments[0].Value?.ToString() ?? string.Empty
+        return GetNamedString(attribute, "Alias") is { Length: > 0 } namedAlias
+            ? namedAlias
             : CodeFirstAnalyzerHelpers.ToAlias(name);
     }
+
+    private static string? GetNamedString(AttributeData attribute, string name) =>
+        attribute.NamedArguments.FirstOrDefault(argument => argument.Key == name).Value.Value as string;
 }

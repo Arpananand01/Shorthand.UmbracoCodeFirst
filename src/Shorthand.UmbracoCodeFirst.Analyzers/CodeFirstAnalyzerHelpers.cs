@@ -41,24 +41,20 @@ internal static class CodeFirstAnalyzerHelpers {
                     continue;
                 }
 
+                var constructor = declaration.Members.OfType<ConstructorDeclarationSyntax>()
+                    .FirstOrDefault(static candidate => candidate.Initializer?.ThisOrBaseKeyword.Text == "base");
                 var arguments = declaration.BaseList?.Types
                     .SelectMany(static baseType => baseType.ChildNodes().OfType<ArgumentListSyntax>())
                     .FirstOrDefault()
-                    ?? declaration.Members.OfType<ConstructorDeclarationSyntax>()
-                        .FirstOrDefault(static constructor => constructor.Initializer?.ThisOrBaseKeyword.Text == "base")
-                        ?.Initializer?.ArgumentList;
-                if(arguments is null) {
+                    ?? constructor?.Initializer?.ArgumentList;
+                if(arguments is null || arguments.Arguments.Count == 0) {
                     continue;
                 }
 
+                // The base constructor is (name) or (name, sortOrder); an explicit alias is assigned in the constructor body.
                 var model = compilation.GetSemanticModel(declaration.SyntaxTree);
-                var strings = arguments.Arguments
-                    .Select(argument => model.GetConstantValue(argument.Expression))
-                    .Where(static value => value.HasValue && value.Value is string)
-                    .Select(static value => (string)value.Value!)
-                    .ToArray();
-                if(strings.Length > 0) {
-                    var alias = strings.Length > 1 ? strings[0] : ToAlias(strings[0]);
+                if(model.GetConstantValue(arguments.Arguments[0].Expression).Value is string name) {
+                    var alias = GetAssignedString(constructor, model, "Alias") ?? ToAlias(name);
                     return $"{alias}/{occurrence.Alias}";
                 }
             }
@@ -67,6 +63,28 @@ internal static class CodeFirstAnalyzerHelpers {
         }
 
         return occurrence.Alias;
+    }
+
+    private static string? GetAssignedString(ConstructorDeclarationSyntax? constructor, SemanticModel model, string propertyName) {
+        if(constructor is null) {
+            return null;
+        }
+
+        var expressions = constructor.ExpressionBody is { } expressionBody
+            ? new[] { expressionBody.Expression }
+            : constructor.Body?.Statements
+                .OfType<ExpressionStatementSyntax>()
+                .Select(static statement => statement.Expression)
+                ?? Enumerable.Empty<ExpressionSyntax>();
+        return expressions
+            .OfType<AssignmentExpressionSyntax>()
+            .Where(assignment => assignment.Left switch {
+                IdentifierNameSyntax identifier => identifier.Identifier.ValueText == propertyName,
+                MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } member => member.Name.Identifier.ValueText == propertyName,
+                _ => false,
+            })
+            .Select(assignment => model.GetConstantValue(assignment.Right).Value as string)
+            .LastOrDefault(static value => value is { Length: > 0 });
     }
 
     public static bool IsValidAlias(string alias) =>

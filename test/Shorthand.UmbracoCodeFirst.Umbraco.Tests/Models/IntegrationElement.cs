@@ -2,11 +2,11 @@ using Shorthand.UmbracoCodeFirst.Attributes;
 
 namespace Shorthand.UmbracoCodeFirst.Umbraco.Tests.Models;
 
-[UCFElementType("integrationElement", "Integration Element", AllowInLibrary = true, Icon = "icon-element")]
+[UCFElementType("Integration Element", Alias = "integrationElement", AllowInLibrary = true, Icon = "icon-element")]
 [UCFDescription("An integration element.")]
 [UCFFolderPath("Integration/Elements")]
 public partial class IntegrationElement {
-    [UCFProperty("elementText", "Element text", IntegrationTextDataType.Alias)]
-    [UCFGroup("content", "Content", 0)]
+    [UCFProperty("Element text", IntegrationTextDataType.Alias, Alias = "elementText")]
+    [UCFGroup("Content", 0, Alias = "content")]
     public string ElementText { get; } = string.Empty;
 }

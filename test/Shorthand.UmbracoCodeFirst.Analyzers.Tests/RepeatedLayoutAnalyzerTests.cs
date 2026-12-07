@@ -12,10 +12,10 @@ public class RepeatedLayoutAnalyzerTests : AnalyzerTestBase {
                 [UCFDocument("Page")]
                 public partial class Page {
                     [UCFTab("First")]
-                    [UCFGroup("details", "Details")]
+                    [UCFGroup("Details", Alias = "details")]
                     public string First { get; } = null!;
                     [UCFTab("Second")]
-                    [UCFGroup("details", "Details")]
+                    [UCFGroup("Details", Alias = "details")]
                     public string Second { get; } = null!;
                 }
                 """);
@@ -29,14 +29,37 @@ public class RepeatedLayoutAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                public sealed class ContentTabAttribute() : UCFTabAttribute("content", "Content");
+                public sealed class ContentTabAttribute() : UCFTabAttribute("Content");
                 [UCFDocument("Page")]
                 public partial class Page {
                     [ContentTab]
-                    [UCFGroup("details", "Details")]
+                    [UCFGroup("Details", Alias = "details")]
                     public string First { get; } = null!;
-                    [UCFTab("content", "Content")]
-                    [[|UCFGroup("details", "Details")|]]
+                    [UCFTab("Content", Alias = "content")]
+                    [[|UCFGroup("Details", Alias = "details")|]]
+                    public string Second { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source);
+    }
+
+    [Fact]
+    public async Task GroupAliasesInDerivedTabWithAssignedAliasAndMatchingDirectTab_AreRepeatedLayoutsAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public sealed class MainTabAttribute : UCFTabAttribute {
+                    public MainTabAttribute() : base("Content") => Alias = "main";
+                }
+                [UCFDocument("Page")]
+                public partial class Page {
+                    [MainTab]
+                    [UCFGroup("Details")]
+                    public string First { get; } = null!;
+                    [UCFTab("Main content", Alias = "main")]
+                    [[|UCFGroup("Details")|]]
                     public string Second { get; } = null!;
                 }
                 """);
@@ -50,13 +73,13 @@ public class RepeatedLayoutAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("product", "Product")]
+                [UCFDocument("Product", Alias = "product")]
                 public partial class Product {
-                    [UCFProperty("name", "Name", "text")]
-                    [UCFGroup("details", "Details")]
+                    [UCFProperty("Name", "text", Alias = "name")]
+                    [UCFGroup("Details", Alias = "details")]
                     public string Name { get; } = null!;
-                    [UCFProperty("sku", "SKU", "text")]
-                    [[|UCFGroup("details", "Details")|]]
+                    [UCFProperty("SKU", "text", Alias = "sku")]
+                    [[|UCFGroup("Details", Alias = "details")|]]
                     public string Sku { get; } = null!;
                 }
                 """);
@@ -71,18 +94,18 @@ public class RepeatedLayoutAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("product", "Product")]
+                [UCFDocument("Product", Alias = "product")]
                 public partial class Product {
-                    [UCFGroup("details", "Details")]
+                    [UCFGroup("Details", Alias = "details")]
                     public string Name { get; } = null!;
-                    [[|UCFGroup("details", "Details")|]]
+                    [[|UCFGroup("Details", Alias = "details")|]]
                     public string Sku { get; } = null!;
                 }
                 """);
 
         var expectedSource = SourceWithAppended("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("product", "Product")]
+                [UCFDocument("Product", Alias = "product")]
                 public partial class Product {
                     [DetailsGroupAttribute]
                     public string Name { get; } = null!;
@@ -93,7 +116,47 @@ public class RepeatedLayoutAnalyzerTests : AnalyzerTestBase {
             """
                 [global::System.AttributeUsage(global::System.AttributeTargets.Property, Inherited = true, AllowMultiple = false)]
                 public sealed class DetailsGroupAttribute : UCFGroupAttribute {
-                    public DetailsGroupAttribute() : base("details", "Details") {
+                    public DetailsGroupAttribute() : base("Details") {
+                        Alias = "details";
+                    }
+                }
+                """);
+
+        // Act & Assert
+        await VerifyFixCS.VerifyCodeFixAsync(
+            source,
+            expectedSource);
+    }
+
+    [Fact]
+    public async Task RepeatedGroupWithSortOrderAndAlias_CodeFixAssignsAliasInConstructorAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                [UCFDocument("Product")]
+                public partial class Product {
+                    [UCFGroup("Details", 2, Alias = "info")]
+                    public string Name { get; } = null!;
+                    [[|UCFGroup("Details", 2, Alias = "info")|]]
+                    public string Sku { get; } = null!;
+                }
+                """);
+
+        var expectedSource = SourceWithAppended("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                [UCFDocument("Product")]
+                public partial class Product {
+                    [DetailsGroupAttribute]
+                    public string Name { get; } = null!;
+                    [DetailsGroupAttribute]
+                    public string Sku { get; } = null!;
+                }
+                """,
+            """
+                [global::System.AttributeUsage(global::System.AttributeTargets.Property, Inherited = true, AllowMultiple = false)]
+                public sealed class DetailsGroupAttribute : UCFGroupAttribute {
+                    public DetailsGroupAttribute() : base("Details", 2) {
+                        Alias = "info";
                     }
                 }
                 """);
@@ -109,7 +172,7 @@ public class RepeatedLayoutAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("product", "Product")]
+                [UCFDocument("Product", Alias = "product")]
                 public partial class Product {
                     [UCFTab("Details", 1)]
                     public string Name { get; } = null!;
@@ -120,7 +183,7 @@ public class RepeatedLayoutAnalyzerTests : AnalyzerTestBase {
 
         var expectedSource = SourceWithAppended("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("product", "Product")]
+                [UCFDocument("Product", Alias = "product")]
                 public partial class Product {
                     [DetailsTabAttribute]
                     public string Name { get; } = null!;

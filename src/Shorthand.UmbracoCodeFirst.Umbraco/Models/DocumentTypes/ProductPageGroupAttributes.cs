@@ -7,8 +7,10 @@ internal sealed class ProductDetailsTabAttribute()
     : UCFTabAttribute("Product details", 0);
 
 [AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
-internal sealed class PricingGroupAttribute()
-    : UCFGroupAttribute("pricing", "Pricing", 1);
+internal sealed class PricingGroupAttribute : UCFGroupAttribute {
+    public PricingGroupAttribute()
+        : base("Pricing", 1) => Alias = "pricing";
+}
 
 [AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
 internal sealed class PricingTabAttribute()

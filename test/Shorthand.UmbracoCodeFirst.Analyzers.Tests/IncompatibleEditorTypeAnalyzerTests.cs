@@ -13,7 +13,7 @@ public class IncompatibleEditorTypeAnalyzerTests : AnalyzerTestBase {
             using Shorthand.UmbracoCodeFirst.Attributes;
             [UCFDataType("tags", "Umbraco.Tags")]
             public partial class TagsEditor;
-            [UCFDocument("article", "Article")]
+            [UCFDocument("Article", Alias = "article")]
             public partial class Article {
                 [UCFProperty("tags", "tags")]
                 public System.Collections.Generic.IEnumerable<string> Tags { get; } = null!;
@@ -40,7 +40,7 @@ public class IncompatibleEditorTypeAnalyzerTests : AnalyzerTestBase {
             using Shorthand.UmbracoCodeFirst.Attributes;
             [UCFDataType("related", "Umbraco.DocumentPicker.Multiple")]
             public partial class RelatedPicker;
-            [UCFDocument("article", "Article")]
+            [UCFDocument("Article", Alias = "article")]
             public partial class Article {
                 [UCFProperty("related", "related")]
                 public {{propertyType}} {{propertyName}} { get; } = default!;
@@ -58,7 +58,7 @@ public class IncompatibleEditorTypeAnalyzerTests : AnalyzerTestBase {
                 using Shorthand.UmbracoCodeFirst.Attributes;
                 [UCFDataType("textEditor", "Umbraco.TextBox")]
                 public partial class TextEditor;
-                [UCFDocument("article", "Article")]
+                [UCFDocument("Article", Alias = "article")]
                 public partial class Article {
                     [UCFProperty("title", "textEditor")]
                     public string Title { get; } = null!;
@@ -78,7 +78,7 @@ public class IncompatibleEditorTypeAnalyzerTests : AnalyzerTestBase {
                 using Shorthand.UmbracoCodeFirst.Attributes;
                 [UCFDataType("textEditor", "Umbraco.TextBox")]
                 public partial class TextEditor;
-                [UCFDocument("article", "Article")]
+                [UCFDocument("Article", Alias = "article")]
                 public partial class Article {
                     [UCFProperty("title", "textEditor")]
                     public int [|Title|] { get; }

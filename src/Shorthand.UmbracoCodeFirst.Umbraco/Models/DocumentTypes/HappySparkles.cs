@@ -15,6 +15,6 @@ public partial class HappySparkles {
         Mandatory = true,
         LabelOnTop = true)]
     [UCFDescription("The happy sparkles!")]
-    [UCFTab("happySparkles", "Content")]
+    [UCFTab("Content", Alias = "happySparkles")]
     public partial string Sparkles { get; }
 }

@@ -35,14 +35,10 @@ using Shorthand.UmbracoCodeFirst.PropertyEditors;
     typeof(UmbracoEditors.TextBox))]
 public partial class ArticleTitleDataType;
 
-[UCFDocument("article", "Article", AllowAsRoot = true)]
+[UCFDocument("Article", AllowAsRoot = true)]
 public partial class Article {
-    [UCFProperty(
-        "title",
-        "Title",
-        ArticleTitleDataType.Alias,
-        Mandatory = true)]
-    [UCFTab("content", "Content")]
+    [UCFProperty("Title", ArticleTitleDataType.Alias, Mandatory = true)]
+    [UCFTab("Content")]
     public partial string Title { get; }
 }
 ```

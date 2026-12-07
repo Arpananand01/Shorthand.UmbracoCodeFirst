@@ -7,10 +7,4 @@ public sealed class UCFMemberAttribute : UCFTypeAttribute {
     /// <param name="name">The display name of the member type.</param>
     public UCFMemberAttribute(string name)
         : base(name) { }
-
-    /// <summary>Initializes a member type with an explicit alias.</summary>
-    /// <param name="alias">The Umbraco alias of the member type.</param>
-    /// <param name="name">The display name of the member type.</param>
-    public UCFMemberAttribute(string alias, string name)
-        : base(alias, name) { }
 }

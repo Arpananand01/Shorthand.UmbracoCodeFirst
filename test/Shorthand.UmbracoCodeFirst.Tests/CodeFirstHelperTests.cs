@@ -50,7 +50,7 @@ public class CodeFirstHelperTests {
     }
 
     private class Model {
-        [UCFProperty("customTitle", "Display heading", "text")]
+        [UCFProperty("Display heading", "text", Alias = "customTitle")]
         public string Title { get; set; } = string.Empty;
 
         [UCFProperty("Item count", "number")]

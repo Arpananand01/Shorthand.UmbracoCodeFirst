@@ -125,21 +125,19 @@ public sealed class RepeatedLayoutCodeFixProvider : CodeFixProvider {
         var attributeName = attributeType.Name;
         if(attributeName is not ("UCFGroupAttribute" or "UCFTabAttribute")
             || attribute.ArgumentList is null
-            || attribute.ArgumentList.Arguments.Any(argument =>
-                argument.NameEquals is not null || argument.NameColon is not null)) {
+            || attribute.ArgumentList.Arguments.Any(static argument => argument.NameColon is not null)) {
             return false;
         }
 
+        // Constructors are (name) and (name, sortOrder); Alias and SortOrder may also be named arguments.
         var arguments = attribute.ArgumentList.Arguments;
-        var stringArguments = arguments
-            .Where(argument => semanticModel.GetConstantValue(argument.Expression).Value is string)
-            .ToArray();
-        if(stringArguments.Length == 0) {
+        var positionalArguments = arguments.Where(static argument => argument.NameEquals is null).ToArray();
+        var namedArguments = arguments.Where(static argument => argument.NameEquals is not null).ToArray();
+        if(positionalArguments.Length == 0
+            || semanticModel.GetConstantValue(positionalArguments[0].Expression).Value is not string name) {
             return false;
         }
 
-        var nameArgument = stringArguments[stringArguments.Length - 1];
-        var name = (string)semanticModel.GetConstantValue(nameArgument.Expression).Value!;
         var kind = attributeName == "UCFGroupAttribute" ? "group" : "tab";
         var generatedName = ToPascalIdentifier(name)
             + (kind == "group" ? "Group" : "Tab")
@@ -165,11 +163,13 @@ public sealed class RepeatedLayoutCodeFixProvider : CodeFixProvider {
         var baseName = kind == "group" ? "UCFGroupAttribute" : "UCFTabAttribute";
         var constructorArguments = string.Join(
             ", ",
-            arguments.Select(argument => argument.Expression.ToFullString().Trim()));
+            positionalArguments.Select(static argument => argument.Expression.ToFullString().Trim()));
+        var assignments = string.Concat(namedArguments.Select(static argument =>
+            $"\n        {argument.NameEquals!.Name.Identifier.ValueText} = {argument.Expression.ToFullString().Trim()};"));
         var source = $$"""
             [global::System.AttributeUsage(global::System.AttributeTargets.Property, Inherited = true, AllowMultiple = false)]
             public sealed class {{generatedName}} : {{baseName}} {
-                public {{generatedName}}() : base({{constructorArguments}}) {
+                public {{generatedName}}() : base({{constructorArguments}}) {{{assignments}}
                 }
             }
             """;
@@ -195,22 +195,39 @@ public sealed class RepeatedLayoutCodeFixProvider : CodeFixProvider {
             return false;
         }
 
-        for(var index = 0; index < expectedArguments.Count; index++) {
-            var expected = semanticModel.GetConstantValue(expectedArguments[index].Expression);
-            var actual = semanticModel.GetConstantValue(candidate.ArgumentList.Arguments[index].Expression);
-            if(expected.HasValue && actual.HasValue) {
-                if(!Equals(expected.Value, actual.Value)) {
-                    return false;
-                }
-            } else if(!string.Equals(
-                expectedArguments[index].Expression.ToString(),
-                candidate.ArgumentList.Arguments[index].Expression.ToString(),
-                StringComparison.Ordinal)) {
+        // Positional arguments must match in order; named arguments may be written in any order.
+        var expectedPositional = expectedArguments.Where(static argument => argument.NameEquals is null).ToArray();
+        var actualPositional = candidate.ArgumentList.Arguments.Where(static argument => argument.NameEquals is null).ToArray();
+        if(expectedPositional.Length != actualPositional.Length) {
+            return false;
+        }
+
+        for(var index = 0; index < expectedPositional.Length; index++) {
+            if(!AreEquivalent(semanticModel, expectedPositional[index], actualPositional[index])) {
+                return false;
+            }
+        }
+
+        foreach(var expectedNamed in expectedArguments.Where(static argument => argument.NameEquals is not null)) {
+            var actualNamed = candidate.ArgumentList.Arguments.FirstOrDefault(argument =>
+                argument.NameEquals?.Name.Identifier.ValueText == expectedNamed.NameEquals!.Name.Identifier.ValueText);
+            if(actualNamed is null || !AreEquivalent(semanticModel, expectedNamed, actualNamed)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private static bool AreEquivalent(
+            SemanticModel semanticModel,
+            AttributeArgumentSyntax expected,
+            AttributeArgumentSyntax actual) {
+        var expectedValue = semanticModel.GetConstantValue(expected.Expression);
+        var actualValue = semanticModel.GetConstantValue(actual.Expression);
+        return expectedValue.HasValue && actualValue.HasValue
+            ? Equals(expectedValue.Value, actualValue.Value)
+            : string.Equals(expected.Expression.ToString(), actual.Expression.ToString(), StringComparison.Ordinal);
     }
 
     private static string ToPascalIdentifier(string value) {

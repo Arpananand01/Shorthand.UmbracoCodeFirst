@@ -8,7 +8,7 @@ public partial class PackageConsumerTextDataType;
 
 public sealed class PackageConsumerTextConfiguration : UmbracoEditors.TextBox.Configuration;
 
-[UCFDocument("packageConsumer", "Package consumer page",
+[UCFDocument("Package consumer page", Alias = "packageConsumer",
     DefaultTemplateAlias = UmbracoTemplates.PackageConsumer,
     AllowedTemplateAliases = new[] { UmbracoTemplates.PackageConsumer })]
 public partial class PackageConsumerPage;

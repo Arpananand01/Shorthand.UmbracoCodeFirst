@@ -8,9 +8,9 @@ public class UnsupportedPropertyTypeAnalyzerTests : AnalyzerTestBase {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
-                [UCFDocument("product", "Product")]
+                [UCFDocument("Product", Alias = "product")]
                 public partial class Product {
-                    [UCFProperty("value", "Value", "text")]
+                    [UCFProperty("Value", "text", Alias = "value")]
                     public void [|Value|] { get; }
                 }
                 """);
