@@ -57,6 +57,18 @@ Umbraco renders and reads the nested file directly; code-first synchronization d
 flattened `Views/Features_Blog_Default.cshtml` copy. If an earlier version created that copy,
 inspect it and remove it manually before rebuilding. Genuine alias collisions remain errors.
 
+The master template is set with Razor's `Layout`; there is no attribute setting for it. Umbraco
+reads the layout from the view when the template is synchronized and shows it as the master
+template in the backoffice. Removing the line, or setting `Layout = null`, clears the master
+template on the next synchronization:
+
+```cshtml
+@attribute [Shorthand.UmbracoCodeFirst.Attributes.UCFTemplate("Landing Page")]
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@{ Layout = "master.cshtml"; }
+<h1>Landing page</h1>
+```
+
 Template registration does not automatically associate a document type. Configure both settings:
 
 ```csharp

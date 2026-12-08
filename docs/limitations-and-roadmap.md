@@ -29,6 +29,8 @@ The Umbraco adapter applies these settings where the Umbraco 19 API exposes them
 - `AllowedChildAliases` for Document, Media and Member Types
 - `Variations` for supported content-type categories and for individual properties
 - Languages declared with `UCFLanguage` (created or adopted, never deleted)
+- The master template of a `UCFTemplate` view, which Umbraco takes from the view's Razor `Layout`
+  each time the template is synchronized
 
 Collection configuration supports the built-in document and media list/grid layouts. Custom
 collection layouts and the workspace icon, name and content-first settings are not supported.
@@ -64,11 +66,6 @@ collection layouts and the workspace icon, name and content-first settings are n
 
 ## Backoffice parity gaps (reviewed against Umbraco 18)
 
-### Template settings
-
-- **Master template** – specifying a parent/master template for layout inheritance
-- **Code-first template creation** – currently requires pre-existing Razor files
-
 ### Collection settings
 
 - **Custom grid view alias** – grid always uses built-in `Umb.CollectionView.{entity}.Grid`; table view
@@ -86,6 +83,8 @@ collection layouts and the workspace icon, name and content-first settings are n
 
 - **Document blueprints** – blueprints are pre-filled content that editors set up for their own
   convenience, so they are managed in the backoffice rather than declared in code.
+- **Creating templates from code** – a template is a Razor view marked with `UCFTemplate`, so it is
+  declared by writing the `.cshtml` file.
 
 ## Possible next stages
 
