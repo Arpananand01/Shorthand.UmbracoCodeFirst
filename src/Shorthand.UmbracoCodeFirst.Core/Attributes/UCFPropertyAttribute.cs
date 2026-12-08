@@ -1,9 +1,12 @@
 namespace Shorthand.UmbracoCodeFirst.Attributes;
 
 /// <summary>Declares a property on a code-first document, element, media, or member type.</summary>
-/// <remarks>Specify exactly one code-first data type alias or existing data type key.</remarks>
+/// <remarks>
+/// Specify exactly one code-first data type alias or existing data type key. Settings that only apply to one
+/// kind of type live on derived attributes such as <see cref="UCFMemberPropertyAttribute"/>.
+/// </remarks>
 [AttributeUsage(AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
-public sealed class UCFPropertyAttribute : Attribute {
+public class UCFPropertyAttribute : Attribute {
     /// <summary>Initializes a property whose data type will be specified by <see cref="DataTypeKey"/>.</summary>
     /// <param name="name">The display name of the property.</param>
     public UCFPropertyAttribute(string name) {

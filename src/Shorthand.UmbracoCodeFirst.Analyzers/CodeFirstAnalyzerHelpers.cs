@@ -17,6 +17,20 @@ internal static class CodeFirstAnalyzerHelpers {
             or "UCFMemberAttribute"
             || attribute.AttributeClass?.BaseType?.Name == "UCFTypeAttribute";
 
+    // UCFProperty or a derived property attribute such as UCFMemberProperty.
+    public static bool IsPropertyAttribute(INamedTypeSymbol? attributeClass) {
+        for(var current = attributeClass; current is not null; current = current.BaseType) {
+            if(current.Name == "UCFPropertyAttribute") {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static bool HasMemberTypeAttribute(ISymbol symbol) =>
+        symbol.GetAttributes().Any(static attribute => attribute.AttributeClass?.Name == "UCFMemberAttribute");
+
     public static string GetScopeName(AliasOccurrence occurrence) =>
         occurrence.Symbol.ContainingType?.ToDisplayString() ?? string.Empty;
 

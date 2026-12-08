@@ -113,6 +113,7 @@ Backoffice UI (Settings > Advanced > Code First)
 - **Partial classes required:** Declaration classes and properties must be `partial`
 - **Attribute shape:** every code-first attribute takes its display name as the first constructor argument; an explicit alias is only ever the settable named `Alias` property (never positional). The generator and analyzers rely on this instead of counting arguments; derived layout attributes set `Alias` in their constructor body. `UCFLanguage` is the one exception: its first argument is the ISO code.
 - **Compositions:** Use `UCFComposite(typeof(OtherType))` instead of C# inheritance
+- **Property attributes:** `UCFPropertyAttribute` is unsealed so kind-specific settings live on derived attributes (`UCFMemberPropertyAttribute`) instead of cluttering it. The generator (`FindPropertyAttribute`) and analyzers (`CodeFirstAnalyzerHelpers.IsPropertyAttribute`) match it and its subclasses; never look it up by exact name
 
 ## Test Conventions
 

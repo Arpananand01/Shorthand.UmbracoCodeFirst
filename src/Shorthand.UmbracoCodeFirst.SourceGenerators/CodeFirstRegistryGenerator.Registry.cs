@@ -221,14 +221,13 @@ public sealed partial class CodeFirstRegistryGenerator {
             Compilation templateCompilation,
             IReadOnlyDictionary<string, string> dataTypeAliases,
             SourceProductionContext context) {
-        var propertyAttribute = property.GetAttributes().FirstOrDefault(
-            attribute => IsAttribute(attribute, _propertyAttributeMetadataName));
+        var propertyAttribute = FindPropertyAttribute(property);
         if (propertyAttribute is null) {
             return null;
         }
 
         propertyAttribute = GetReboundAttribute(propertyAttribute, templateCompilation);
-        var propertySyntax = FindAttributeSyntax(property, _propertyAttributeMetadataName);
+        var propertySyntax = FindPropertyAttributeSyntax(property);
         var (propertyName, propertyAlias) = GetPropertyMetadata(propertyAttribute, propertySyntax);
         var dataTypeAlias = GetDataTypeArgument(propertyAttribute, dataTypeAliases, propertySyntax);
         var dataTypeKey = GetNamedStringArgument(propertyAttribute, "DataTypeKey");
@@ -264,7 +263,10 @@ public sealed partial class CodeFirstRegistryGenerator {
             .OptionalArgument("ValidationExpression", FormatNullableLiteral(validationMetadata?.Expression))
             .OptionalArgument("ValidationMessage", FormatNullableLiteral(validationMetadata?.Message))
             .OptionalArgument("LabelOnTop", FormatLiteral(GetNamedBoolArgument(propertyAttribute, "LabelOnTop")), "false")
-            .OptionalArgument("Variations", GetNamedStringLiteral(propertyAttribute, "Variations"));
+            .OptionalArgument("Variations", GetNamedStringLiteral(propertyAttribute, "Variations"))
+            .OptionalArgument("IsSensitive", FormatLiteral(GetNamedBoolArgument(propertyAttribute, "IsSensitive")), "false")
+            .OptionalArgument("MemberCanEdit", FormatLiteral(GetNamedBoolArgument(propertyAttribute, "MemberCanEdit")), "false")
+            .OptionalArgument("MemberCanView", FormatLiteral(GetNamedBoolArgument(propertyAttribute, "MemberCanView")), "false");
     }
 
     private static ConstructorCall BuildTypeSettings(

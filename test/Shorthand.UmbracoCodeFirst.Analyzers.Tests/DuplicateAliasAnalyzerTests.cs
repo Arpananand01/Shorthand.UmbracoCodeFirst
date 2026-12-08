@@ -167,6 +167,25 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
     }
 
     [Fact]
+    public async Task DuplicateMemberPropertyAliases_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                [UCFMember("Profile")]
+                public partial class Profile {
+                    [UCFProperty("Date of birth", "text")]
+                    public string First { get; } = null!;
+                    [[|UCFMemberProperty("DateOfBirth", "text", IsSensitive = true)|]]
+                    public string Second { get; } = null!;
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(
+            source);
+    }
+
+    [Fact]
     public async Task SharedDataTypeAcrossComposedTypes_DoesNotReportDiagnosticAsync() {
         // Arrange
         var source = Source("""

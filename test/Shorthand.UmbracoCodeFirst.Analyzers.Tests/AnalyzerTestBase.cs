@@ -30,11 +30,18 @@ public abstract class AnalyzerTestBase {
                 public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlias) { }
                 public string? Alias { get; set; }
             }
-            public sealed class UCFPropertyAttribute : global::System.Attribute {
+            public class UCFPropertyAttribute : global::System.Attribute {
                 public UCFPropertyAttribute(string name) { }
                 public UCFPropertyAttribute(string name, string dataTypeAlias) { }
                 public string? Alias { get; set; }
                 public string? DataTypeKey { get; set; }
+            }
+            public sealed class UCFMemberPropertyAttribute : UCFPropertyAttribute {
+                public UCFMemberPropertyAttribute(string name) : base(name) { }
+                public UCFMemberPropertyAttribute(string name, string dataTypeAlias) : base(name, dataTypeAlias) { }
+                public bool IsSensitive { get; set; }
+                public bool MemberCanEdit { get; set; }
+                public bool MemberCanView { get; set; }
             }
             [global::System.AttributeUsage(global::System.AttributeTargets.Class)]
             public sealed class UCFCollectionAttribute(global::System.Type collectionConfiguration) : global::System.Attribute;
@@ -91,6 +98,7 @@ public abstract class AnalyzerTestBase {
         new IncompatibleCompositionTypeAnalyzer(),
         new InvalidCollectionConfigurationTypeAnalyzer(),
         new DefaultTemplateNotAllowedAnalyzer(),
+        new MemberPropertyOutsideMemberTypeAnalyzer(),
     ];
 
     protected static string Source(string source) {

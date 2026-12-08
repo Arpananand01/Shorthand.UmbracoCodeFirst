@@ -14,4 +14,5 @@ internal static class CodeFirstDiagnosticIds {
     public const string IncompatibleCompositionType = "UCF110";
     public const string InvalidCollectionConfigurationType = "UCF115";
     public const string DefaultTemplateNotAllowed = "UCF119";
+    public const string MemberPropertyOutsideMemberType = "UCF129";
 }

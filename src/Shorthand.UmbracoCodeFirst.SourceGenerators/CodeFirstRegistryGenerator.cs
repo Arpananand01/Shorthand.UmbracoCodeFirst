@@ -27,6 +27,8 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
 
     private const string _propertyAttributeMetadataName = "Shorthand.UmbracoCodeFirst.Attributes.UCFPropertyAttribute";
 
+    private const string _memberPropertyAttributeMetadataName = "Shorthand.UmbracoCodeFirst.Attributes.UCFMemberPropertyAttribute";
+
     private const string _descriptionAttributeMetadataName = "Shorthand.UmbracoCodeFirst.Attributes.UCFDescriptionAttribute";
 
     private const string _groupAttributeMetadataName = "Shorthand.UmbracoCodeFirst.Attributes.UCFGroupAttribute";
@@ -193,6 +195,15 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
 
     private static AttributeData? FindAttribute(ISymbol symbol, string metadataName) =>
         symbol.GetAttributes().FirstOrDefault(attribute => IsAttribute(attribute, metadataName));
+
+    // UCFProperty or a derived property attribute such as UCFMemberProperty.
+    private static AttributeData? FindPropertyAttribute(ISymbol symbol) =>
+        symbol.GetAttributes().FirstOrDefault(static attribute => IsDerivedAttribute(attribute, _propertyAttributeMetadataName));
+
+    private static AttributeSyntax? FindPropertyAttributeSyntax(ISymbol symbol) =>
+        FindPropertyAttribute(symbol)?.ApplicationSyntaxReference?.GetSyntax() as AttributeSyntax
+            ?? FindAttributeSyntax(symbol, _propertyAttributeMetadataName)
+            ?? FindAttributeSyntax(symbol, _memberPropertyAttributeMetadataName);
 
     private static AttributeData? FindDocumentTypeAttribute(ISymbol symbol) =>
         symbol.GetAttributes().FirstOrDefault(attribute =>

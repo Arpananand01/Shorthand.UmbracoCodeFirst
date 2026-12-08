@@ -17,7 +17,7 @@ public sealed class UnsupportedPropertyTypeAnalyzer : DiagnosticAnalyzer {
     private static void AnalyzeProperty(SymbolAnalysisContext context) {
         var property = (IPropertySymbol)context.Symbol;
         if(!property.GetAttributes().Any(static attribute =>
-            attribute.AttributeClass?.Name == "UCFPropertyAttribute")
+            CodeFirstAnalyzerHelpers.IsPropertyAttribute(attribute.AttributeClass))
             || property.Type.TypeKind is not (TypeKind.Pointer or TypeKind.FunctionPointer)
                 && property.Type.SpecialType != SpecialType.System_Void) {
             return;

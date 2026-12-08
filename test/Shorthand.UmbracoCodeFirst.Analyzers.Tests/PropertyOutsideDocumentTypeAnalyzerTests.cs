@@ -18,4 +18,20 @@ public class PropertyOutsideDocumentTypeAnalyzerTests : AnalyzerTestBase {
         await VerifyCS.VerifyAnalyzerAsync(
             source);
     }
+
+    [Fact]
+    public async Task MemberPropertyOutsideDocumentType_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                public partial class Product {
+                    [UCFMemberProperty("Name", "text", IsSensitive = true)]
+                    public string? [|Name|] { get; }
+                }
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(
+            source);
+    }
 }

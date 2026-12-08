@@ -99,6 +99,32 @@ public class CodeFirstStatusMappingTests {
         result.DocumentTypes.Single().Properties.Single().Variations.ShouldBe("Culture");
     }
 
+    [Fact]
+    public void Map_MemberPropertySettings_ExposesSensitiveAndMemberAccess() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.MemberType, "profile", "Profile", null,
+                [
+                    new("dateOfBirth", "Date of birth", "date", IsSensitive: true),
+                    new("nickname", "Nickname", "text", MemberCanEdit: true, MemberCanView: true),
+                ]),
+        ]);
+
+        // Act
+        var result = CodeFirstStatusMapping.Map(registry, new SynchronizationReportStore());
+
+        // Assert
+        var properties = result.MemberTypes.Single().Properties;
+        properties.Single(property => property.Alias == "dateOfBirth").ShouldSatisfyAllConditions(
+            property => property.IsSensitive.ShouldBeTrue(),
+            property => property.MemberCanEdit.ShouldBeFalse(),
+            property => property.MemberCanView.ShouldBeFalse());
+        properties.Single(property => property.Alias == "nickname").ShouldSatisfyAllConditions(
+            property => property.IsSensitive.ShouldBeFalse(),
+            property => property.MemberCanEdit.ShouldBeTrue(),
+            property => property.MemberCanView.ShouldBeTrue());
+    }
+
     [Theory]
     [InlineData("SomePage.cshtml", "/")]
     [InlineData("Stuff/MoreStuff/SomePage2.cshtml", "Stuff/MoreStuff")]

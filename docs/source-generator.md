@@ -28,7 +28,8 @@ Each definition carries:
 - Data Types: editor alias, editor UI alias, configuration JSON
 - Document Types: `CodeFirstTypeSettings`, the property list (`CodeFirstPropertyDefinition` with
   alias, name, Data Type alias, description, group/tab alias+name+sort, sort order, mandatory,
-  validation expression/message, label-on-top) and composition aliases (sorted, de-duplicated).
+  validation expression/message, label-on-top and, for `UCFMemberProperty`, the sensitive and
+  member access flags) and composition aliases (sorted, de-duplicated).
 
 `CodeFirstDefinition` also computes `EffectiveTabs` and `EffectiveGroups` from the properties.
 

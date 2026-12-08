@@ -488,6 +488,34 @@ describe("expanded definition details", () => {
     // Assert
     expect(output.match(/codeFirst_variesBy/g)).toHaveLength(1);
   });
+
+  it("renders a member property's sensitive and member access settings", () => {
+    // Arrange
+    const view = new CodeFirstView() as unknown as {
+      renderProperties: (definition: StatusItem) => string;
+    };
+    const definition = {
+      name: "Member Profile",
+      properties: [
+        { alias: "dateOfBirth", name: "Date of birth", dataTypeAlias: "date", sortOrder: 0, mandatory: false, labelOnTop: false, isSensitive: true },
+        { alias: "nickname", name: "Nickname", dataTypeAlias: "textstring", sortOrder: 1, mandatory: false, labelOnTop: false, memberCanEdit: true, memberCanView: true },
+        { alias: "notes", name: "Notes", dataTypeAlias: "textstring", sortOrder: 2, mandatory: false, labelOnTop: false },
+      ],
+      allowedTemplateAliases: [],
+      allowedChildAliases: [],
+      compositionAliases: [],
+      groups: [],
+      tabs: [],
+    } as unknown as StatusItem;
+
+    // Act
+    const output = view.renderProperties(definition);
+
+    // Assert
+    expect(output.match(/codeFirst_sensitive/g)).toHaveLength(1);
+    expect(output.match(/codeFirst_memberCanEdit/g)).toHaveLength(1);
+    expect(output.match(/codeFirst_memberCanView/g)).toHaveLength(1);
+  });
 });
 
 describe("languages", () => {

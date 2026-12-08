@@ -76,6 +76,33 @@ public class AttributeContractTests {
     }
 
     [Fact]
+    public void UCFMemberPropertyAttribute_ExplicitSettings_PreservesValues() {
+        // Act
+        var unset = new UCFMemberPropertyAttribute("Date of birth", "date");
+        var attribute = new UCFMemberPropertyAttribute("Date of birth", "date") {
+            Alias = "born",
+            Mandatory = true,
+            IsSensitive = true,
+            MemberCanEdit = true,
+            MemberCanView = true,
+        };
+
+        // Assert
+        unset.IsSensitive.ShouldBeFalse();
+        unset.MemberCanEdit.ShouldBeFalse();
+        unset.MemberCanView.ShouldBeFalse();
+        attribute.ShouldBeAssignableTo<UCFPropertyAttribute>();
+        attribute.Name.ShouldBe("Date of birth");
+        attribute.DataTypeAlias.ShouldBe("date");
+        attribute.Alias.ShouldBe("born");
+        attribute.Mandatory.ShouldBeTrue();
+        attribute.IsSensitive.ShouldBeTrue();
+        attribute.MemberCanEdit.ShouldBeTrue();
+        attribute.MemberCanView.ShouldBeTrue();
+        typeof(UCFMemberPropertyAttribute).GetCustomAttribute<AttributeUsageAttribute>()!.ValidOn.ShouldBe(AttributeTargets.Property);
+    }
+
+    [Fact]
     public void UCFDocumentAttribute_ExplicitSettings_PreservesValues() {
         // Arrange
         var attribute = new UCFDocumentAttribute("Product Page") {

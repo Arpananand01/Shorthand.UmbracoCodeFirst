@@ -62,9 +62,6 @@ collection layouts and the workspace icon, name and content-first settings are n
 
 ### Member Type settings
 
-- **IsSensitive** – masks property values in backoffice for sensitive member data
-- **MemberCanView** – controls whether members can view this property value
-- **MemberCanEdit** – controls whether members can edit this property value
 - **Compositions** – member types cannot currently use `UCFComposite`
 
 ### Media Type settings
