@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -5,6 +6,11 @@ namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class MemberPropertyOutsideMemberTypeAnalyzer : DiagnosticAnalyzer {
+    /// <summary>The diagnostic property that tells the code fix which case was reported.</summary>
+    internal const string ReasonProperty = "Reason";
+    internal const string NotMemberTypeReason = "NotMemberType";
+    internal const string CombinedAttributeReason = "CombinedAttribute";
+
     public override System.Collections.Immutable.ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         [CodeFirstDiagnosticDescriptors.MemberPropertyOutsideMemberType];
 
@@ -34,6 +40,7 @@ public sealed class MemberPropertyOutsideMemberTypeAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(Diagnostic.Create(
                 CodeFirstDiagnosticDescriptors.MemberPropertyOutsideMemberType,
                 location,
+                ImmutableDictionary<string, string?>.Empty.Add(ReasonProperty, NotMemberTypeReason),
                 property.Name,
                 "but its containing class is not a UCFMember"));
         }
@@ -44,6 +51,7 @@ public sealed class MemberPropertyOutsideMemberTypeAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(Diagnostic.Create(
                 CodeFirstDiagnosticDescriptors.MemberPropertyOutsideMemberType,
                 location,
+                ImmutableDictionary<string, string?>.Empty.Add(ReasonProperty, CombinedAttributeReason),
                 property.Name,
                 "together with another property attribute; use only UCFMemberProperty"));
         }

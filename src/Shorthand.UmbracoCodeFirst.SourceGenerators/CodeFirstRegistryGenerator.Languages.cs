@@ -142,9 +142,15 @@ public sealed partial class CodeFirstRegistryGenerator {
 
                 var allowed = typeVariations ?? VariationFlags.None;
                 if ((propertyVariations & ~allowed) != VariationFlags.None) {
+                    // The code fix can widen the type's Variations to cover the property, or drop the property's.
+                    var typeAttributeLocation = typeAttribute.ApplicationSyntaxReference
+                        ?.GetSyntax(context.CancellationToken).GetLocation();
                     context.ReportDiagnostic(Diagnostic.Create(
                         _unsupportedPropertyVariations,
                         location,
+                        typeAttributeLocation is null ? null : [typeAttributeLocation],
+                        ImmutableDictionary<string, string?>.Empty.Add(
+                            "TypeVariations", FormatVariations(allowed | propertyVariations)),
                         property.Name,
                         FormatVariations(propertyVariations & ~allowed),
                         definition.Name));

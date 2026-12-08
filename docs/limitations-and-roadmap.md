@@ -17,8 +17,8 @@
 - Backoffice page with split tables, links, property details, settings, errors and localization
 - Explicit backoffice cleanup preview and confirmation for obsolete owned items
 - Analyzer and generator diagnostics UCF001 and UCF100–UCF130, with
-  [help pages](analyzers/README.md) and code fixes for UCF100, UCF102, UCF103, UCF105, UCF106 and
-  UCF119
+  [help pages](analyzers/README.md) and code fixes for many of them (see the
+  [analyzer overview](analyzers/README.md))
 
 ## Declared and synchronized
 
@@ -40,8 +40,8 @@ collection layouts and the workspace icon, name and content-first settings are n
 - Changing the Data Type of an existing property
 - Automatic deletion/migration (removed definitions, properties, tabs, groups remain until the
   explicit cleanup action is applied)
-- Code fixes for the remaining analyzer and generator diagnostics (only UCF100, UCF102, UCF103,
-  UCF105, UCF106 and UCF119 have one)
+- Code fixes for diagnostics that need a human decision (for example UCF101 duplicate aliases, UCF110
+  composition kinds or UCF123 Data Type choice) are deliberately not provided
 - Persisting the synchronization report across restarts
 - Per-property/group ownership markers (cleanup currently treats direct structure on an owned
   type as code-first-managed)
@@ -109,4 +109,3 @@ Editors with partial typed configuration (raw JSON only for some properties):
 2. Typed settings for common editors and validation of `ConfigurationJson`.
 3. Opt-in destructive migrations beyond the explicit cleanup workflow.
 4. Per-member ownership markers and finer-grained manual-structure preservation.
-5. Code fixes for more of the analyzer and generator diagnostics.

@@ -156,6 +156,25 @@ public sealed partial class CodeFirstRegistryGenerator {
         builder.AppendLine(" {");
     }
 
+    /// <summary>
+    /// Resolves <c>Type.PropertyAliases.Name</c> (or <c>PropertyAliases.Name</c> inside the type) to the alias the
+    /// generator emits for that property, or null when the property is not a code-first property.
+    /// </summary>
+    private static string? ResolveGeneratedPropertyAlias(
+            MemberAccessExpressionSyntax access,
+            INamedTypeSymbol definition,
+            SemanticModel semanticModel,
+            CancellationToken cancellationToken) {
+        var owner = access.Expression is MemberAccessExpressionSyntax container
+            ? semanticModel.GetSymbolInfo(container.Expression, cancellationToken).Symbol as INamedTypeSymbol
+            : definition;
+        var property = owner?.GetMembers(access.Name.Identifier.ValueText).OfType<IPropertySymbol>().FirstOrDefault();
+        var attribute = property is null ? null : FindPropertyAttribute(property);
+        return attribute is null
+            ? null
+            : GetPropertyMetadata(attribute, FindPropertyAttributeSyntax(property!)).Alias;
+    }
+
     private static bool HasInheritedPropertyAliases(INamedTypeSymbol definition) {
         for(var baseType = definition.BaseType; baseType is not null; baseType = baseType.BaseType) {
             if(baseType.GetMembers("PropertyAliases").Any(static member => member.DeclaredAccessibility != Accessibility.Private)
@@ -194,8 +213,13 @@ public sealed partial class CodeFirstRegistryGenerator {
                             continue;
                         }
 
+                        // Give the code fix the alias the generated constant would have, so it can inline it.
+                        var alias = ResolveGeneratedPropertyAlias(access, definition, semanticModel, context.CancellationToken);
                         context.ReportDiagnostic(Diagnostic.Create(
-                            _unresolvedPropertyAlias, access.GetLocation(), access.ToString()));
+                            _unresolvedPropertyAlias,
+                            access.GetLocation(),
+                            alias is null ? null : ImmutableDictionary<string, string?>.Empty.Add("Alias", alias),
+                            access.ToString()));
                     }
                 }
             }

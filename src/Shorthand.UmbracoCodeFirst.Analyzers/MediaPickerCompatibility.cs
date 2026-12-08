@@ -8,6 +8,12 @@ namespace Shorthand.UmbracoCodeFirst.Analyzers;
 internal static class MediaPickerCompatibility {
     public const string EditorAlias = "Umbraco.MediaPicker3";
 
+    /// <summary>The CLR shape a single-selection Media Picker returns.</summary>
+    public const string SingleType = "Umbraco.Cms.Core.Models.MediaWithCrops";
+
+    /// <summary>The CLR shape a multiple-selection Media Picker returns.</summary>
+    public const string MultipleType = "System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.MediaWithCrops>";
+
     public static bool IsBuiltIn(string? key) =>
         Guid.TryParse(key, out var guid)
         && (guid == new Guid("4309A3EA-0D78-4329-A06C-C80B036AF19A")
