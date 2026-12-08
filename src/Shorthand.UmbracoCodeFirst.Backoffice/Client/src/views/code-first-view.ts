@@ -42,6 +42,7 @@ const kindLocalizationKeys: Record<string, string> = {
   Tab: "codeFirst_kindTab",
   Composition: "codeFirst_kindComposition",
   Language: "codeFirst_kindLanguage",
+  Webhook: "codeFirst_kindWebhook",
 };
 
 @customElement("shorthand-code-first-view")
@@ -164,6 +165,10 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
             this.status.languageCount ?? 0,
             "codeFirst_languages",
           )}
+          ${this.renderSummaryMetric(
+            this.status.webhookCount ?? 0,
+            "codeFirst_webhooks",
+          )}
           ${this.renderSummaryMetric(this.status.createdCount, "codeFirst_created")}
           ${this.renderSummaryMetric(this.status.updatedCount, "codeFirst_updated")}
           ${this.renderSummaryMetric(this.status.skippedCount, "codeFirst_skipped")}
@@ -221,6 +226,12 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
         ? this.renderLanguageTable(
           this.localize.term("codeFirst_languagesHeadline"),
           this.status.languages ?? [],
+        )
+        : ""}
+      ${(this.status.webhooks?.length ?? 0) > 0
+        ? this.renderWebhookTable(
+          this.localize.term("codeFirst_webhooksHeadline"),
+          this.status.webhooks ?? [],
         )
         : ""}
     `;
@@ -525,6 +536,57 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                 </td>
                 <td class="actions-cell">
                   ${this.renderActions(language, `languages-${index}`)}
+                </td>
+              </tr>
+            `,
+          )}
+          </tbody>
+        </table>
+      </uui-box>
+    `;
+  }
+
+  private renderWebhookTable(headline: string, webhooks: StatusItem[]) {
+    const yes = this.localize.term("codeFirst_yes");
+    return html`
+      <uui-box headline=${headline}>
+        <table class="definition-table" aria-label=${headline}>
+          <thead>
+            <tr>
+              <th scope="col">${this.localize.term("codeFirst_name")}</th>
+              <th scope="col">${this.localize.term("codeFirst_alias")}</th>
+              <th scope="col">${this.localize.term("codeFirst_webhookEvents")}</th>
+              <th scope="col">${this.localize.term("codeFirst_webhookContentTypes")}</th>
+              <th scope="col">${this.localize.term("codeFirst_webhookEnabled")}</th>
+              <th scope="col">${this.localize.term("codeFirst_status")}</th>
+              <th scope="col">${this.localize.term("codeFirst_actions")}</th>
+            </tr>
+          </thead>
+          <tbody>
+          ${sortDefinitions(webhooks).map(
+            (webhook, index) => html`
+              <tr class=${this.isFailed(webhook) ? "definition-row failed-row" : "definition-row"}>
+                <td>${webhook.name}</td>
+                <td>${webhook.alias}</td>
+                <td>${(webhook.webhook?.events ?? []).join(", ")}</td>
+                <td>${(webhook.webhook?.contentTypeAliases ?? []).length > 0
+                  ? (webhook.webhook?.contentTypeAliases ?? []).join(", ")
+                  : this.localize.term("codeFirst_webhookAllContentTypes")}</td>
+                <td>${webhook.webhook?.enabled ? yes : ""}</td>
+                <td>
+                  <span class=${this.isFailed(webhook) ? "status-error" : ""}>
+                    ${this.localizeKnownValue(webhook.status, statusLocalizationKeys, true)}
+                  </span>
+                  ${webhook.message
+                    ? html`<small class=${this.isFailed(webhook)
+                        ? "status-message status-error"
+                        : "status-message"}
+                        >${webhook.message}</small
+                      >`
+                    : ""}
+                </td>
+                <td class="actions-cell">
+                  ${this.renderActions(webhook, `webhooks-${index}`)}
                 </td>
               </tr>
             `,

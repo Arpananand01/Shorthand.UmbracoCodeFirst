@@ -81,6 +81,8 @@ The source generator and synchronizer support:
   available as a raw compatibility escape hatch.
 - **Languages** declared with `UCFLanguage`, and culture/segment variation on types and properties,
   with generated `GetX(culture)` accessors for variant properties. See [languages](docs/languages.md).
+- **Webhooks** declared with `UCFWebhook`; the URL and headers come from configuration so they can
+  differ per environment. See [webhooks](docs/webhooks.md).
 - **Templates** declared with `@attribute [UCFTemplate("Name")]` in a root `Views` Razor file;
   document types explicitly select their allowed and default template aliases.
 
@@ -174,6 +176,7 @@ See [development](docs/development.md) for local hosting, test categories, and t
 - [Synchronization and ownership](docs/synchronization.md)
 - [Compositions](docs/compositions.md)
 - [Languages and variations](docs/languages.md)
+- [Webhooks](docs/webhooks.md)
 - [Backoffice extension](docs/backoffice.md)
 - [Explicit cleanup](docs/cleanup.md)
 - [Analyzers](docs/analyzers/README.md)

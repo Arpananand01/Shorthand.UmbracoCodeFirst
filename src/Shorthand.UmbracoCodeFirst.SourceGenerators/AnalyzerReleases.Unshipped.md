@@ -6,3 +6,4 @@ UCF125 | CodeFirst | Error | Conflicting generated composite member
 UCF126 | CodeFirst | Error | Invalid variations value
 UCF127 | CodeFirst | Error | Property varies in a way its type does not
 UCF128 | CodeFirst | Error | Invalid language declaration
+UCF133 | CodeFirst | Error | Invalid webhook declaration

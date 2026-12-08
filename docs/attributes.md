@@ -425,6 +425,23 @@ An existing language with the same ISO code is adopted when its settings already
 skipped otherwise. Languages are never deleted. See
 [Languages and variations](languages.md).
 
+## `UCFWebhook` – class
+
+Declares an Umbraco webhook. The URL and headers are read from configuration
+(`Shorthand:UmbracoCodeFirst:Webhooks:<alias>`) because they differ per environment.
+
+| Argument | Kind | Description |
+| -------- | ---- | ----------- |
+| `name` | ctor | Display name. |
+| `Alias` | named (optional) | Alias used for ownership and the configuration section; derived from `name` when omitted. |
+| `Description` | named (optional) | Description shown in the backoffice. |
+| `Events` | named | Event aliases, usually `UmbracoWebhookEvents` constants; all of one event type. |
+| `ContentTypes` | named (optional) | `UCFDocument`, `UCFElementType` or `UCFMedia` classes that trigger the webhook. |
+| `Enabled` | named (optional) | Enabled once a URL is configured; defaults to `true`. |
+
+Without a configured URL the webhook is created disabled with a placeholder URL. See
+[Webhooks](webhooks.md).
+
 ## `UCFDescription` – class or property
 
 `UCFDescription("text")` sets the Document Type or property description.

@@ -29,6 +29,9 @@ public sealed record CodeFirstStatusItem(
 
     public CodeFirstLanguageStatus? Language { get; init; }
 
+    /// <summary>The declared settings of a webhook. Its URL and headers come from configuration and are never exposed.</summary>
+    public CodeFirstWebhookStatus? Webhook { get; init; }
+
     /// <summary>The declared history cleanup settings of a document type, or null when Umbraco's value is left alone.</summary>
     public CodeFirstHistoryCleanupStatus? HistoryCleanup { get; init; }
 }
@@ -36,6 +39,11 @@ public sealed record CodeFirstStatusItem(
 public sealed record CodeFirstCollectionStatus(bool List, bool Grid, int PageSize);
 
 public sealed record CodeFirstLanguageStatus(bool IsDefault, bool IsMandatory, string? FallbackIsoCode);
+
+public sealed record CodeFirstWebhookStatus(
+    IReadOnlyList<string> Events,
+    IReadOnlyList<string> ContentTypeAliases,
+    bool Enabled);
 
 public sealed record CodeFirstHistoryCleanupStatus(
     bool PreventCleanup,

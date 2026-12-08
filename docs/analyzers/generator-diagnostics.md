@@ -262,6 +262,31 @@ public partial class Swedish;
 
 Remove one of the fallbacks.
 
+## UCF133
+
+A `UCFWebhook` declaration is invalid. The message says why:
+
+- `Events` is missing or empty, or contains an empty alias;
+- the alias is not letters, digits, `_` and `-` (it is part of the configuration key), or another
+  webhook has the same alias (compared case-insensitively);
+- the events mix event types, such as a content and a media event; the backoffice can only show one
+  type per webhook;
+- a `ContentTypes` entry is not a partial `UCFDocument`, `UCFElementType` or `UCFMedia` class in the
+  same project;
+- `ContentTypes` is combined with an event that cannot be limited to content types, or with the
+  wrong kind of type (media events take Media Types, content and element events take Document or
+  Element Types);
+- the class also declares a content type, Data Type or language.
+
+Custom event aliases that are not in `UmbracoWebhookEvents` are accepted and not checked.
+
+```csharp
+[UCFWebhook("Sync", Events = [UmbracoWebhookEvents.ContentPublish, UmbracoWebhookEvents.MediaSave])] // UCF133
+public partial class SyncWebhook;
+```
+
+Declare one webhook for content events and another for media events.
+
 ## Internal catalog diagnostics
 
 UCF200 and UCF201 are for repository maintainers editing generator input catalogs, not normal

@@ -45,7 +45,7 @@ internal static class CodeFirstStatusMapping {
                         ? CodeFirstLanguageDefinitionStore.GetDisplayName(definition)
                         : definition.Name,
                     GetFolder(definition),
-                    definition.Settings?.Description,
+                    definition.Settings?.Description ?? definition.Webhook?.Description,
                     definition.Settings?.Icon,
                     definition.Settings?.AllowAsRoot == true,
                     definition.Settings?.AllowInLibrary == true,
@@ -104,6 +104,9 @@ internal static class CodeFirstStatusMapping {
                     Language = definition.Language is { } language
                         ? new CodeFirstLanguageStatus(language.IsDefault, language.IsMandatory, language.FallbackIsoCode)
                         : null,
+                    Webhook = definition.Webhook is { } webhook
+                        ? new CodeFirstWebhookStatus(webhook.Events, webhook.ContentTypeAliases, webhook.Enabled)
+                        : null,
                     HistoryCleanup = definition.Settings?.HistoryCleanup is { } cleanup
                         ? new CodeFirstHistoryCleanupStatus(
                             cleanup.PreventCleanup, cleanup.KeepAllVersionsNewerThanDays, cleanup.KeepLatestVersionPerDayForDays)
@@ -135,6 +138,8 @@ internal static class CodeFirstStatusMapping {
             Templates = definitions.Where(definition => definition.Kind == nameof(CodeFirstDefinitionKind.Template)).ToArray(),
             LanguageCount = definitions.Count(definition => definition.Kind == nameof(CodeFirstDefinitionKind.Language)),
             Languages = definitions.Where(definition => definition.Kind == nameof(CodeFirstDefinitionKind.Language)).ToArray(),
+            WebhookCount = definitions.Count(definition => definition.Kind == nameof(CodeFirstDefinitionKind.Webhook)),
+            Webhooks = definitions.Where(definition => definition.Kind == nameof(CodeFirstDefinitionKind.Webhook)).ToArray(),
         };
     }
 

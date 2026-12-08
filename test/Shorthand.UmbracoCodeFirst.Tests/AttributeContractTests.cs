@@ -65,6 +65,40 @@ public class AttributeContractTests {
     }
 
     [Fact]
+    public void UCFWebhookAttribute_Defaults_EnabledWithoutEventsOrContentTypes() {
+        // Act
+        var attribute = new UCFWebhookAttribute("Search index");
+
+        // Assert
+        attribute.Name.ShouldBe("Search index");
+        attribute.Alias.ShouldBeNull();
+        attribute.Description.ShouldBeNull();
+        attribute.Events.ShouldBeNull();
+        attribute.ContentTypes.ShouldBeNull();
+        attribute.Enabled.ShouldBeTrue();
+        typeof(UCFWebhookAttribute).GetCustomAttribute<AttributeUsageAttribute>()!.ValidOn.ShouldBe(AttributeTargets.Class);
+    }
+
+    [Fact]
+    public void UCFWebhookAttribute_ExplicitSettings_PreservesValues() {
+        // Act
+        var attribute = new UCFWebhookAttribute("Search index") {
+            Alias = "search",
+            Description = "Reindexes posts",
+            Events = [UmbracoWebhookEvents.ContentPublish],
+            ContentTypes = [typeof(string)],
+            Enabled = false,
+        };
+
+        // Assert
+        attribute.Alias.ShouldBe("search");
+        attribute.Description.ShouldBe("Reindexes posts");
+        attribute.Events.ShouldBe(["Umbraco.ContentPublish"]);
+        attribute.ContentTypes.ShouldBe([typeof(string)]);
+        attribute.Enabled.ShouldBeFalse();
+    }
+
+    [Fact]
     public void UCFPropertyAttribute_Variations_DefaultsToNullAndPreservesValue() {
         // Act
         var unset = new UCFPropertyAttribute("Heading", "text");

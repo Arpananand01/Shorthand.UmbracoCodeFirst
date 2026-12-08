@@ -11,6 +11,49 @@ namespace Shorthand.UmbracoCodeFirst.Backoffice.Tests;
 
 public class CodeFirstCleanupServiceTests {
     [Fact]
+    public async Task PreviewAsync_OwnedWebhookNoLongerDeclared_ListsItAndCleanupDeletesIt_Async() {
+        // Arrange
+        var dataTypes = A.Fake<IDataTypeService>();
+        A.CallTo(() => dataTypes.GetAllAsync()).Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var contentTypes = A.Fake<IContentTypeService>();
+        A.CallTo(() => contentTypes.GetAll()).Returns([]);
+        var obsoleteKey = Guid.NewGuid();
+        var declaredKey = Guid.NewGuid();
+        var deletedKey = Guid.NewGuid();
+        var values = new Dictionary<string, string?> {
+            [CodeFirstWebhookDefinitionStore.OwnershipKey("oldHook")] = obsoleteKey.ToString(),
+            [CodeFirstWebhookDefinitionStore.OwnershipKey("search")] = declaredKey.ToString(),
+            [CodeFirstWebhookDefinitionStore.OwnershipKey("alreadyDeleted")] = deletedKey.ToString(),
+        };
+        var keyValueService = A.Fake<IKeyValueService>();
+        A.CallTo(() => keyValueService.GetValue(A<string>._)).ReturnsLazily((string key) => values.GetValueOrDefault(key));
+        A.CallTo(() => keyValueService.FindByKeyPrefix(CodeFirstWebhookDefinitionStore.OwnershipKeyPrefix)).Returns(values);
+        var webhookService = A.Fake<IWebhookService>();
+        var obsolete = new Webhook("https://example.com/") { Name = "Old hook" };
+        A.CallTo(() => webhookService.GetAsync(obsoleteKey)).Returns(obsolete);
+        A.CallTo(() => webhookService.GetAsync(declaredKey)).Returns(new Webhook("https://example.com/") { Name = "Search" });
+        A.CallTo(() => webhookService.GetAsync(deletedKey)).Returns((IWebhook?)null);
+        A.CallTo(() => webhookService.DeleteAsync(obsoleteKey))
+            .Returns(Attempt.SucceedWithStatus<IWebhook?, WebhookOperationStatus>(WebhookOperationStatus.Success, obsolete));
+        var service = CreateService(dataTypes, contentTypes, [
+            new(CodeFirstDefinitionKind.Webhook, "search", "Search", null, []),
+        ], keyValueService, webhookService: webhookService);
+
+        // Act
+        var preview = await service.PreviewAsync();
+        var result = await service.ApplyAsync();
+
+        // Assert
+        var item = preview.Items.ShouldHaveSingleItem();
+        item.Kind.ShouldBe("Webhook");
+        item.Alias.ShouldBe("oldhook");
+        item.Name.ShouldBe("Old hook");
+        result.RemovedCount.ShouldBe(1);
+        A.CallTo(() => webhookService.DeleteAsync(obsoleteKey)).MustHaveHappenedOnceExactly();
+        A.CallTo(() => webhookService.DeleteAsync(declaredKey)).MustNotHaveHappened();
+    }
+
+    [Fact]
     public async Task PreviewAsync_PreservesTabWithNestedGroup_Async() {
         // Arrange
         var dataTypes = A.Fake<IDataTypeService>();
@@ -584,10 +627,12 @@ public class CodeFirstCleanupServiceTests {
         IContentTypeService contentTypeService,
         IReadOnlyList<CodeFirstDefinition> definitions,
         IKeyValueService? keyValueService = null,
-        IMediaTypeService? mediaTypeService = null) {
+        IMediaTypeService? mediaTypeService = null,
+        IWebhookService? webhookService = null) {
         if(keyValueService is null) {
             keyValueService = A.Fake<IKeyValueService>();
             A.CallTo(() => keyValueService.GetValue(A<string>._)).Returns(null);
+            A.CallTo(() => keyValueService.FindByKeyPrefix(A<string>._)).Returns(new Dictionary<string, string?>());
         }
 
         return new(
@@ -596,7 +641,9 @@ public class CodeFirstCleanupServiceTests {
             contentTypeService,
             mediaTypeService ?? A.Fake<IMediaTypeService>(),
             A.Fake<IMemberTypeService>(),
-            new CodeFirstOwnershipStore(keyValueService));
+            new CodeFirstOwnershipStore(keyValueService),
+            webhookService ?? A.Fake<IWebhookService>(),
+            keyValueService);
     }
 
     private static ContentType CreateContentType(

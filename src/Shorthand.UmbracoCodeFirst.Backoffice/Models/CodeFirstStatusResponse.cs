@@ -35,6 +35,11 @@ public sealed record CodeFirstStatusResponse(
 
     public IReadOnlyList<CodeFirstStatusItem> Languages { get; init; } = [];
 
+    public int WebhookCount { get; init; }
+
+    public IReadOnlyList<CodeFirstStatusItem> Webhooks { get; init; } = [];
+
     public IReadOnlyList<CodeFirstStatusItem> Definitions =>
-        DataTypes.Concat(DocumentTypes).Concat(ElementTypes).Concat(MediaTypes).Concat(MemberTypes).Concat(Templates).Concat(Languages).ToArray();
+        DataTypes.Concat(DocumentTypes).Concat(ElementTypes).Concat(MediaTypes).Concat(MemberTypes).Concat(Templates)
+            .Concat(Languages).Concat(Webhooks).ToArray();
 }

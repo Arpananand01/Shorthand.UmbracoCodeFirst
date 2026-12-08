@@ -25,6 +25,7 @@ The service can remove:
 - owned Document Types no longer present in the generated registry;
 - direct properties on owned Document Types that are no longer declared;
 - empty obsolete direct groups and tabs on owned Document Types;
+- owned webhooks whose `UCFWebhook` declaration was removed;
 - compositions that code-first added to an owned Document, Media or Member Type and that are no
   longer declared with `UCFComposite`. Removing a composition also deletes the content stored in the composition's
   properties on every item of that type, so synchronization leaves this to cleanup.

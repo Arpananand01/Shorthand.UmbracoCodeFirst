@@ -1,6 +1,7 @@
 using System.Reflection;
 using Shorthand.UmbracoCodeFirst.Backoffice.Controllers;
 using Shorthand.UmbracoCodeFirst.Backoffice.Models;
+using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 using Shorthand.UmbracoCodeFirst.Contracts;
 using Shorthand.UmbracoCodeFirst.Metadata;
 using Shorthand.UmbracoCodeFirst.Synchronization;
@@ -131,6 +132,32 @@ public class ShorthandUmbracoCodeFirstBackofficeApiControllerTests {
         response.Languages.Single(item => item.Alias == "sv-SE").BackofficeUrl
             .ShouldBe("/umbraco/section/settings/workspace/language/edit/sv-SE");
         response.Languages.Single(item => item.Alias == "da-DK").BackofficeUrl.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task StatusAsync_OwnedWebhook_MapsWebhookWorkspaceUrlFromOwnershipKey_Async() {
+        // Arrange
+        var webhookKey = Guid.Parse("0f1e2d3c-4b5a-4968-8776-655443322110");
+        var keyValueService = A.Fake<IKeyValueService>();
+        A.CallTo(() => keyValueService.GetValue(CodeFirstWebhookDefinitionStore.OwnershipKey("search")))
+            .Returns(webhookKey.ToString());
+        A.CallTo(() => keyValueService.GetValue(CodeFirstWebhookDefinitionStore.OwnershipKey("notCreated")))
+            .Returns(null);
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Webhook, "search", "Search", null, []),
+            new(CodeFirstDefinitionKind.Webhook, "notCreated", "Not created", null, []),
+        ]);
+
+        // Act
+        var response = await new ShorthandUmbracoCodeFirstBackofficeApiController().StatusAsync(
+            registry, new SynchronizationReportStore(), A.Fake<IDataTypeService>(), A.Fake<IContentTypeService>(),
+            A.Fake<IMediaTypeService>(), A.Fake<IMemberTypeService>(), A.Fake<ITemplateService>(), A.Fake<ILanguageService>(),
+            keyValueService: keyValueService);
+
+        // Assert
+        response.Webhooks.Single(item => item.Alias == "search").BackofficeUrl
+            .ShouldBe($"/umbraco/section/settings/workspace/webhook/edit/{webhookKey:D}");
+        response.Webhooks.Single(item => item.Alias == "notCreated").BackofficeUrl.ShouldBeNull();
     }
 
     [Fact]

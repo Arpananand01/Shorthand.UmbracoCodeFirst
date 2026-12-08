@@ -4,7 +4,7 @@
 
 - `UCFDataType`, `UCFDocument`, `UCFElementType`, `UCFMedia`, `UCFMember`, `UCFProperty`,
   `UCFMemberProperty`, `UCFDescription`, `UCFTab`, `UCFGroup`, `UCFValidation`, `UCFComposite`,
-  `UCFCollection`, `UCFHistoryCleanup`, `UCFFolderPath`, `UCFTemplate` and `UCFLanguage`, with derivable
+  `UCFCollection`, `UCFHistoryCleanup`, `UCFFolderPath`, `UCFTemplate`, `UCFLanguage` and `UCFWebhook`, with derivable
   tab/group/validation/property attributes
 - Registry, published-model and Data Type `Alias` generation
 - Data Type creation/update including editor UI alias, typed configuration and raw JSON configuration
@@ -17,7 +17,7 @@
 - Non-destructive, ownership-based reconciliation with per-definition error reporting
 - Backoffice page with split tables, links, property details, settings, errors and localization
 - Explicit backoffice cleanup preview and confirmation for obsolete owned items
-- Analyzer and generator diagnostics UCF001 and UCF100–UCF132, with
+- Analyzer and generator diagnostics UCF001 and UCF100–UCF133, with
   [help pages](analyzers/README.md) and code fixes for many of them (see the
   [analyzer overview](analyzers/README.md))
 
@@ -29,6 +29,8 @@ The Umbraco adapter applies these settings where the Umbraco 19 API exposes them
 - `AllowedChildAliases` for Document, Media and Member Types
 - `Variations` for supported content-type categories and for individual properties
 - Languages declared with `UCFLanguage` (created or adopted, never deleted)
+- Webhooks declared with `UCFWebhook`, with the URL and headers read from configuration per
+  environment (created disabled when no URL is configured; removed only by explicit cleanup)
 - The master template of a `UCFTemplate` view, which Umbraco takes from the view's Razor `Layout`
   each time the template is synchronized
 
@@ -74,10 +76,6 @@ collection layouts and the workspace icon, name and content-first settings are n
 - **Workspace name** – custom name for the collection workspace
 - **Content-first mode** – toggle between content-first vs collection-first display
 - **Bulk action configuration** – configure which bulk actions are available
-
-### Additional Umbraco features
-
-- **Webhook configuration** – per-document-type webhook event triggers
 
 ## Out of scope
 

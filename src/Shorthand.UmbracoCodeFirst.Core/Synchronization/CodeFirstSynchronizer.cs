@@ -31,10 +31,11 @@ public sealed class CodeFirstSynchronizer(
         return report;
     }
 
-    // Templates and languages are identified case-insensitively (view filenames and ISO codes), each in
-    // its own namespace; data types have their own case-sensitive namespace; content types share one.
+    // Templates, languages and webhooks are identified case-insensitively (view filenames, ISO codes and
+    // configuration keys), each in its own namespace; data types have their own case-sensitive namespace;
+    // content types share one.
     private static bool HasOwnCaseInsensitiveAliases(CodeFirstDefinitionKind kind) =>
-        kind is CodeFirstDefinitionKind.Template or CodeFirstDefinitionKind.Language;
+        kind is CodeFirstDefinitionKind.Template or CodeFirstDefinitionKind.Language or CodeFirstDefinitionKind.Webhook;
 
     private static bool IsContentType(CodeFirstDefinitionKind kind) =>
         kind is not CodeFirstDefinitionKind.DataType && !HasOwnCaseInsensitiveAliases(kind);
@@ -87,6 +88,7 @@ public sealed class CodeFirstSynchronizer(
                     $"Multiple code-first data types have alias '{definition.Alias}'. Give each data type a unique name or set its Alias explicitly.",
                 CodeFirstDefinitionKind.Template => $"Multiple code-first templates have alias '{definition.Alias}'.",
                 CodeFirstDefinitionKind.Language => $"Multiple code-first languages have ISO code '{definition.Alias}'.",
+                CodeFirstDefinitionKind.Webhook => $"Multiple code-first webhooks have alias '{definition.Alias}'.",
                 _ => $"Multiple code-first definitions have alias '{definition.Alias}'.",
             };
             items.Add(new(definition.Kind, definition.Alias, definition.Name, SynchronizationStatus.Failed, message));
@@ -117,6 +119,10 @@ public sealed class CodeFirstSynchronizer(
             if(hasTypedBlocks) {
                 await ProcessBlockDataTypeAsync(definition, blockConfiguration!, items, deferred, cancellationToken);
                 return;
+            }
+
+            if(definition.Kind == CodeFirstDefinitionKind.Webhook) {
+                ValidateWebhookDependencies(definition, items);
             }
 
             var result = await SynchronizeDefinitionAsync(definition, cancellationToken);
@@ -203,6 +209,19 @@ public sealed class CodeFirstSynchronizer(
         }
     }
 
+    // Webhooks are ordered after every content type, so each content type they filter on has its result already.
+    private static void ValidateWebhookDependencies(CodeFirstDefinition definition, List<SynchronizationItem> items) {
+        foreach(var alias in definition.Webhook?.ContentTypeAliases ?? []) {
+            var dependency = items.FirstOrDefault(item =>
+                item.Kind is CodeFirstDefinitionKind.DocumentType or CodeFirstDefinitionKind.MediaType
+                && item.Alias == alias);
+            if(dependency?.Status is SynchronizationStatus.Failed or SynchronizationStatus.Skipped) {
+                throw new InvalidOperationException(
+                    $"Content type '{alias}' for webhook '{definition.Alias}' was not synchronized ({dependency.Status}).");
+            }
+        }
+    }
+
     private static SynchronizationResult AdjustDeferredResult(SynchronizationResult result, SynchronizationItem preparedItem) {
         // Preserve Created status from preparation phase
         if(preparedItem.Status == SynchronizationStatus.Created
@@ -272,7 +291,8 @@ public sealed class CodeFirstSynchronizer(
     }
 
     private static IReadOnlyList<CodeFirstDefinition> OrderDefinitions(IReadOnlyList<CodeFirstDefinition> definitions) {
-        // Languages first (each after its fallback language), then templates, data types and content types.
+        // Languages first (each after its fallback language), then templates, data types, content types and
+        // webhooks.
         var ordered = OrderLanguages(definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.Language)
             .ToArray());
@@ -294,6 +314,10 @@ public sealed class CodeFirstSynchronizer(
         foreach(var definition in documentTypes.Values.OrderBy(definition => definition.Alias, StringComparer.Ordinal)) {
             Visit(definition);
         }
+
+        ordered.AddRange(definitions
+            .Where(definition => definition.Kind == CodeFirstDefinitionKind.Webhook)
+            .OrderBy(definition => definition.Alias, StringComparer.Ordinal));
 
         return ordered;
 

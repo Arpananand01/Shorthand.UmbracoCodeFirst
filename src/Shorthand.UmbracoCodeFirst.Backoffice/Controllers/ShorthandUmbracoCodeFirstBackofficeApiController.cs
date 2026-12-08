@@ -6,6 +6,7 @@ using Shorthand.UmbracoCodeFirst.Backoffice.Cleanup;
 using Shorthand.UmbracoCodeFirst.Backoffice.Contracts;
 using Shorthand.UmbracoCodeFirst.Backoffice.Models;
 using Shorthand.UmbracoCodeFirst.Backoffice.Reconciliation;
+using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 using Shorthand.UmbracoCodeFirst.Contracts;
 using Shorthand.UmbracoCodeFirst.Metadata;
 using Umbraco.Cms.Api.Management.Routing;
@@ -34,7 +35,8 @@ public class ShorthandUmbracoCodeFirstBackofficeApiController : ShorthandUmbraco
             [FromServices] IMemberTypeService memberTypeService,
             [FromServices] ITemplateService templateService,
             [FromServices] ILanguageService languageService,
-            [FromServices] ICodeFirstGeneratedSourceService? generatedSources = null) {
+            [FromServices] ICodeFirstGeneratedSourceService? generatedSources = null,
+            [FromServices] IKeyValueService? keyValueService = null) {
         var dataTypes = (await dataTypeService.GetAllAsync()).ToArray();
         var urls = new Dictionary<(CodeFirstDefinitionKind Kind, string Alias), string>();
 
@@ -44,6 +46,16 @@ public class ShorthandUmbracoCodeFirstBackofficeApiController : ShorthandUmbraco
                 if(await languageService.GetAsync(definition.Alias) is { } language) {
                     urls[(definition.Kind, definition.Alias)] =
                         $"/umbraco/section/settings/workspace/language/edit/{Uri.EscapeDataString(language.IsoCode)}";
+                }
+
+                continue;
+            }
+
+            // Webhooks have no alias in Umbraco; the key is recorded in the key/value store when created.
+            if(definition.Kind == CodeFirstDefinitionKind.Webhook) {
+                if(Guid.TryParse(keyValueService?.GetValue(CodeFirstWebhookDefinitionStore.OwnershipKey(definition.Alias)), out var webhookKey)) {
+                    urls[(definition.Kind, definition.Alias)] =
+                        $"/umbraco/section/settings/workspace/webhook/edit/{webhookKey:D}";
                 }
 
                 continue;
