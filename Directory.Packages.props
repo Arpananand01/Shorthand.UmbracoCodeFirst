@@ -14,7 +14,7 @@
       supported host (.NET 10 SDK, also what the IDE language servers run on) on every Umbraco version line;
       .NET unifies the reference up to the host's newer version.
     -->
-    <CodeFirstSystemTextJsonVersion Condition="'$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.Analyzers' Or '$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.InternalSourceGenerators'">10.0.15</CodeFirstSystemTextJsonVersion>
+    <CodeFirstSystemTextJsonVersion Condition="'$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.Analyzers' Or '$(MSBuildProjectName)' == 'Shorthand.UmbracoCodeFirst.InternalSourceGenerators'">10.0.16</CodeFirstSystemTextJsonVersion>
   </PropertyGroup>
   <ItemGroup>
     <GlobalPackageReference Include="DotNet.ReproducibleBuilds" Version="2.0.5" />
