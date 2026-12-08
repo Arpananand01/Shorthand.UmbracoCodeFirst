@@ -89,7 +89,7 @@ The source generator and synchronizer support:
 ## Analyzer diagnostics
 
 The Roslyn analyzer package validates aliases, declaration structure, compositions, property types,
-and property-editor compatibility during development and builds. The [analyzer guide](docs/analyzers/README.md)
+and property-editor compatibility during development and builds. The [analyzer guide](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers)
 links to help pages for each diagnostic, including the available code fix for repeated layout
 configuration. The source generator also reports generator-specific errors documented in the
 [source generator guide](docs/source-generator.md#generator-diagnostics).
@@ -168,6 +168,12 @@ See [development](docs/development.md) for local hosting, test categories, and t
 
 ## Documentation
 
+The user documentation lives at **[karl-sjogren.github.io/Shorthand.UmbracoCodeFirst](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/)**:
+a step-by-step getting started guide, how it works, the API reference and a page for every
+analyzer diagnostic. The source is in [`gh-pages/`](gh-pages/).
+
+Repository documentation in `docs/`:
+
 - [Getting started](docs/getting-started.md)
 - [Architecture](docs/architecture.md)
 - [Attribute reference](docs/attributes.md)
@@ -179,6 +185,6 @@ See [development](docs/development.md) for local hosting, test categories, and t
 - [Webhooks](docs/webhooks.md)
 - [Backoffice extension](docs/backoffice.md)
 - [Explicit cleanup](docs/cleanup.md)
-- [Analyzers](docs/analyzers/README.md)
+- [Analyzers](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers)
 - [Development](docs/development.md)
 - [Limitations and roadmap](docs/limitations-and-roadmap.md)

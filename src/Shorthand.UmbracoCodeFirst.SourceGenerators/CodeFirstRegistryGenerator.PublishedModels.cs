@@ -13,7 +13,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Property '{0}' on content type '{1}' has type '{2}', which cannot be generated as a published model property",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF001"));
 
     private static void EmitPublishedModels(
             SourceProductionContext context,

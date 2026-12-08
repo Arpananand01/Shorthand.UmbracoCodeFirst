@@ -15,7 +15,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Configuration type '{0}' for Data Type '{1}' must expose either a public constant string named 'Json' or supported public constant settings",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF111"));
 
     private static readonly DiagnosticDescriptor _unsupportedConfigurationSetting = new(
         "UCF112",
@@ -23,7 +24,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Configuration setting '{0}' on '{1}' has type '{2}', which cannot be serialized as editor configuration",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF112"));
 
     private static Compilation EmitDataTypeAliases(
             SourceProductionContext context,

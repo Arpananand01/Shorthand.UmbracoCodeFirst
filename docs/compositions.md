@@ -54,10 +54,10 @@ metadata, but its generated interface and properties are not added to the consum
 
 | Rule | Reports |
 | ---- | ------- |
-| [UCF106](analyzers/UCF106.md) | Target is not a code-first content type. |
-| [UCF107](analyzers/UCF107.md) | Duplicate composition, a type composing itself, or a composition cycle. |
-| [UCF110](analyzers/UCF110.md) | The composing and composed types have different kinds. |
-| [UCF125](analyzers/generator-diagnostics.md#ucf125) | A generated composite member or interface conflicts with another member or type. |
+| [UCF106](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf106) | Target is not a code-first content type. |
+| [UCF107](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf107) | Duplicate composition, a type composing itself, or a composition cycle. |
+| [UCF110](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf110) | The composing and composed types have different kinds. |
+| [UCF125](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf125) | A generated composite member or interface conflicts with another member or type. |
 
 ## Metadata
 

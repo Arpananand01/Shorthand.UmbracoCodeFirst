@@ -30,7 +30,7 @@ Declares a Document Type. Media and Member Types use `UCFMedia` and `UCFMember`.
 | `Alias` | named (optional) | Umbraco alias; derived from `name` when omitted. |
 | `Icon` | named | Icon alias, e.g. `icon-document`. |
 | `AllowAsRoot` | named | Allowed at content root. |
-| `DefaultTemplateAlias` | named | Default template alias; must be included in `AllowedTemplateAliases` ([UCF119](analyzers/UCF119.md)). |
+| `DefaultTemplateAlias` | named | Default template alias; must be included in `AllowedTemplateAliases` ([UCF119](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf119)). |
 | `AllowedTemplateAliases` | named | Aliases of templates allowed for this document type. |
 | `AllowedChildAliases` | named | Metadata only – *not yet synchronized*. |
 | `Variations` | named | `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination; unset leaves Umbraco's setting unchanged. See [Languages and variations](languages.md). |
@@ -262,7 +262,7 @@ public partial class BlogPost { }
 A day value that is not set uses the global setting (`Umbraco:CMS:Content:ContentVersionCleanupPolicy`).
 Without the attribute, synchronization leaves the Document Type's current history cleanup alone; with
 it, code owns all three values, so an empty `[UCFHistoryCleanup]` resets the type to the global
-settings. [UCF131](analyzers/UCF131.md) warns about the attribute on other kinds of types, day values
+settings. [UCF131](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf131) warns about the attribute on other kinds of types, day values
 combined with `PreventCleanup`, and negative day values.
 
 ## `UCFElementType` – class
@@ -366,9 +366,9 @@ property of a class that has `UCFDocument`, `UCFElementType`, `UCFMedia` or `UCF
 | `Alias` | named (optional) | Property alias; derived from `name` when omitted. |
 | `SortOrder` | named | Property sort order. |
 | `Mandatory` | named | Whether a value is required. |
-| `MandatoryMessage` | named | Message shown when a mandatory value is missing; only used with `Mandatory = true` ([UCF130](analyzers/UCF130.md)). |
+| `MandatoryMessage` | named | Message shown when a mandatory value is missing; only used with `Mandatory = true` ([UCF130](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf130)). |
 | `LabelOnTop` | named | Show the label above the editor. |
-| `Variations` | named | `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination; the type must allow it ([UCF127](analyzers/generator-diagnostics.md#ucf127)). Variant properties also get a `GetX(culture, segment, fallback)` method. |
+| `Variations` | named | `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination; the type must allow it ([UCF127](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf127)). Variant properties also get a `GetX(culture, segment, fallback)` method. |
 
 Supply exactly one code-first alias or existing Data Type key. For example:
 
@@ -385,7 +385,7 @@ can change the property's runtime value shape.
 
 A `UCFProperty` for Member Types. It takes the same arguments as `UCFProperty` and adds the
 settings that only Member Type properties have. Use it only on a class with `UCFMember`
-([UCF129](analyzers/UCF129.md)).
+([UCF129](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf129)).
 
 | Argument | Kind | Description |
 | -------- | ---- | ----------- |

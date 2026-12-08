@@ -46,7 +46,7 @@ and headers often carry secrets such as API keys.
   in `UmbracoWebhookEvents`, only fires once the site registers it in a composer with
   `builder.WebhookEvents()`.
 
-The generator reports [UCF133](analyzers/generator-diagnostics.md#ucf133) for these and other
+The generator reports [UCF133](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf133) for these and other
 mistakes.
 
 ## Configuring the URL and headers

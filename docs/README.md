@@ -2,6 +2,9 @@
 
 # Shorthand.UmbracoCodeFirst documentation
 
+> The user documentation is on the documentation site, **[karl-sjogren.github.io/Shorthand.UmbracoCodeFirst](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/)**
+> (source in [`gh-pages/`](../gh-pages/)). The pages here document the repository and its internals.
+
 Shorthand.UmbracoCodeFirst lets you describe Umbraco Data Types and Document Types as partial C#
 classes decorated with attributes. A Roslyn source generator turns those declarations into metadata
 and strongly typed published models, and at startup the site creates or updates the matching
@@ -25,6 +28,6 @@ definitions in Umbraco. A backoffice page under **Settings** shows the result.
 | [Webhooks](webhooks.md) | `UCFWebhook`, events, per-environment URL and headers from configuration |
 | [Backoffice extension](backoffice.md) | The Settings > Code First page and its API |
 | [Explicit cleanup](cleanup.md) | Previewing and confirming removal of obsolete owned items |
-| [Analyzers](analyzers/README.md) | Compile-time rules UCF100–UCF107 |
+| [Analyzers](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers) | Compile-time rules UCF100–UCF107 |
 | [Development](development.md) | Building, testing, the local Aspire host |
 | [Limitations and roadmap](limitations-and-roadmap.md) | What is implemented, partially implemented and planned |
