@@ -31,7 +31,8 @@ public sealed record CodeFirstPropertyDefinition(
     string? Variations = null,
     bool IsSensitive = false,
     bool MemberCanEdit = false,
-    bool MemberCanView = false) {
+    bool MemberCanView = false,
+    string? MandatoryMessage = null) {
     public string? EffectiveGroupAlias => GroupAlias is null
         ? TabAlias
         : TabAlias is null ? GroupAlias : $"{TabAlias}/{GroupAlias}";

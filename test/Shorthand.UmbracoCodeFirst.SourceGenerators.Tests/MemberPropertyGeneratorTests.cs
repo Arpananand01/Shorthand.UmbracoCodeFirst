@@ -12,6 +12,7 @@ public class MemberPropertyGeneratorTests {
                 public UCFPropertyAttribute(string name, string dataType) { }
                 public string? Alias { get; set; }
                 public bool Mandatory { get; set; }
+                public string? MandatoryMessage { get; set; }
             }
             public sealed class UCFMemberPropertyAttribute : UCFPropertyAttribute {
                 public UCFMemberPropertyAttribute(string name, string dataType) : base(name, dataType) { }
@@ -81,6 +82,43 @@ public class MemberPropertyGeneratorTests {
         result.Diagnostics.ShouldBeEmpty();
         aliases.ShouldContain("const string DateOfBirth = \"born\";");
         Registry(result).ShouldContain("Alias: \"born\"");
+    }
+
+    [Fact]
+    public void GenerateRegistry_MandatoryMessage_EmitsMessageOnlyWhenSet() {
+        // Arrange
+        var source = _attributes + """
+            namespace Example {
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                [UCFMember("Profile")]
+                public partial class Profile {
+                    [UCFProperty("Nickname", "text", Mandatory = true, MandatoryMessage = "Pick a nickname")] public string Nickname { get; set; }
+                    [UCFMemberProperty("Email", "text", Mandatory = true)] public string Email { get; set; }
+                }
+            }
+            """;
+
+        // Act
+        var registry = Registry(Generate(source));
+
+        // Assert
+        registry.ShouldContainCode("""
+                // Declared by Example.Profile.Nickname
+                new global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstPropertyDefinition(
+                    Alias: "nickname",
+                    Name: "Nickname",
+                    DataTypeAlias: "text",
+                    Mandatory: true,
+                    MandatoryMessage: "Pick a nickname"),
+            """);
+        registry.ShouldContainCode("""
+                // Declared by Example.Profile.Email
+                new global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstPropertyDefinition(
+                    Alias: "email",
+                    Name: "Email",
+                    DataTypeAlias: "text",
+                    Mandatory: true),
+            """);
     }
 
     [Fact]

@@ -100,6 +100,21 @@ public class CodeFirstStatusMappingTests {
     }
 
     [Fact]
+    public void Map_MandatoryMessage_ExposesMessage() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.DocumentType, "page", "Page", null,
+                [new("heading", "Heading", "text", Mandatory: true, MandatoryMessage: "Enter a heading")]),
+        ]);
+
+        // Act
+        var result = CodeFirstStatusMapping.Map(registry, new SynchronizationReportStore());
+
+        // Assert
+        result.DocumentTypes.Single().Properties.Single().MandatoryMessage.ShouldBe("Enter a heading");
+    }
+
+    [Fact]
     public void Map_MemberPropertySettings_ExposesSensitiveAndMemberAccess() {
         // Arrange
         var registry = new TestRegistry([

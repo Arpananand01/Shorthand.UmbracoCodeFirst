@@ -101,7 +101,8 @@ Because letters inside a word are lower-cased, supply explicit aliases when you 
 
 ## Composition resolution
 
-`typeof(Target)` arguments of `UCFComposite` are resolved to the target's document or element alias.
+`typeof(Target)` arguments of `UCFComposite` are resolved to the target's declared alias, whatever
+its kind (document, element, media or member).
 An invalid target falls back to a derived alias; analyzer UCF106 reports it. Only same-compilation
 targets contribute generated model interfaces and properties; referenced targets retain their
 registry aliases but do not contribute a generated consumer contract.

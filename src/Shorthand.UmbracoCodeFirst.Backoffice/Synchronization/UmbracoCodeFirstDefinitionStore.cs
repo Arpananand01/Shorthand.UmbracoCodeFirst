@@ -135,6 +135,8 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
             await ApplyCollectionAsync(created, definition);
 
+            ApplyCompositions(created, definition, service.Get, ownedCompositionAliases: null, out _);
+
             ApplyAllowedChildren(created, definition.Settings, service.Get);
 
             await ApplyGroupsAndPropertiesAsync(created, definition);
@@ -149,12 +151,13 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 ?? throw new InvalidOperationException(
                     $"The created {definition.Kind} '{definition.Alias}' could not be loaded.");
 
-            ownershipStore.Set(definition.Alias, createdType.Key, []);
+            ownershipStore.Set(definition.Alias, createdType.Key, definition.CompositionAliases ?? []);
 
             return SynchronizationStatus.Created;
         }
 
-        if(ownershipStore.Get(definition.Alias, existing.Key) is null) {
+        var ownership = ownershipStore.Get(definition.Alias, existing.Key);
+        if(ownership is null) {
             return SynchronizationStatus.Skipped;
         }
 
@@ -170,9 +173,12 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
         changed |= ApplyTypeSettings(existing, definition.Settings);
         changed |= ApplyAllowedChildren(existing, definition.Settings, service.Get);
+        changed |= ApplyCompositions(existing, definition, service.Get, ownership.CompositionAliases, out var ownedCompositions);
         changed |= await ApplyGroupsAndPropertiesAsync(existing, definition);
 
         if(!changed) {
+            ownershipStore.Set(definition.Alias, existing.Key, ownedCompositions);
+
             return SynchronizationStatus.Unchanged;
         }
 
@@ -182,7 +188,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 $"Could not update the {definition.Kind} '{definition.Alias}': {update.Result}.");
         }
 
-        ownershipStore.Set(definition.Alias, existing.Key, []);
+        ownershipStore.Set(definition.Alias, existing.Key, ownedCompositions);
 
         return SynchronizationStatus.Updated;
     }
@@ -344,7 +350,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
             await ApplyCollectionAsync(created, definition);
 
-            ApplyCompositions(created, definition, ownedCompositionAliases: null, out _);
+            ApplyCompositions(created, definition, contentTypeService.Get, ownedCompositionAliases: null, out _);
 
             ApplyAllowedChildren(created, definition.Settings, contentTypeService.Get);
 
@@ -374,7 +380,12 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         changed |= ApplyTypeSettings(contentType, definition.Settings);
         changed |= ApplyAllowedChildren(contentType, definition.Settings, contentTypeService.Get);
         changed |= ApplyPropertyGroups(contentType, definition);
-        changed |= ApplyCompositions(contentType, definition, ownership?.CompositionAliases ?? legacyCompositions, out var ownedCompositions);
+        changed |= ApplyCompositions(
+            contentType,
+            definition,
+            contentTypeService.Get,
+            ownership?.CompositionAliases ?? legacyCompositions,
+            out var ownedCompositions);
         changed |= await ApplyTemplatesAsync(contentType, definition.Settings);
         changed |= await ApplyGroupsAndPropertiesAsync(contentType, definition);
 
@@ -658,8 +669,9 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     /// <paramref name="ownedAliases"/> so the explicit cleanup action can list and remove them.
     /// </summary>
     private bool ApplyCompositions(
-            IContentType contentType,
+            IContentTypeComposition contentType,
             CodeFirstDefinition definition,
+            Func<string, IContentTypeComposition?> getComposition,
             IReadOnlyList<string>? ownedCompositionAliases,
             out IReadOnlyList<string> ownedAliases) {
         var changed = false;
@@ -673,25 +685,28 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             .ToArray();
         foreach(var obsoleteAlias in obsoleteAliases) {
             logger.LogInformation(
-                "Composition {CompositionAlias} is no longer declared on document type {DefinitionAlias}; it is kept until it is removed with the code-first cleanup action",
+                "Composition {CompositionAlias} is no longer declared on {DefinitionKind} {DefinitionAlias}; it is kept until it is removed with the code-first cleanup action",
                 obsoleteAlias,
+                definition.Kind,
                 definition.Alias);
         }
 
         ownedAliases = [.. desiredAliases, .. obsoleteAliases];
 
         foreach(var compositionAlias in desiredAliases) {
-            var composition = contentTypeService.Get(compositionAlias);
+            var composition = getComposition(compositionAlias);
             if(composition is null) {
                 throw new InvalidOperationException(
-                    $"The document type '{definition.Alias}' references unknown composition '{compositionAlias}'.");
+                    $"The {definition.Kind} '{definition.Alias}' references unknown composition '{compositionAlias}'. " +
+                    "A composition must be of the same kind as the type that uses it.");
             }
 
             if(!contentType.ContentTypeCompositionExists(compositionAlias)) {
                 contentType.AddContentType(composition);
                 logger.LogDebug(
-                    "Adding composition {CompositionAlias} to document type {DefinitionAlias}",
+                    "Adding composition {CompositionAlias} to {DefinitionKind} {DefinitionAlias}",
                     compositionAlias,
+                    definition.Kind,
                     definition.Alias);
                 changed = true;
             }
@@ -1191,6 +1206,11 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
         if(propertyType.Mandatory != definition.Mandatory) {
             propertyType.Mandatory = definition.Mandatory;
+            changed = true;
+        }
+
+        if(propertyType.MandatoryMessage != definition.MandatoryMessage) {
+            propertyType.MandatoryMessage = definition.MandatoryMessage;
             changed = true;
         }
 

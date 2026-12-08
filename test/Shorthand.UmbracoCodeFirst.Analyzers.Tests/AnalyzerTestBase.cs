@@ -35,6 +35,8 @@ public abstract class AnalyzerTestBase {
                 public UCFPropertyAttribute(string name, string dataTypeAlias) { }
                 public string? Alias { get; set; }
                 public string? DataTypeKey { get; set; }
+                public bool Mandatory { get; set; }
+                public string? MandatoryMessage { get; set; }
             }
             public sealed class UCFMemberPropertyAttribute : UCFPropertyAttribute {
                 public UCFMemberPropertyAttribute(string name) : base(name) { }
@@ -99,6 +101,7 @@ public abstract class AnalyzerTestBase {
         new InvalidCollectionConfigurationTypeAnalyzer(),
         new DefaultTemplateNotAllowedAnalyzer(),
         new MemberPropertyOutsideMemberTypeAnalyzer(),
+        new MandatoryMessageWithoutMandatoryAnalyzer(),
     ];
 
     protected static string Source(string source) {

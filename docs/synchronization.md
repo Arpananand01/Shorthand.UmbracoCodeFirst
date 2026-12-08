@@ -180,10 +180,11 @@ For an existing **owned** Document Type, the following are reconciled:
 - Name, description, icon, element status, `AllowAsRoot`, and `AllowInLibrary`
 - Variations (type and property) and allowed child aliases
 - Document Type templates: allowed templates and default template
-- Compositions (added; owned ones removed when dropped from code)
+- Compositions, also for Media and Member Types (added; a composition dropped from code is kept
+  until the explicit cleanup action removes it, because removing it deletes its property data)
 - Tabs and groups: created if missing; name, sort order and type (tab vs group) updated
 - Properties: created if missing; existing properties have name, description, sort order,
-  mandatory, validation expression/message and label-on-top updated, and are moved to the desired
+  mandatory and mandatory message, validation expression/message and label-on-top updated, and are moved to the desired
   tab/group. Their Data Type is updated when the old and new storage types match.
 - Member Type properties: the sensitive-data, member-can-edit and member-can-view settings from
   `UCFMemberProperty` (all `false` for a plain `UCFProperty`)

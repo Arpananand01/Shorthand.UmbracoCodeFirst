@@ -36,15 +36,19 @@ internal sealed class CompositionOccurrence(
     INamedTypeSymbol source,
     INamedTypeSymbol target,
     Location? location,
-    bool targetHasDocumentType,
-    bool sourceIsElement,
-    bool targetIsElement) {
+    string? sourceKind,
+    string? targetKind) {
     public INamedTypeSymbol Source { get; } = source;
     public INamedTypeSymbol Target { get; } = target;
     public Location? Location { get; } = location;
-    public bool TargetHasDocumentType { get; } = targetHasDocumentType;
-    public bool SourceIsElement { get; } = sourceIsElement;
-    public bool TargetIsElement { get; } = targetIsElement;
+
+    /// <summary>Gets the content kind of the composing type (see <see cref="CodeFirstAnalyzerHelpers.GetContentKind"/>).</summary>
+    public string? SourceKind { get; } = sourceKind;
+
+    /// <summary>Gets the content kind of the composition target, or <see langword="null"/> when it is not a code-first content type.</summary>
+    public string? TargetKind { get; } = targetKind;
+
+    public bool TargetHasDocumentType => TargetKind is not null;
 }
 
 internal sealed class DataTypeOccurrence(string alias, string editorAlias, ISymbol symbol, AttributeData attribute) {

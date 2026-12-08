@@ -20,6 +20,7 @@ its own page with an example.
 | [UCF115](UCF115.md) | Invalid collection configuration type | Error |
 | [UCF119](UCF119.md) | Default template must be allowed | Error |
 | [UCF129](UCF129.md) | UCFMemberProperty used outside a UCFMember | Warning |
+| [UCF130](UCF130.md) | MandatoryMessage on a property that is not Mandatory | Warning |
 
 The [source generator](../source-generator.md#generator-diagnostics) reports additional errors;
 see [generator diagnostic examples](generator-diagnostics.md). That page also documents the

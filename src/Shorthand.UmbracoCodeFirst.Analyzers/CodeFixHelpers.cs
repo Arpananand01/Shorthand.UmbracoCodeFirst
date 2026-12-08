@@ -6,6 +6,14 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
 internal static class CodeFixHelpers {
+    /// <summary>Gets the end-of-line trivia the document already uses, so inserted lines match it.</summary>
+    public static SyntaxTrivia GetEndOfLine(SyntaxNode root) {
+        var existing = root.DescendantTrivia().FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+        return existing.IsKind(SyntaxKind.EndOfLineTrivia)
+            ? SyntaxFactory.ElasticEndOfLine(existing.ToString())
+            : SyntaxFactory.ElasticCarriageReturnLineFeed;
+    }
+
     /// <summary>
     /// Converts a string to a valid PascalCase identifier by keeping only
     /// letters and digits, capitalizing after non-alphanumeric characters.

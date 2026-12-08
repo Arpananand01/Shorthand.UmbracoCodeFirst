@@ -18,13 +18,16 @@ public sealed class IncompatibleCompositionTypeAnalyzer : DiagnosticAnalyzer {
                 symbolContext => Collect(symbolContext.Symbol, compositions),
                 SymbolKind.NamedType);
             compilationContext.RegisterCompilationEndAction(endContext => {
+                // A composing class without a content type attribute is treated as a document type, as before.
                 foreach(var occurrence in compositions.Where(static item =>
-                    item.TargetHasDocumentType && item.SourceIsElement != item.TargetIsElement)) {
+                    item.TargetKind is not null && (item.SourceKind ?? "Document") != item.TargetKind)) {
                     endContext.ReportDiagnostic(Diagnostic.Create(
                         CodeFirstDiagnosticDescriptors.IncompatibleCompositionType,
                         occurrence.Location ?? occurrence.Source.Locations.FirstOrDefault(),
                         occurrence.Source.Name,
-                        occurrence.Target.Name));
+                        occurrence.SourceKind ?? "Document",
+                        occurrence.Target.Name,
+                        occurrence.TargetKind));
                 }
             });
         });

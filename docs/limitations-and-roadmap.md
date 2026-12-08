@@ -58,15 +58,6 @@ collection layouts and the workspace icon, name and content-first settings are n
 
 - **History cleanup** – `HistoryCleanup` settings (enable/disable, keep all versions, keep latest versions
   for days)
-- **Mandatory with message** – `MandatoryMessage` custom validation message for mandatory fields
-
-### Member Type settings
-
-- **Compositions** – member types cannot currently use `UCFComposite`
-
-### Media Type settings
-
-- **Compositions** – media types cannot currently use `UCFComposite`
 
 ### Template settings
 

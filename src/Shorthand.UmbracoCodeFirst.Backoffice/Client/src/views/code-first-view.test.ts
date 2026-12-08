@@ -516,6 +516,32 @@ describe("expanded definition details", () => {
     expect(output.match(/codeFirst_memberCanEdit/g)).toHaveLength(1);
     expect(output.match(/codeFirst_memberCanView/g)).toHaveLength(1);
   });
+
+  it("renders a mandatory property's message", () => {
+    // Arrange
+    const view = new CodeFirstView() as unknown as {
+      renderProperties: (definition: StatusItem) => string;
+    };
+    const definition = {
+      name: "Page",
+      properties: [
+        { alias: "heading", name: "Heading", dataTypeAlias: "textstring", sortOrder: 0, mandatory: true, labelOnTop: false, mandatoryMessage: "Enter a heading" },
+        { alias: "intro", name: "Intro", dataTypeAlias: "textstring", sortOrder: 1, mandatory: false, labelOnTop: false, mandatoryMessage: "Ignored" },
+      ],
+      allowedTemplateAliases: [],
+      allowedChildAliases: [],
+      compositionAliases: [],
+      groups: [],
+      tabs: [],
+    } as unknown as StatusItem;
+
+    // Act
+    const output = JSON.stringify(view.renderProperties(definition));
+
+    // Assert
+    expect(output).toContain("Enter a heading");
+    expect(output).not.toContain("Ignored");
+  });
 });
 
 describe("languages", () => {

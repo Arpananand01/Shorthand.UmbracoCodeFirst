@@ -76,6 +76,17 @@ public class AttributeContractTests {
     }
 
     [Fact]
+    public void UCFPropertyAttribute_MandatoryMessage_DefaultsToNullAndPreservesValue() {
+        // Act
+        var unset = new UCFPropertyAttribute("Heading", "text");
+        var set = new UCFPropertyAttribute("Heading", "text") { Mandatory = true, MandatoryMessage = "Enter a heading" };
+
+        // Assert
+        unset.MandatoryMessage.ShouldBeNull();
+        set.MandatoryMessage.ShouldBe("Enter a heading");
+    }
+
+    [Fact]
     public void UCFMemberPropertyAttribute_ExplicitSettings_PreservesValues() {
         // Act
         var unset = new UCFMemberPropertyAttribute("Date of birth", "date");
