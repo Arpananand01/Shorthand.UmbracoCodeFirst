@@ -18,10 +18,11 @@ then rebuild.
 Each entry has a stable `id`, display `name`, `description`, schema `alias`, `uiAlias`,
 documented `returnType`, `documentationUrl`, and a `configuration.properties` array. The array is
 empty for editors with no documented Data Type options. Supported configuration property types are
-`string`, `bool`, `int`, `decimal`, `string[]`, `stringCollection`, `int[]`, `decimal[]`, and `json`. The `json` type is
-intentional for editor-owned arrays and objects such as picker roots, crop presets, block definitions,
-and rich-text toolbar settings; it preserves the editor's native shape while keeping the generated
-configuration API discoverable. Return types are descriptors rather than
+`string`, `bool`, `int`, `decimal`, `string[]`, `stringCollection`, `int[]`, `decimal[]`, `json`,
+and the record-backed `colorPickerItems`, `imageCrops`, `dynamicRoot` and `treePickerStartNode`
+(see [Lists, colors, crops and dynamic roots](#lists-colors-crops-and-dynamic-roots)). The `json`
+type remains for editor-owned objects without a typed shape, such as raw block definitions; it
+preserves the editor's native shape while keeping the generated configuration API discoverable. Return types are descriptors rather than
 assembly-qualified CLR names so the netstandard source generator and analyzer can consume them
 without referencing Umbraco runtime assemblies.
 
@@ -127,6 +128,90 @@ This replaces the former Media Picker `MinNumber`, `MaxNumber`, raw JSON `Crops`
 members. Use `ValidationLimit`, typed `Crops` and `StartNodeId` instead. Raw
 `UCFDataType.ConfigurationJson` remains available.
 
+## Lists, colors, crops and dynamic roots
+
+Value lists, colors, crops and picker roots are typed settings; the records live in
+`Shorthand.UmbracoCodeFirst.Metadata`. Each example below is the body of a configuration class
+deriving from the editor's `Configuration`.
+
+Checkbox List, Dropdown, Single Dropdown and Radio Button List take the available values as
+`string[] Items`, stored as `"items":["csharp","javascript"]`. The stored value of a property is
+the selected item text, so renaming an item does not update existing content:
+
+```csharp
+public sealed class TopicsConfiguration : UmbracoEditors.CheckBoxList.Configuration {
+    public TopicsConfiguration() {
+        Items = ["Umbraco", ".NET", "Frontend"];
+    }
+}
+```
+
+File Upload takes `string[] FileExtensions` without the leading dot; Umbraco stores them as a plain
+string array and rejects other extensions on upload:
+
+```csharp
+FileExtensions = ["pdf", "docx"];
+```
+
+Color Picker takes `List<CodeFirstColorPickerItem> Items`, each a 3, 6 or 8 digit hex `Value` with
+an optional `Label`, stored as `"items":[{"value":"ff0000","label":"Red"}]`. Umbraco stores the
+value without `#`, so a leading `#` is removed, and every item is written with a `label` (empty
+when unset) because Umbraco rejects items without one. Set `UseLabel` to show the labels in the
+picker. The published value is the selected color:
+
+```csharp
+UseLabel = true;
+Items = [new("#d62828", "Red"), new("#1d3557", "Navy")];
+```
+
+Eye Dropper Color Picker has no item list; it takes `ShowAlpha` (whether opacity can be set) and
+`ShowPalette` (whether preset colors are shown):
+
+```csharp
+ShowAlpha = true;
+ShowPalette = false;
+```
+
+Image Cropper takes `List<CodeFirstMediaPickerCrop> Crops`, the same record the Media Picker uses,
+stored as `"crops":[{"alias":"wide","width":1600,"height":900}]`. Templates request a crop by its
+alias, so keep aliases stable:
+
+```csharp
+Crops = [new("wide", 1600, 900), new("square", 800, 800)];
+```
+
+Document Picker and Multiple Document Picker take `CodeFirstDynamicRoot DynamicRoot`, which picks
+the start node relative to the content being edited when `StartNodeId` is not set. The origin is a
+`CodeFirstDynamicRootOrigin` (`Root`, `Parent`, `Current`, `Site`, `ByKey` with `OriginKey`, or
+`ContentRoot`), followed by optional query steps. `CodeFirstDynamicRootQuerySteps` holds the
+built-in step aliases; an empty `AnyOfDocTypeKeys` matches any Document Type:
+
+```csharp
+DynamicRoot = new(
+    CodeFirstDynamicRootOrigin.Site,
+    QuerySteps: [
+        new(CodeFirstDynamicRootQuerySteps.NearestDescendantOrSelf,
+            [Guid.Parse("11111111-2222-3333-4444-555555555555")]),
+    ]);
+```
+
+The obsolete Multi Node Tree Picker (`UmbracoEditors.ContentPicker`) takes
+`CodeFirstTreePickerStartNode StartNode`: the node kind (`Content`, `Media` or `Member`, stored as
+`content`, `media` and `member`), an optional start node key and, for content, an optional dynamic
+root:
+
+```csharp
+StartNode = new(
+    CodeFirstTreePickerSource.Content,
+    Id: Guid.Parse("11111111-2222-3333-4444-555555555555"));
+```
+
+These settings replace the former raw `JsonElement` members `Items` (Checkbox List, Dropdown,
+Single Dropdown, Radio Button List, Color Picker), `FileExtensions`, `Crops` (Image Cropper),
+`DynamicRoot` and `StartNode`. The Eye Dropper `Items` member is removed because Umbraco never read
+it; use `ShowAlpha` and `ShowPalette` instead. Raw `UCFDataType.ConfigurationJson` remains
+available for settings that have no typed member.
+
 ## Document, member, media and URL pickers (Umbraco 19)
 
 Umbraco 19 deprecates the Multi Node Tree Picker (`Umbraco.MultiNodeTreePicker`, catalog
@@ -156,7 +241,8 @@ The catalog changed with these editors: `DocumentPicker.Configuration` no longer
 `MaxNumber` or `Filter` (use `AllowedContentTypes`, or `DocumentPickerMultiple` for limits), and
 `MemberPicker.Configuration` no longer has `MinNumber`, `MaxNumber` or `Multiple` (use
 `MemberPickerMultiple`). The Multi Node Tree Picker entry now uses its own
-`Umb.PropertyEditorUi.ContentPicker` UI, and `StartNode` (raw JSON tree source) replaces its
+`Umb.PropertyEditorUi.ContentPicker` UI, and `StartNode` (a typed tree source, see
+[Lists, colors, crops and dynamic roots](#lists-colors-crops-and-dynamic-roots)) replaces its
 `DynamicRoot` property.
 
 Settings that Umbraco 19 does not have were removed instead of being silently ignored:
