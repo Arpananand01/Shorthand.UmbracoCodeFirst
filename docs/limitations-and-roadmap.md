@@ -4,19 +4,20 @@
 
 - `UCFDataType`, `UCFDocument`, `UCFElementType`, `UCFMedia`, `UCFMember`, `UCFProperty`,
   `UCFMemberProperty`, `UCFDescription`, `UCFTab`, `UCFGroup`, `UCFValidation`, `UCFComposite`,
-  `UCFCollection`, `UCFFolderPath`, `UCFTemplate` and `UCFLanguage`, with derivable
+  `UCFCollection`, `UCFHistoryCleanup`, `UCFFolderPath`, `UCFTemplate` and `UCFLanguage`, with derivable
   tab/group/validation/property attributes
 - Registry, published-model and Data Type `Alias` generation
 - Data Type creation/update including editor UI alias, typed configuration and raw JSON configuration
 - Document Type creation/update: name, description, icon, element/root/library flags, tabs, groups,
-  properties (mandatory with message, validation, label position, sort order), compositions
+  properties (mandatory with message, validation, label position, sort order), compositions,
+  history cleanup
 - Document, Media and Member Type synchronization with folders, tabs/groups, properties and
   same-kind compositions; member property settings (sensitive data, member can view/edit)
 - Template creation/update from Razor views declared with `UCFTemplate`
 - Non-destructive, ownership-based reconciliation with per-definition error reporting
 - Backoffice page with split tables, links, property details, settings, errors and localization
 - Explicit backoffice cleanup preview and confirmation for obsolete owned items
-- Analyzer and generator diagnostics UCF001 and UCF100–UCF130, with
+- Analyzer and generator diagnostics UCF001 and UCF100–UCF131, with
   [help pages](analyzers/README.md) and code fixes for many of them (see the
   [analyzer overview](analyzers/README.md))
 
@@ -60,11 +61,6 @@ collection layouts and the workspace icon, name and content-first settings are n
 - Analyzer help links point at the docs on the `develop` branch.
 
 ## Backoffice parity gaps (reviewed against Umbraco 18)
-
-### Document Type settings
-
-- **History cleanup** – `HistoryCleanup` settings (enable/disable, keep all versions, keep latest versions
-  for days)
 
 ### Template settings
 

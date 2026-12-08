@@ -53,7 +53,19 @@ public sealed record CodeFirstTypeSettings(
     IReadOnlyList<string>? AllowedTemplateAliases = null,
     IReadOnlyList<string>? AllowedChildAliases = null,
     string? Variations = null,
-    CodeFirstCollectionSettings? Collection = null);
+    CodeFirstCollectionSettings? Collection = null,
+    CodeFirstHistoryCleanupSettings? HistoryCleanup = null);
+
+/// <summary>History cleanup settings of a code-first document type.</summary>
+/// <param name="PreventCleanup">Whether old versions are never cleaned up; the day values are then ignored.</param>
+/// <param name="KeepAllVersionsNewerThanDays">For how many days all versions are kept; null uses the global setting.</param>
+/// <param name="KeepLatestVersionPerDayForDays">
+/// For how many days the latest version of each day is kept; null uses the global setting.
+/// </param>
+public sealed record CodeFirstHistoryCleanupSettings(
+    bool PreventCleanup = false,
+    int? KeepAllVersionsNewerThanDays = null,
+    int? KeepLatestVersionPerDayForDays = null);
 
 /// <summary>Settings of a code-first language; the definition's alias is its ISO code.</summary>
 /// <param name="IsDefault">Whether the language is the site's default language.</param>

@@ -180,6 +180,8 @@ For an existing **owned** Document Type, the following are reconciled:
 - Name, description, icon, element status, `AllowAsRoot`, and `AllowInLibrary`
 - Variations (type and property) and allowed child aliases
 - Document Type templates: allowed templates and default template
+- History cleanup from `UCFHistoryCleanup`; without the attribute Umbraco's current setting is left
+  alone, with it all three values are owned by code (an unset day value means the global setting)
 - Compositions, also for Media and Member Types (added; a composition dropped from code is kept
   until the explicit cleanup action removes it, because removing it deletes its property data)
 - Tabs and groups: created if missing; name, sort order and type (tab vs group) updated

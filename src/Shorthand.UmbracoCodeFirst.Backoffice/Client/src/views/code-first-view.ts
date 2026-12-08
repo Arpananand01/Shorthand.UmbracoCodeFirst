@@ -629,6 +629,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
       definition.allowInLibrary ||
       Boolean(definition.variations) ||
       Boolean(definition.collection) ||
+      Boolean(definition.historyCleanup) ||
       Boolean(definition.defaultTemplateAlias) ||
       definition.allowedTemplateAliases.length > 0 ||
       definition.allowedChildAliases.length > 0 ||
@@ -669,6 +670,10 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                   definition.collection.grid ? this.localize.term("codeFirst_collectionGrid") : "",
                 ].filter(Boolean).join(", ")} (${this.localize.term("codeFirst_collectionPageSize", definition.collection.pageSize)})</dd>`
             : ""}
+          ${definition.historyCleanup
+            ? html`<dt>${this.localize.term("codeFirst_historyCleanup")}</dt>
+                <dd>${this.formatHistoryCleanup(definition.historyCleanup)}</dd>`
+            : ""}
           ${definition.defaultTemplateAlias
             ? html`<dt>${this.localize.term("codeFirst_defaultTemplate")}</dt><dd>${definition.defaultTemplateAlias}</dd>`
             : ""}
@@ -693,6 +698,30 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
           : ""}
       </div>
     `;
+  }
+
+  private formatHistoryCleanup(
+    cleanup: NonNullable<StatusItem["historyCleanup"]>,
+  ) {
+    if (cleanup.preventCleanup) {
+      return this.localize.term("codeFirst_historyCleanupPrevented");
+    }
+
+    const days = (value: number | null | undefined) =>
+      value === null || value === undefined
+        ? this.localize.term("codeFirst_historyCleanupGlobal")
+        : String(value);
+
+    return [
+      this.localize.term(
+        "codeFirst_historyCleanupKeepAll",
+        days(cleanup.keepAllVersionsNewerThanDays),
+      ),
+      this.localize.term(
+        "codeFirst_historyCleanupKeepLatest",
+        days(cleanup.keepLatestVersionPerDayForDays),
+      ),
+    ].join(", ");
   }
 
   private renderAliasList(labelKey: string, aliases: string[]) {

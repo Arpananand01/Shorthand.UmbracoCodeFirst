@@ -28,8 +28,16 @@ public sealed record CodeFirstStatusItem(
     public string? GeneratedSourceId { get; init; }
 
     public CodeFirstLanguageStatus? Language { get; init; }
+
+    /// <summary>The declared history cleanup settings of a document type, or null when Umbraco's value is left alone.</summary>
+    public CodeFirstHistoryCleanupStatus? HistoryCleanup { get; init; }
 }
 
 public sealed record CodeFirstCollectionStatus(bool List, bool Grid, int PageSize);
 
 public sealed record CodeFirstLanguageStatus(bool IsDefault, bool IsMandatory, string? FallbackIsoCode);
+
+public sealed record CodeFirstHistoryCleanupStatus(
+    bool PreventCleanup,
+    int? KeepAllVersionsNewerThanDays,
+    int? KeepLatestVersionPerDayForDays);

@@ -104,6 +104,10 @@ internal static class CodeFirstStatusMapping {
                     Language = definition.Language is { } language
                         ? new CodeFirstLanguageStatus(language.IsDefault, language.IsMandatory, language.FallbackIsoCode)
                         : null,
+                    HistoryCleanup = definition.Settings?.HistoryCleanup is { } cleanup
+                        ? new CodeFirstHistoryCleanupStatus(
+                            cleanup.PreventCleanup, cleanup.KeepAllVersionsNewerThanDays, cleanup.KeepLatestVersionPerDayForDays)
+                        : null,
                 };
             })
             .ToArray();

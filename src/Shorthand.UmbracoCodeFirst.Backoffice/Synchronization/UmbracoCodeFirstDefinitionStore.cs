@@ -356,6 +356,8 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
             await ApplyTemplatesAsync(created, definition.Settings);
 
+            ApplyHistoryCleanup(created, definition.Settings);
+
             await ApplyGroupsAndPropertiesAsync(created, definition);
 
             return await CreateContentTypeAsync(created, definition);
@@ -387,6 +389,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             ownership?.CompositionAliases ?? legacyCompositions,
             out var ownedCompositions);
         changed |= await ApplyTemplatesAsync(contentType, definition.Settings);
+        changed |= ApplyHistoryCleanup(contentType, definition.Settings);
         changed |= await ApplyGroupsAndPropertiesAsync(contentType, definition);
 
         if(!changed) {
@@ -1133,6 +1136,32 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         }
 
         contentType.AllowedContentTypes = desired;
+
+        return true;
+    }
+
+    /// <summary>
+    /// Applies declared history cleanup settings. Without a declaration Umbraco's value is left alone, so it can be
+    /// managed in the backoffice; with one, code first owns all three values.
+    /// </summary>
+    private static bool ApplyHistoryCleanup(IContentType contentType, CodeFirstTypeSettings? settings) {
+        if(settings?.HistoryCleanup is not { } desired) {
+            return false;
+        }
+
+        var current = contentType.HistoryCleanup;
+        if(current is not null
+            && current.PreventCleanup == desired.PreventCleanup
+            && current.KeepAllVersionsNewerThanDays == desired.KeepAllVersionsNewerThanDays
+            && current.KeepLatestVersionPerDayForDays == desired.KeepLatestVersionPerDayForDays) {
+            return false;
+        }
+
+        contentType.HistoryCleanup = new Umbraco.Cms.Core.Models.ContentEditing.HistoryCleanup {
+            PreventCleanup = desired.PreventCleanup,
+            KeepAllVersionsNewerThanDays = desired.KeepAllVersionsNewerThanDays,
+            KeepLatestVersionPerDayForDays = desired.KeepLatestVersionPerDayForDays,
+        };
 
         return true;
     }

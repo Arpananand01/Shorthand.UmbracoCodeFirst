@@ -146,4 +146,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF130.md");
+
+    public static readonly DiagnosticDescriptor InvalidHistoryCleanup = new(
+            CodeFirstDiagnosticIds.InvalidHistoryCleanup,
+        "Invalid history cleanup",
+        "UCFHistoryCleanup on '{0}' {1}",
+        "CodeFirst",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF131.md");
 }

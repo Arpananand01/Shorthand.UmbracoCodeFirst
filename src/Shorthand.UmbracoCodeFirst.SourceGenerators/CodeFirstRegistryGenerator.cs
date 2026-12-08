@@ -43,6 +43,8 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
 
     private const string _collectionAttributeMetadataName = "Shorthand.UmbracoCodeFirst.Attributes.UCFCollectionAttribute";
 
+    private const string _historyCleanupAttributeMetadataName = "Shorthand.UmbracoCodeFirst.Attributes.UCFHistoryCleanupAttribute";
+
     private const string _configurationDefinitionMetadataName =
         "Shorthand.UmbracoCodeFirst.Metadata.CodeFirstEditorConfigurationDefinition";
 

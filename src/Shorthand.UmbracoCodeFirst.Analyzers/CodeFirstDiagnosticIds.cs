@@ -16,6 +16,7 @@ internal static class CodeFirstDiagnosticIds {
     public const string DefaultTemplateNotAllowed = "UCF119";
     public const string MemberPropertyOutsideMemberType = "UCF129";
     public const string MandatoryMessageWithoutMandatory = "UCF130";
+    public const string InvalidHistoryCleanup = "UCF131";
 
     // Reported by the source generator; listed here so code fixes can target them.
     public const string InvalidUntypedConfiguration = "UCF111";

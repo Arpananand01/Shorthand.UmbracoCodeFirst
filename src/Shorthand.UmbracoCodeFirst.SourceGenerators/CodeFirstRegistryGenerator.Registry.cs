@@ -296,7 +296,30 @@ public sealed partial class CodeFirstRegistryGenerator {
             .Argument("AllowedTemplateAliases", allowedTemplates)
             .Argument("AllowedChildAliases", allowedChildren)
             .OptionalArgument("Variations", GetNamedStringLiteral(attribute, "Variations"))
-            .OptionalArgument("Collection", BuildCollectionSettings(definition, attribute, context));
+            .OptionalArgument("Collection", BuildCollectionSettings(definition, attribute, context))
+            .OptionalArgument("HistoryCleanup", BuildHistoryCleanupSettings(definition));
+    }
+
+    /// <summary>
+    /// Builds the history cleanup settings, or null when the type has no <c>UCFHistoryCleanup</c> so Umbraco's value
+    /// is left alone. A day value is only written when its named argument is present; unset means "use the global
+    /// setting", which an attribute property cannot express as an <see cref="int"/>.
+    /// </summary>
+    private static ConstructorCall? BuildHistoryCleanupSettings(INamedTypeSymbol definition) {
+        var attribute = FindAttribute(definition, _historyCleanupAttributeMetadataName);
+        if(attribute is null) {
+            return null;
+        }
+
+        return new ConstructorCall(_metadataNamespace + "CodeFirstHistoryCleanupSettings")
+            .OptionalArgument("PreventCleanup", FormatLiteral(GetNamedBoolArgument(attribute, "PreventCleanup")), "false")
+            .OptionalArgument("KeepAllVersionsNewerThanDays", GetNamedIntLiteralOrNull(attribute, "KeepAllVersionsNewerThanDays"))
+            .OptionalArgument("KeepLatestVersionPerDayForDays", GetNamedIntLiteralOrNull(attribute, "KeepLatestVersionPerDayForDays"));
+    }
+
+    private static string GetNamedIntLiteralOrNull(AttributeData attribute, string name) {
+        var argument = attribute.NamedArguments.FirstOrDefault(candidate => candidate.Key == name);
+        return argument.Key is not null && argument.Value.Value is int value ? FormatLiteral(value) : "null";
     }
 
     private static string FormatLiteral(bool value) => value ? "true" : "false";

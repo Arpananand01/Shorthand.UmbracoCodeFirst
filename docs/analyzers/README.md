@@ -21,6 +21,7 @@ its own page with an example.
 | [UCF119](UCF119.md) | Default template must be allowed | Error |
 | [UCF129](UCF129.md) | UCFMemberProperty used outside a UCFMember | Warning |
 | [UCF130](UCF130.md) | MandatoryMessage on a property that is not Mandatory | Warning |
+| [UCF131](UCF131.md) | Invalid history cleanup | Warning |
 
 The [source generator](../source-generator.md#generator-diagnostics) reports additional errors;
 see [generator diagnostic examples](generator-diagnostics.md). That page also documents the
@@ -30,6 +31,6 @@ Notes:
 
 - Diagnostic help links currently point at the `develop` branch.
 - Code fixes are available for UCF100, UCF102, UCF103, UCF105, UCF106, UCF107, UCF108, UCF109,
-  UCF115, UCF119, UCF129 and UCF130, and for the generator diagnostics UCF111, UCF114, UCF117,
+  UCF115, UCF119, UCF129, UCF130 and UCF131, and for the generator diagnostics UCF111, UCF114, UCF117,
   UCF118 and UCF127. Each rule's page describes its fix.
 - Alias validity follows Umbraco: letters, combining marks, digits, whitespace, `.` and `-`.

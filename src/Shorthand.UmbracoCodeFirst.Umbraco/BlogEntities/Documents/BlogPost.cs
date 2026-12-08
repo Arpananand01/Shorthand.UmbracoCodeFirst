@@ -12,6 +12,7 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Documents;
     DefaultTemplateAlias = UmbracoTemplates.BlogPost,
     AllowedTemplateAliases = new[] { UmbracoTemplates.BlogPost })]
 [UCFComposite(typeof(SeoComposite2))]
+[UCFHistoryCleanup(KeepAllVersionsNewerThanDays = 7, KeepLatestVersionPerDayForDays = 90)]
 public partial class BlogPost {
     [UCFProperty(
         "Main heading",
