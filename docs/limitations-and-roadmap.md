@@ -2,17 +2,23 @@
 
 ## Implemented
 
-- `UCFDataType`, `UCFDocument`, `UCFProperty`, `UCFDescription`, `UCFTab`, `UCFGroup`,
-  `UCFValidation`, `UCFComposite`, with derivable tab/group/validation attributes
+- `UCFDataType`, `UCFDocument`, `UCFElementType`, `UCFMedia`, `UCFMember`, `UCFProperty`,
+  `UCFMemberProperty`, `UCFDescription`, `UCFTab`, `UCFGroup`, `UCFValidation`, `UCFComposite`,
+  `UCFCollection`, `UCFFolderPath`, `UCFTemplate` and `UCFLanguage`, with derivable
+  tab/group/validation/property attributes
 - Registry, published-model and Data Type `Alias` generation
-- Data Type creation/update including editor UI alias and raw JSON configuration
+- Data Type creation/update including editor UI alias, typed configuration and raw JSON configuration
 - Document Type creation/update: name, description, icon, element/root/library flags, tabs, groups,
-  properties (mandatory, validation, label position, sort order), compositions
+  properties (mandatory with message, validation, label position, sort order), compositions
+- Document, Media and Member Type synchronization with folders, tabs/groups, properties and
+  same-kind compositions; member property settings (sensitive data, member can view/edit)
+- Template creation/update from Razor views declared with `UCFTemplate`
 - Non-destructive, ownership-based reconciliation with per-definition error reporting
-- Document, Media and Member Type synchronization with folders, tabs/groups and properties
 - Backoffice page with split tables, links, property details, settings, errors and localization
 - Explicit backoffice cleanup preview and confirmation for obsolete owned items
-- Analyzers UCF100–UCF107, generator diagnostic UCF001
+- Analyzer and generator diagnostics UCF001 and UCF100–UCF130, with
+  [help pages](analyzers/README.md) and code fixes for UCF100, UCF102, UCF103, UCF105, UCF106 and
+  UCF119
 
 ## Declared and synchronized
 
@@ -34,7 +40,8 @@ collection layouts and the workspace icon, name and content-first settings are n
 - Changing the Data Type of an existing property
 - Automatic deletion/migration (removed definitions, properties, tabs, groups remain until the
   explicit cleanup action is applied)
-- Analyzer code fixes
+- Code fixes for the remaining analyzer and generator diagnostics (only UCF100, UCF102, UCF103,
+  UCF105, UCF106 and UCF119 have one)
 - Persisting the synchronization report across restarts
 - Per-property/group ownership markers (cleanup currently treats direct structure on an owned
   type as code-first-managed)
@@ -49,8 +56,8 @@ collection layouts and the workspace icon, name and content-first settings are n
 - A property with both `UCFTab` and `UCFGroup` is placed in the group.
 - Generated aliases lower-case letters inside words (`ProductPage` → `productpage`); supply explicit
   aliases for mixed case.
-- A Document Type that already exists without the marker is skipped, not adopted.
-- Analyzer help links point at the `feature/initial-implementation` branch until merged.
+- A Document Type that already exists without ownership metadata is skipped, not adopted.
+- Analyzer help links point at the docs on the `develop` branch.
 
 ## Backoffice parity gaps (reviewed against Umbraco 18)
 
@@ -79,7 +86,7 @@ Editors with partial typed configuration (raw JSON only for some properties):
 
 - **Checkbox List** – `Items` is raw JSON only
 - **Color Picker** – `Items` (color palette) is raw JSON only
-- **Content Picker** – `DynamicRoot` is raw JSON only
+- **Content Picker** – `StartNode` is raw JSON only
 - **Document Picker** – `DynamicRoot` is raw JSON only
 - **Dropdown** – `Items` is raw JSON only
 - **Eye Dropper** – `Items` is raw JSON only
@@ -95,7 +102,6 @@ Editors with partial typed configuration (raw JSON only for some properties):
 
 - **Webhook configuration** – per-document-type webhook event triggers
 - **Document blueprints** – content blueprints/scaffolds
-- **Segment variations** – property-level segment configuration
 
 ## Possible next stages
 
@@ -103,4 +109,4 @@ Editors with partial typed configuration (raw JSON only for some properties):
 2. Typed settings for common editors and validation of `ConfigurationJson`.
 3. Opt-in destructive migrations beyond the explicit cleanup workflow.
 4. Per-member ownership markers and finer-grained manual-structure preservation.
-5. Code fixes for the analyzers; switch help links to `main`.
+5. Code fixes for more of the analyzer and generator diagnostics.
