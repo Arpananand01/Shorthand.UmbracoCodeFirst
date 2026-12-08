@@ -72,6 +72,7 @@ public abstract class AnalyzerTestBase {
         namespace Shorthand.UmbracoCodeFirst.Metadata
         {
             public abstract class CodeFirstCollectionConfiguration;
+            public sealed record CodeFirstColorPickerItem(string Value, string? Label = null);
         }
         """;
 
@@ -109,6 +110,7 @@ public abstract class AnalyzerTestBase {
         new MemberPropertyOutsideMemberTypeAnalyzer(),
         new MandatoryMessageWithoutMandatoryAnalyzer(),
         new InvalidHistoryCleanupAnalyzer(),
+        new InvalidColorPickerItemAnalyzer(),
     ];
 
     protected static string Source(string source) {

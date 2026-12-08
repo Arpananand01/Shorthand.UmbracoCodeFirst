@@ -156,8 +156,9 @@ FileExtensions = ["pdf", "docx"];
 Color Picker takes `List<CodeFirstColorPickerItem> Items`, each a 3, 6 or 8 digit hex `Value` with
 an optional `Label`, stored as `"items":[{"value":"ff0000","label":"Red"}]`. Umbraco stores the
 value without `#`, so a leading `#` is removed, and every item is written with a `label` (empty
-when unset) because Umbraco rejects items without one. Set `UseLabel` to show the labels in the
-picker. The published value is the selected color:
+when unset) because Umbraco rejects items without one. Umbraco also rejects duplicate colors;
+[UCF132](analyzers/UCF132.md) warns about invalid and duplicate constant values. Set `UseLabel` to
+show the labels in the picker. The published value is the selected color:
 
 ```csharp
 UseLabel = true;
