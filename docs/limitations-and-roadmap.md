@@ -59,6 +59,8 @@ collection layouts and the workspace icon, name and content-first settings are n
   aliases for mixed case.
 - A Document Type that already exists without ownership metadata is skipped, not adopted.
 - Analyzer help links point at the docs on the `develop` branch.
+- Read-only support (`supportsReadOnly`) is declared by each property editor in its own manifest,
+  not by a property, Data Type or Document Type, so there is no code-first setting for it.
 
 ## Backoffice parity gaps (reviewed against Umbraco 18)
 
@@ -75,10 +77,6 @@ collection layouts and the workspace icon, name and content-first settings are n
 - **Workspace name** – custom name for the collection workspace
 - **Content-first mode** – toggle between content-first vs collection-first display
 - **Bulk action configuration** – configure which bulk actions are available
-
-### Property settings
-
-- **SupportsReadOnly** – mark property as supporting read-only mode
 
 ### Additional Umbraco features
 
