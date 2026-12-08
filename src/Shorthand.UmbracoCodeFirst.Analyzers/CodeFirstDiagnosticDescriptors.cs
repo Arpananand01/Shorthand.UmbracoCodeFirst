@@ -155,4 +155,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF131.md");
+
+    public static readonly DiagnosticDescriptor InvalidColorPickerItem = new(
+            CodeFirstDiagnosticIds.InvalidColorPickerItem,
+        "Invalid color picker color",
+        "Color picker color '{0}' {1}",
+        "CodeFirst",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF132.md");
 }
