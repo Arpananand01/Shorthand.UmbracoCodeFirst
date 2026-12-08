@@ -1,23 +1,215 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
-
-.heroBanner {
-  padding: 4rem 0;
-  text-align: center;
+/* Hero: the logo's dark background with soft glows in the gradient colours. */
+.hero {
   position: relative;
   overflow: hidden;
+  padding: 5rem 0 4.5rem;
+  background:
+    radial-gradient(40rem 20rem at 15% 10%, rgba(32, 216, 247, 0.16), transparent 70%),
+    radial-gradient(40rem 22rem at 85% 30%, rgba(235, 83, 239, 0.16), transparent 70%),
+    radial-gradient(30rem 18rem at 50% 100%, rgba(152, 100, 245, 0.18), transparent 70%),
+    var(--ucf-ink);
+  color: #e7e9ee;
+  text-align: center;
+}
+
+.heroLogo {
+  width: 9rem;
+  height: auto;
+  margin-bottom: 1.25rem;
+  filter: drop-shadow(0 0 1.5rem rgba(152, 100, 245, 0.35));
+}
+
+.heroTitle {
+  margin-bottom: 0.75rem;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  letter-spacing: -0.02em;
+}
+
+.heroTagline {
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+  color: #c4c8d2;
+  font-size: 1.25rem;
+}
+
+.heroButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.heroButtons :global(.button--primary) {
+  --ifm-button-background-color: #8b63f3;
+  --ifm-button-border-color: #8b63f3;
+  color: #fff;
+}
+
+.heroSecondary {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #e7e9ee;
+}
+
+.heroSecondary:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.install {
+  display: inline-block;
+  margin-top: 2rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: var(--ifm-global-radius);
+  background: rgba(255, 255, 255, 0.05);
+  color: #dcf7ff;
+  font-size: 0.95rem;
+}
+
+/* Shared section headings */
+.sectionTitle {
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+  text-align: center;
+}
+
+.sectionLead {
+  max-width: 42rem;
+  margin: 0 auto 2.5rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+/* Example: code next to the backoffice screenshot */
+.example {
+  padding: 4.5rem 0 3rem;
+}
+
+.exampleGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.exampleCode :global(.theme-code-block) {
+  margin-bottom: 0;
+}
+
+.exampleShot {
+  margin: 0;
+}
+
+.exampleShot img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: var(--ifm-global-radius);
+  box-shadow: 0 1rem 2.5rem rgba(17, 20, 26, 0.18);
+}
+
+.exampleShot figcaption {
+  margin-top: 0.75rem;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* Feature cards */
+.features {
+  padding: 1.5rem 0 3rem;
+}
+
+.featureGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.feature {
+  display: block;
+  padding: 1.5rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: var(--ifm-global-radius);
+  background: var(--ifm-background-surface-color);
+  color: inherit;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.feature:hover {
+  border-color: var(--ifm-color-primary);
+  color: inherit;
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+.feature h3 {
+  margin-bottom: 0.5rem;
+}
+
+.feature p {
+  margin: 0;
+  color: var(--ifm-color-emphasis-800);
+}
+
+/* Section links */
+.sections {
+  padding: 2rem 0 5rem;
+}
+
+.sectionGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.sectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  border-top: 3px solid transparent;
+  border-image: var(--ucf-gradient) 1;
+  background: var(--ifm-background-surface-color);
+  color: inherit;
+}
+
+.sectionCard:hover {
+  color: inherit;
+  text-decoration: none;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.sectionCard strong {
+  color: var(--ifm-color-primary);
+}
+
+.sectionCard span {
+  color: var(--ifm-color-emphasis-800);
+  font-size: 0.95rem;
 }
 
 @media screen and (max-width: 996px) {
-  .heroBanner {
-    padding: 2rem;
+  .hero {
+    padding: 3.5rem 1rem 3rem;
+  }
+
+  .exampleGrid,
+  .featureGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sectionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.buttons {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@media screen and (max-width: 600px) {
+  .sectionGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

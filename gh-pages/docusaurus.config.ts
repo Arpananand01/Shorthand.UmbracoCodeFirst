@@ -53,11 +53,36 @@ const config: Config = {
     ],
   ],
 
+  plugins: [
+    [
+      './src/plugins/landing-example.ts',
+      {
+        snippet: 'Site/Models/DataTypes/HeadingDataType.cs#heading-data-type',
+        title: 'HeadingDataType.cs',
+      },
+    ],
+  ],
+
+  themes: [
+    [
+      '@easyops-cn/docusaurus-search-local',
+      {
+        hashed: true,
+        indexBlog: false,
+        docsRouteBasePath: '/docs',
+        highlightSearchTermsOnTargetPage: true,
+        explicitSearchResultPath: true,
+      },
+    ],
+  ],
+
   themeConfig: {
+    image: 'img/social-card.png',
     colorMode: {
       respectPrefersColorScheme: true,
     },
     navbar: {
+      style: 'dark',
       title: 'Umbraco Code First',
       logo: {
         alt: 'Umbraco Code First logo',
@@ -68,6 +93,12 @@ const config: Config = {
         { type: 'docSidebar', sidebarId: 'howItWorks', position: 'left', label: 'How it works' },
         { type: 'docSidebar', sidebarId: 'api', position: 'left', label: 'API' },
         { type: 'docSidebar', sidebarId: 'analyzers', position: 'left', label: 'Analyzers' },
+        {
+          type: 'html',
+          position: 'right',
+          value: '<span class="navbar-version-badge" title="The package major version matches the Umbraco major version">Umbraco 19</span>',
+        },
+        { type: 'search', position: 'right' },
         { href: 'https://www.nuget.org/packages/Shorthand.UmbracoCodeFirst', label: 'NuGet', position: 'right' },
         { href: repositoryUrl, label: 'GitHub', position: 'right' },
       ],
