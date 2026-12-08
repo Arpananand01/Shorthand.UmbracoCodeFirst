@@ -67,4 +67,45 @@ public static partial class CSharpCodeFixVerifier<TAnalyzer, TCodeFix>
         test.ExpectedDiagnostics.AddRange(expected);
         await test.RunAsync(CancellationToken.None);
     }
+
+    /// <summary>Verifies a code fix, choosing the code action by its equivalence key and adding additional files.</summary>
+    public static async Task VerifyCodeFixAsync(
+        string source,
+        string fixedSource,
+        string? equivalenceKey,
+        IEnumerable<(string path, string content)>? additionalFiles = null,
+        int numberOfIterations = 1) {
+        var test = new Test {
+            TestCode = source,
+            FixedCode = fixedSource,
+            CodeActionEquivalenceKey = equivalenceKey,
+            NumberOfFixAllIterations = numberOfIterations,
+        };
+
+        foreach(var additionalFile in additionalFiles ?? []) {
+            test.TestState.AdditionalFiles.Add(additionalFile);
+            test.FixedState.AdditionalFiles.Add(additionalFile);
+        }
+
+        await test.RunAsync(CancellationToken.None);
+    }
+
+    /// <summary>Verifies that no code action with the given equivalence key is offered.</summary>
+    public static async Task VerifyNoCodeFixAsync(
+        string source,
+        string? equivalenceKey = null,
+        IEnumerable<(string path, string content)>? additionalFiles = null) {
+        var test = new Test {
+            TestCode = source,
+            FixedCode = source,
+            CodeActionEquivalenceKey = equivalenceKey,
+        };
+
+        foreach(var additionalFile in additionalFiles ?? []) {
+            test.TestState.AdditionalFiles.Add(additionalFile);
+            test.FixedState.AdditionalFiles.Add(additionalFile);
+        }
+
+        await test.RunAsync(CancellationToken.None);
+    }
 }

@@ -2,6 +2,9 @@ using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Editing;
+using Microsoft.CodeAnalysis.Formatting;
+using Microsoft.CodeAnalysis.Simplification;
 
 namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
@@ -13,6 +16,70 @@ internal static class CodeFixHelpers {
             ? SyntaxFactory.ElasticEndOfLine(existing.ToString())
             : SyntaxFactory.ElasticCarriageReturnLineFeed;
     }
+
+    /// <summary>
+    /// Removes an attribute, and its whole attribute list when it is the only attribute in it, without leaving an
+    /// empty line behind.
+    /// </summary>
+    public static SyntaxNode RemoveAttribute(SyntaxNode root, AttributeSyntax attribute) {
+        if(attribute.Parent is not AttributeListSyntax list) {
+            return root;
+        }
+
+        return list.Attributes.Count == 1
+            ? root.RemoveNode(list, SyntaxRemoveOptions.KeepNoTrivia) ?? root
+            : root.ReplaceNode(list, list.WithAttributes(list.Attributes.Remove(attribute)));
+    }
+
+    /// <summary>
+    /// Adds usings for names marked with <see cref="Simplifier.AddImportsAnnotation"/>; code actions only simplify
+    /// names afterwards, they do not add the imports themselves.
+    /// </summary>
+    public static Task<Document> AddImportsAsync(Document document, CancellationToken cancellationToken) =>
+        ImportAdder.AddImportsAsync(document, Simplifier.AddImportsAnnotation, cancellationToken: cancellationToken);
+
+    /// <summary>
+    /// Formats the nodes marked with <paramref name="annotation"/> using the line ending the document already uses,
+    /// rather than the workspace default.
+    /// </summary>
+    public static async Task<Document> FormatAsync(Document document, SyntaxAnnotation annotation, CancellationToken cancellationToken) {
+        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        if(root is null) {
+            return document;
+        }
+
+        var documentOptions = await document.GetOptionsAsync(cancellationToken).ConfigureAwait(false);
+        var options = documentOptions.WithChangedOption(FormattingOptions.NewLine, LanguageNames.CSharp, GetEndOfLine(root).ToString());
+        return await Formatter.FormatAsync(document, annotation, options, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Finds a named attribute argument such as <c>Variations = "Culture"</c>.</summary>
+    public static AttributeArgumentSyntax? FindNamedArgument(AttributeSyntax attribute, string name) =>
+        attribute.ArgumentList?.Arguments.FirstOrDefault(argument => argument.NameEquals?.Name.Identifier.ValueText == name);
+
+    /// <summary>Replaces the value of a named attribute argument, or appends the argument when it is missing.</summary>
+    public static AttributeSyntax SetNamedArgument(AttributeSyntax attribute, string name, ExpressionSyntax value) {
+        var existing = FindNamedArgument(attribute, name);
+        if(existing is not null) {
+            return attribute.ReplaceNode(existing.Expression, value.WithTriviaFrom(existing.Expression));
+        }
+
+        var argument = SyntaxFactory.AttributeArgument(SyntaxFactory.NameEquals(SyntaxFactory.IdentifierName(name)), null, value);
+        var argumentList = attribute.ArgumentList ?? SyntaxFactory.AttributeArgumentList();
+        return attribute.WithArgumentList(argumentList.WithArguments(argumentList.Arguments.Add(argument)));
+    }
+
+    /// <summary>Removes a named attribute argument when it is present.</summary>
+    public static AttributeSyntax RemoveNamedArgument(AttributeSyntax attribute, string name) {
+        var existing = FindNamedArgument(attribute, name);
+        return existing is null || attribute.ArgumentList is null
+            ? attribute
+            : attribute.WithArgumentList(attribute.ArgumentList.WithArguments(attribute.ArgumentList.Arguments.Remove(existing)));
+    }
+
+    /// <summary>Creates a string literal expression.</summary>
+    public static LiteralExpressionSyntax StringLiteral(string value) =>
+        SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal(value));
 
     /// <summary>
     /// Converts a string to a valid PascalCase identifier by keeping only

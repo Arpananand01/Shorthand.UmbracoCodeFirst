@@ -16,7 +16,7 @@ its own page with an example.
 | [UCF107](UCF107.md) | Invalid content composition graph (duplicate, self, cycle) | Warning |
 | [UCF108](UCF108.md) | Unknown Umbraco property editor | Error |
 | [UCF109](UCF109.md) | Incompatible Umbraco property editor type | Warning |
-| [UCF110](UCF110.md) | Incompatible Document Type and Element Type composition | Warning |
+| [UCF110](UCF110.md) | Incompatible content composition type | Warning |
 | [UCF115](UCF115.md) | Invalid collection configuration type | Error |
 | [UCF119](UCF119.md) | Default template must be allowed | Error |
 | [UCF129](UCF129.md) | UCFMemberProperty used outside a UCFMember | Warning |
@@ -29,5 +29,7 @@ repository-internal editor and icon catalog diagnostics.
 Notes:
 
 - Diagnostic help links currently point at the `develop` branch.
-- UCF102 provides a code fix that creates a reusable derived layout attribute in the current file.
+- Code fixes are available for UCF100, UCF102, UCF103, UCF105, UCF106, UCF107, UCF108, UCF109,
+  UCF115, UCF119, UCF129 and UCF130, and for the generator diagnostics UCF111, UCF114, UCF117,
+  UCF118 and UCF127. Each rule's page describes its fix.
 - Alias validity follows Umbraco: letters, combining marks, digits, whitespace, `.` and `-`.

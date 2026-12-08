@@ -38,6 +38,8 @@ For example, replace the empty class with:
 public class Settings { public const string Json = "{}"; }
 ```
 
+The code fix adds that empty `Json` constant to the configuration class.
+
 ## UCF112
 
 Only strings, booleans and numeric constants are serialized as individual settings. An enum
@@ -87,6 +89,8 @@ Replace `Settings` with:
 public class Settings : CodeFirstCollectionConfiguration { }
 ```
 
+When the configuration class has no base class, the code fix adds that base class.
+
 ## UCF116
 
 The generator owns the `PropertyAliases` member when a model has properties:
@@ -116,6 +120,7 @@ public partial class Other;
 
 Use `[UCFMedia("caption")]`, a handwritten constant, or a generated constant from an already
 compiled assembly. Normal C# references outside UCF attributes can use the generated constant.
+The code fix replaces the generated constant with the alias it stands for.
 
 ## UCF118
 
@@ -132,6 +137,7 @@ public class Container { // UCF118
 ```
 
 Change the container to `public partial class Container` and do not use `file` on these types.
+The code fix makes the type and its containing types partial and removes `file`.
 
 ## UCF120
 
@@ -230,7 +236,8 @@ public partial class Page {
 }
 ```
 
-Add `Variations = "Culture"` to `UCFDocument`, or remove it from the property.
+Add `Variations = "Culture"` to `UCFDocument`, or remove it from the property. Both are offered as
+code fixes; the first sets the type's `Variations` to cover both (for example `CultureAndSegment`).
 
 ## UCF128
 
