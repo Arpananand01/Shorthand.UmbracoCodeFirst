@@ -44,7 +44,9 @@ public class WebhookIntegrationTests(UmbracoIntegrationFixture fixture) : IClass
         using var scope = fixture.Services.CreateScope();
         var services = scope.ServiceProvider;
         var token = TestContext.Current.CancellationToken;
-        var definition = Webhook("integrationRoundTrip");
+        // The webhook filters on Blog Post, which only exists once the sample is synchronized.
+        await LanguageIntegrationTests.SynchronizeSampleAsync(services);
+        var definition = Webhook("integrationRoundTrip", [BlogPost.ModelTypeAlias]);
         var unconfigured = CreateStore(services, []);
         var configured = CreateStore(services, new() {
             ["Shorthand:UmbracoCodeFirst:Webhooks:integrationRoundTrip:Url"] = "https://hooks.example.com/umbraco",
@@ -124,9 +126,10 @@ public class WebhookIntegrationTests(UmbracoIntegrationFixture fixture) : IClass
             : null;
     }
 
-    private static CodeFirstDefinition Webhook(string alias) =>
+    // Without content types by default, so a test does not depend on another test having created them.
+    private static CodeFirstDefinition Webhook(string alias, IReadOnlyList<string>? contentTypes = null) =>
         new(CodeFirstDefinitionKind.Webhook, alias, "Integration webhook", null, [],
-            Webhook: new CodeFirstWebhookSettings("Integration webhook", [UmbracoWebhookEvents.ContentPublish], [BlogPost.ModelTypeAlias]));
+            Webhook: new CodeFirstWebhookSettings("Integration webhook", [UmbracoWebhookEvents.ContentPublish], contentTypes ?? []));
 
     private void EnsureEnabled() {
         if(!fixture.IsEnabled) {
