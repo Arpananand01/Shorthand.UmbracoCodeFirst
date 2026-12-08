@@ -106,6 +106,7 @@ export type CodeFirstStatusProperty = {
     isSensitive: boolean;
     memberCanEdit: boolean;
     memberCanView: boolean;
+    mandatoryMessage?: null | string;
 };
 
 export type CodeFirstStatusResponse = {

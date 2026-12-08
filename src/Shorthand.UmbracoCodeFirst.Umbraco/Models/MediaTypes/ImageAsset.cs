@@ -6,6 +6,7 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Models.MediaTypes;
 [UCFMedia("Image Asset", Icon = UmbracoIcons.Picture, AllowAsRoot = true)]
 [UCFFolderPath("Assets")]
 [UCFDescription("Images managed by the code-first Media Type.")]
+[UCFComposite(typeof(MediaMetadata))]
 public partial class ImageAsset {
     [UCFProperty("Caption", CodeFirstTextDataType.Alias)]
     [ImageAssetGroup]

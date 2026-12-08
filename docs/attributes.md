@@ -331,6 +331,7 @@ property of a class that has `UCFDocument`, `UCFElementType`, `UCFMedia` or `UCF
 | `Alias` | named (optional) | Property alias; derived from `name` when omitted. |
 | `SortOrder` | named | Property sort order. |
 | `Mandatory` | named | Whether a value is required. |
+| `MandatoryMessage` | named | Message shown when a mandatory value is missing; only used with `Mandatory = true` ([UCF130](analyzers/UCF130.md)). |
 | `LabelOnTop` | named | Show the label above the editor. |
 | `Variations` | named | `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination; the type must allow it ([UCF127](analyzers/generator-diagnostics.md#ucf127)). Variant properties also get a `GetX(culture, segment, fallback)` method. |
 
@@ -429,8 +430,8 @@ Unsealed, so a derived attribute can fix both values.
 
 ## `UCFComposite` – class
 
-`UCFComposite(typeof(OtherType))` composes another code-first Document Type or Element Type of the
-same kind. Repeatable.
+`UCFComposite(typeof(OtherType))` composes another code-first Document, Element, Media or Member
+Type of the same kind. Repeatable.
 See [Compositions](compositions.md).
 
 ## Derived attributes

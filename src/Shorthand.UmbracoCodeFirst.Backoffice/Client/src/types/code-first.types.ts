@@ -23,6 +23,7 @@ export type StatusProperty = {
   isSensitive?: boolean;
   memberCanEdit?: boolean;
   memberCanView?: boolean;
+  mandatoryMessage?: string | null;
 };
 
 export type LanguageStatus = {

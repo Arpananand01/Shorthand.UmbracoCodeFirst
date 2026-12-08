@@ -17,6 +17,33 @@ internal static class CodeFirstAnalyzerHelpers {
             or "UCFMemberAttribute"
             || attribute.AttributeClass?.BaseType?.Name == "UCFTypeAttribute";
 
+    /// <summary>
+    /// Gets the content kind of a code-first type: <c>Document</c>, <c>Element</c>, <c>Media</c> or <c>Member</c>,
+    /// or <see langword="null"/> when the type has no content type attribute. Attributes derived from
+    /// <c>UCFTypeAttribute</c> other than the built-in ones count as document types.
+    /// </summary>
+    public static string? GetContentKind(INamedTypeSymbol type) {
+        string? kind = null;
+        foreach(var attribute in type.GetAttributes()) {
+            switch(attribute.AttributeClass?.Name) {
+                case "UCFElementTypeAttribute":
+                    return "Element";
+                case "UCFMediaAttribute":
+                    return "Media";
+                case "UCFMemberAttribute":
+                    return "Member";
+                default:
+                    if(HasDocumentTypeAttribute(attribute)) {
+                        kind = "Document";
+                    }
+
+                    break;
+            }
+        }
+
+        return kind;
+    }
+
     // UCFProperty or a derived property attribute such as UCFMemberProperty.
     public static bool IsPropertyAttribute(INamedTypeSymbol? attributeClass) {
         for(var current = attributeClass; current is not null; current = current.BaseType) {

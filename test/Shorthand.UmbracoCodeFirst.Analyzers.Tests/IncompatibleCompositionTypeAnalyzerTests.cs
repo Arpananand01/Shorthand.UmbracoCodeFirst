@@ -20,7 +20,7 @@ public class IncompatibleCompositionTypeAnalyzerTests : AnalyzerTestBase {
             source,
             VerifyCS.Diagnostic(CodeFirstDiagnosticIds.IncompatibleCompositionType)
                 .WithSpan(3, 2, 3, 32)
-                .WithArguments("Element", "Document"));
+                .WithArguments("Element", "Element", "Document", "Document"));
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public class IncompatibleCompositionTypeAnalyzerTests : AnalyzerTestBase {
             source,
             VerifyCS.Diagnostic(CodeFirstDiagnosticIds.IncompatibleCompositionType)
                 .WithSpan(3, 2, 3, 31)
-                .WithArguments("Document", "Element"));
+                .WithArguments("Document", "Document", "Element", "Element"));
     }
 
     [Fact]
@@ -51,6 +51,54 @@ public class IncompatibleCompositionTypeAnalyzerTests : AnalyzerTestBase {
                 [UCFElementType("base")]
                 public partial class Base;
                 [UCFElementType("derived")]
+                [UCFComposite(typeof(Base))]
+                public partial class Derived;
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(
+            source);
+    }
+
+    [Theory]
+    [InlineData("UCFMedia", "UCFDocument", "Media", "Document")]
+    [InlineData("UCFDocument", "UCFMedia", "Document", "Media")]
+    [InlineData("UCFMember", "UCFMedia", "Member", "Media")]
+    [InlineData("UCFDocument", "UCFMember", "Document", "Member")]
+    [InlineData("UCFElementType", "UCFMember", "Element", "Member")]
+    public async Task MismatchedMediaOrMemberComposition_ReportsDiagnosticAsync(
+            string sourceAttribute,
+            string targetAttribute,
+            string sourceKind,
+            string targetKind) {
+        // Arrange
+        var source = Source($$"""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                [{{sourceAttribute}}("source")]
+                [UCFComposite(typeof(Target))]
+                public partial class Source;
+                [{{targetAttribute}}("target")]
+                public partial class Target;
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(
+            source,
+            VerifyCS.Diagnostic(CodeFirstDiagnosticIds.IncompatibleCompositionType)
+                .WithSpan(3, 2, 3, 30)
+                .WithArguments("Source", sourceKind, "Target", targetKind));
+    }
+
+    [Theory]
+    [InlineData("UCFMedia")]
+    [InlineData("UCFMember")]
+    public async Task MatchingMediaOrMemberComposition_DoesNotReportDiagnosticAsync(string attribute) {
+        // Arrange
+        var source = Source($$"""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                [{{attribute}}("base")]
+                public partial class Base;
+                [{{attribute}}("derived")]
                 [UCFComposite(typeof(Base))]
                 public partial class Derived;
                 """);

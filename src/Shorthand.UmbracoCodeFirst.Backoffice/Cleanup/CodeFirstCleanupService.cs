@@ -197,7 +197,7 @@ internal sealed class CodeFirstCleanupService(
         }
 
         if(item.Kind == "Composition") {
-            return await RemoveCompositionAsync(item.ParentAlias, item.Alias);
+            return await RemoveCompositionAsync(item.ParentAlias, item.ParentKind, item.Alias);
         }
 
         IContentTypeComposition? parent = item.ParentKind switch {
@@ -314,7 +314,7 @@ internal sealed class CodeFirstCleanupService(
 
     private void AddObsoleteCompositions(
             ICollection<CodeFirstCleanupItem> items,
-            IContentType contentType,
+            IContentTypeComposition contentType,
             CodeFirstDefinition definition) {
         var owned = ownershipStore.Get(definition.Alias, contentType.Key)?.CompositionAliases;
         if(owned is null) {
@@ -330,7 +330,10 @@ internal sealed class CodeFirstCleanupService(
                 "Composition",
                 composition.Alias,
                 composition.Name ?? composition.Alias,
-                definition.Alias));
+                definition.Alias,
+                definition.Kind == CodeFirstDefinitionKind.DocumentType
+                    ? null
+                    : definition.Kind.ToString()));
         }
     }
 
@@ -338,9 +341,13 @@ internal sealed class CodeFirstCleanupService(
     /// Removes an obsolete code-first composition. On Umbraco 19+ this also deletes the stored values of the
     /// composition's properties, which is why it only happens through the explicit cleanup action.
     /// </summary>
-    private async Task<bool> RemoveCompositionAsync(string documentTypeAlias, string compositionAlias) {
-        var contentType = contentTypeService.Get(documentTypeAlias);
-        var ownership = contentType is null ? null : ownershipStore.Get(documentTypeAlias, contentType.Key);
+    private async Task<bool> RemoveCompositionAsync(string parentAlias, string? parentKind, string compositionAlias) {
+        IContentTypeComposition? contentType = parentKind switch {
+            nameof(CodeFirstDefinitionKind.MediaType) => mediaTypeService.Get(parentAlias),
+            nameof(CodeFirstDefinitionKind.MemberType) => memberTypeService.Get(parentAlias),
+            _ => contentTypeService.Get(parentAlias),
+        };
+        var ownership = contentType is null ? null : ownershipStore.Get(parentAlias, contentType.Key);
         if(contentType is null
             || ownership is null
             || !ownership.CompositionAliases.Contains(compositionAlias, StringComparer.Ordinal)
@@ -349,14 +356,18 @@ internal sealed class CodeFirstCleanupService(
         }
 
         contentType.RemoveContentType(compositionAlias);
-        var result = await contentTypeService.UpdateAsync(contentType, UmbracoConstants.Security.SuperUserKey);
+        var result = contentType switch {
+            IMediaType mediaType => await mediaTypeService.UpdateAsync(mediaType, UmbracoConstants.Security.SuperUserKey),
+            IMemberType memberType => await memberTypeService.UpdateAsync(memberType, UmbracoConstants.Security.SuperUserKey),
+            _ => await contentTypeService.UpdateAsync((IContentType)contentType, UmbracoConstants.Security.SuperUserKey),
+        };
         if(!result.Success) {
             throw new InvalidOperationException(
-                $"Could not remove the composition '{compositionAlias}' from '{documentTypeAlias}': {result.Result}.");
+                $"Could not remove the composition '{compositionAlias}' from '{parentAlias}': {result.Result}.");
         }
 
         ownershipStore.Set(
-            documentTypeAlias,
+            parentAlias,
             contentType.Key,
             ownership.CompositionAliases.Where(alias => !string.Equals(alias, compositionAlias, StringComparison.Ordinal)));
         return true;
@@ -381,6 +392,7 @@ internal sealed class CodeFirstCleanupService(
             candidate.Kind == kind
             && string.Equals(candidate.Alias, type.Alias, StringComparison.OrdinalIgnoreCase));
         AddObsoleteMembers(items, type, definition);
+        AddObsoleteCompositions(items, type, definition);
     }
 
     private bool IsOwned(IContentTypeComposition type, string alias) =>

@@ -40,6 +40,9 @@ public class UCFPropertyAttribute : Attribute {
     /// <summary>Gets or sets whether the property requires a value.</summary>
     public bool Mandatory { get; set; }
 
+    /// <summary>Gets or sets the message shown when a mandatory property has no value; only used when <see cref="Mandatory"/> is <see langword="true"/>.</summary>
+    public string? MandatoryMessage { get; set; }
+
     /// <summary>Gets or sets whether the property label is displayed above the editor.</summary>
     public bool LabelOnTop { get; set; }
 

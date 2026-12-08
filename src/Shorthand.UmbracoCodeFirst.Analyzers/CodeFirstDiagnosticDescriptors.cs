@@ -64,7 +64,7 @@ internal static class CodeFirstDiagnosticDescriptors {
     public static readonly DiagnosticDescriptor InvalidCompositionTarget = new(
             CodeFirstDiagnosticIds.InvalidCompositionTarget,
         "Invalid content composition target",
-        "Composition target '{0}' must have UCFDocumentAttribute",
+        "Composition target '{0}' must be a code-first content type (UCFDocument, UCFElementType, UCFMedia or UCFMember)",
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
@@ -104,7 +104,7 @@ internal static class CodeFirstDiagnosticDescriptors {
     public static readonly DiagnosticDescriptor IncompatibleCompositionType = new(
             CodeFirstDiagnosticIds.IncompatibleCompositionType,
         "Incompatible content composition type",
-        "Composition from '{0}' to '{1}' must use the same DocumentType or ElementType kind",
+        "Composition from {1} type '{0}' to {3} type '{2}' must use the same content type kind",
         "CodeFirst",
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
@@ -137,4 +137,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF129.md");
+
+    public static readonly DiagnosticDescriptor MandatoryMessageWithoutMandatory = new(
+            CodeFirstDiagnosticIds.MandatoryMessageWithoutMandatory,
+        "Mandatory message requires a mandatory property",
+        "Property '{0}' sets MandatoryMessage but is not Mandatory, so the message is never shown",
+        "CodeFirst",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF130.md");
 }

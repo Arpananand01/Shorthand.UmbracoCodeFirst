@@ -485,6 +485,51 @@ public class CodeFirstCleanupServiceTests {
     }
 
     [Fact]
+    public async Task ApplyAsync_ObsoleteMediaComposition_PreviewsWithParentKindAndRemovesThroughMediaService_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        var mediaTypeService = A.Fake<IMediaTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        A.CallTo(() => contentTypeService.GetAll()).Returns([]);
+        var imageAsset = A.Fake<IMediaType>();
+        A.CallTo(() => imageAsset.Alias).Returns("imageAsset");
+        A.CallTo(() => imageAsset.Name).Returns("Image Asset");
+        A.CallTo(() => imageAsset.Key).Returns(Guid.Empty);
+        A.CallTo(() => imageAsset.PropertyTypes).Returns([]);
+        A.CallTo(() => imageAsset.PropertyGroups).Returns(new PropertyGroupCollection());
+        A.CallTo(() => imageAsset.CompositionPropertyTypes).Returns([]);
+        A.CallTo(() => imageAsset.CompositionPropertyGroups).Returns([]);
+        A.CallTo(() => imageAsset.ContentTypeComposition).Returns([CreateComposition("mediaMetadata", "Media Metadata")]);
+        A.CallTo(() => imageAsset.ContentTypeCompositionExists("mediaMetadata")).Returns(true);
+        A.CallTo(() => mediaTypeService.GetAll()).Returns([imageAsset]);
+        A.CallTo(() => mediaTypeService.Get("imageAsset")).Returns(imageAsset);
+        A.CallTo(() => mediaTypeService.UpdateAsync(imageAsset, A<Guid>._))
+            .Returns(Task.FromResult(Attempt.Succeed(ContentTypeOperationStatus.Success)));
+        var keyValueService = CreateOwnershipKeyValueService("imageAsset", ["mediaMetadata"]);
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(CodeFirstDefinitionKind.MediaType, "imageAsset", "Image Asset", null, [])],
+            keyValueService,
+            mediaTypeService);
+
+        // Act
+        var preview = await service.PreviewAsync();
+        var result = await service.ApplyAsync();
+
+        // Assert
+        CodeFirstCleanupItem expected = new("Composition", "mediaMetadata", "Media Metadata", "imageAsset", "MediaType");
+        preview.Items.ShouldBe([expected]);
+        result.Failed.ShouldBeEmpty();
+        result.Removed.ShouldBe([expected]);
+        A.CallTo(() => imageAsset.RemoveContentType("mediaMetadata")).MustHaveHappenedOnceExactly();
+        A.CallTo(() => mediaTypeService.UpdateAsync(imageAsset, A<Guid>._)).MustHaveHappenedOnceExactly();
+        A.CallTo(() => contentTypeService.UpdateAsync(A<IContentType>._, A<Guid>._)).MustNotHaveHappened();
+    }
+
+    [Fact]
     public async Task ApplyAsync_ObsoleteCompositionAndObsoleteCompositionType_RemovesCompositionFirst_Async() {
         // Arrange
         var dataTypeService = A.Fake<IDataTypeService>();
@@ -538,7 +583,8 @@ public class CodeFirstCleanupServiceTests {
         IDataTypeService dataTypeService,
         IContentTypeService contentTypeService,
         IReadOnlyList<CodeFirstDefinition> definitions,
-        IKeyValueService? keyValueService = null) {
+        IKeyValueService? keyValueService = null,
+        IMediaTypeService? mediaTypeService = null) {
         if(keyValueService is null) {
             keyValueService = A.Fake<IKeyValueService>();
             A.CallTo(() => keyValueService.GetValue(A<string>._)).Returns(null);
@@ -548,7 +594,7 @@ public class CodeFirstCleanupServiceTests {
             new TestRegistry(definitions),
             dataTypeService,
             contentTypeService,
-            A.Fake<IMediaTypeService>(),
+            mediaTypeService ?? A.Fake<IMediaTypeService>(),
             A.Fake<IMemberTypeService>(),
             new CodeFirstOwnershipStore(keyValueService));
     }

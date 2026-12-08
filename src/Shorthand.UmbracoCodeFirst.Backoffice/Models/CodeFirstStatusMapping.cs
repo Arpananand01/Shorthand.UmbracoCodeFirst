@@ -97,7 +97,8 @@ internal static class CodeFirstStatusMapping {
                             property.Variations,
                             property.IsSensitive,
                             property.MemberCanEdit,
-                            property.MemberCanView))
+                            property.MemberCanView,
+                            property.MandatoryMessage))
                         .ToArray()) {
                     GeneratedSourceId = generatedSources?.GetId(index),
                     Language = definition.Language is { } language

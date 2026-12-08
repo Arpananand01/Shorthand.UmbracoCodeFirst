@@ -60,21 +60,31 @@ public sealed class InvalidCompositionTargetCodeFixProvider : CodeFixProvider {
         }
 
         var typeName = targetType.Name;
-        var alias = CodeFirstAnalyzerHelpers.ToAlias(typeName);
+
+        // The target gets the same kind of attribute as the type that composes it.
+        var sourceType = attributeSyntax.FirstAncestorOrSelf<TypeDeclarationSyntax>() is { } sourceDeclaration
+            ? semanticModel.GetDeclaredSymbol(sourceDeclaration, context.CancellationToken)
+            : null;
+        var attributeName = (sourceType is null ? null : CodeFirstAnalyzerHelpers.GetContentKind(sourceType)) switch {
+            "Element" => "UCFElementType",
+            "Media" => "UCFMedia",
+            "Member" => "UCFMember",
+            _ => "UCFDocument",
+        };
 
         context.RegisterCodeFix(
             CodeAction.Create(
-                $"Add UCFDocument attribute to '{typeName}'",
-                cancellationToken => AddDocumentAttributeToTargetAsync(
-                    context.Document.Project.Solution, targetLocation, alias, typeName, cancellationToken),
+                $"Add {attributeName} attribute to '{typeName}'",
+                cancellationToken => AddTypeAttributeToTargetAsync(
+                    context.Document.Project.Solution, targetLocation, attributeName, typeName, cancellationToken),
                 nameof(InvalidCompositionTargetCodeFixProvider)),
             diagnostic);
     }
 
-    private static async Task<Solution> AddDocumentAttributeToTargetAsync(
+    private static async Task<Solution> AddTypeAttributeToTargetAsync(
             Solution solution,
             Location targetLocation,
-            string alias,
+            string attributeName,
             string name,
             CancellationToken cancellationToken) {
         var documentId = solution.GetDocumentId(targetLocation.SourceTree);
@@ -98,25 +108,21 @@ public sealed class InvalidCompositionTargetCodeFixProvider : CodeFixProvider {
             return solution;
         }
 
+        // The type attributes take only the display name; the alias is derived from it.
         var attributeArguments = SyntaxFactory.AttributeArgumentList(
-            SyntaxFactory.SeparatedList(new[] {
+            SyntaxFactory.SingletonSeparatedList(
                 SyntaxFactory.AttributeArgument(
                     SyntaxFactory.LiteralExpression(
                         SyntaxKind.StringLiteralExpression,
-                        SyntaxFactory.Literal(alias))),
-                SyntaxFactory.AttributeArgument(
-                    SyntaxFactory.LiteralExpression(
-                        SyntaxKind.StringLiteralExpression,
-                        SyntaxFactory.Literal(name)))
-            }));
+                        SyntaxFactory.Literal(name)))));
 
         var attribute = SyntaxFactory.Attribute(
-            SyntaxFactory.ParseName("UCFDocument"),
+            SyntaxFactory.ParseName(attributeName),
             attributeArguments);
 
         var attributeList = SyntaxFactory.AttributeList(
             SyntaxFactory.SingletonSeparatedList(attribute))
-            .WithTrailingTrivia(SyntaxFactory.ElasticCarriageReturnLineFeed);
+            .WithTrailingTrivia(CodeFixHelpers.GetEndOfLine(root));
 
         var leadingTrivia = typeDeclaration.GetLeadingTrivia();
         var newType = typeDeclaration

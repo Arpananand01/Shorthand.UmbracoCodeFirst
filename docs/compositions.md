@@ -1,8 +1,9 @@
-# Document and Element Type compositions
+# Compositions
 
-Umbraco Document Types can be composed of other Document Types, and Element Types of other Element
-Types. C# inheritance cannot express a type composed of several others, so composition is declared
-explicitly:
+Umbraco content types can be composed of other content types of the same kind: Document Types of
+Document Types, Element Types of Element Types, Media Types of Media Types and Member Types of
+Member Types. C# inheritance cannot express a type composed of several others, so composition is
+declared explicitly:
 
 ```csharp
 [UCFDocument("SEO composition")]
@@ -15,9 +16,24 @@ public partial class ProductPage { /* properties */ }
 ```
 
 `UCFComposite` is repeatable, class-targeted and not inherited. The target must have the same kind
-as the consumer: `UCFDocument` for documents or `UCFElementType` for elements.
+as the consumer: `UCFDocument` for documents, `UCFElementType` for elements, `UCFMedia` for media
+and `UCFMember` for members.
+
+```csharp
+[UCFMedia("Media Metadata")]
+public partial class MediaMetadata { /* properties */ }
+
+[UCFMedia("Image Asset")]
+[UCFComposite(typeof(MediaMetadata))]
+public partial class ImageAsset { /* properties */ }
+```
 
 ## Generated published models
+
+Published models, and therefore the generated composite interfaces below, are only generated for
+Document and Element Types. Media and Member Types get a `PropertyAliases` class with their own
+declared properties; composed properties are not added to it.
+
 
 For a composition target in the same compilation, the generator emits an interface named after the
 target with an `I` prefix, such as `ISeoComposition`. Document interfaces extend `IPublishedContent`;
@@ -38,7 +54,7 @@ metadata, but its generated interface and properties are not added to the consum
 
 | Rule | Reports |
 | ---- | ------- |
-| [UCF106](analyzers/UCF106.md) | Target is not a document or element definition. |
+| [UCF106](analyzers/UCF106.md) | Target is not a code-first content type. |
 | [UCF107](analyzers/UCF107.md) | Duplicate composition, a type composing itself, or a composition cycle. |
 | [UCF110](analyzers/UCF110.md) | The composing and composed types have different kinds. |
 | [UCF125](analyzers/generator-diagnostics.md#ucf125) | A generated composite member or interface conflicts with another member or type. |
@@ -60,7 +76,7 @@ de-duplicated list in `CodeFirstDefinition.CompositionAliases`.
   no longer declared stays on the type, keeps its ownership record and is listed as a `Composition`
   candidate in [explicit cleanup](cleanup.md). Compositions added manually in the backoffice are
   never candidates.
-- Compositions of non-owned Document Types are never changed.
+- Compositions of non-owned types are never changed.
 
 The sample `Article` and `ProductPage` compose `SeoComposite` and `HappySparkles`; `CoolElement`
-composes `CompositeElement`.
+composes `CompositeElement`; the `ImageAsset` Media Type composes `MediaMetadata`.

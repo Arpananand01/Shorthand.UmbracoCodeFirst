@@ -598,6 +598,9 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                   ${property.mandatory
                     ? this.localize.term("codeFirst_mandatory")
                     : ""}
+                  ${property.mandatory && property.mandatoryMessage
+                    ? html`<small>${property.mandatoryMessage}</small>`
+                    : ""}
                   ${property.validationExpression
                     ? html`<small
                         >${property.validationExpression}${property

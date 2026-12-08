@@ -260,6 +260,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             .OptionalArgument("TabSortOrder", FormatLiteral(tabMetadata?.SortOrder ?? 0), "0")
             .OptionalArgument("SortOrder", FormatLiteral(GetNamedIntArgument(propertyAttribute, "SortOrder")), "0")
             .OptionalArgument("Mandatory", FormatLiteral(GetNamedBoolArgument(propertyAttribute, "Mandatory")), "false")
+            .OptionalArgument("MandatoryMessage", GetNamedStringLiteral(propertyAttribute, "MandatoryMessage"))
             .OptionalArgument("ValidationExpression", FormatNullableLiteral(validationMetadata?.Expression))
             .OptionalArgument("ValidationMessage", FormatNullableLiteral(validationMetadata?.Message))
             .OptionalArgument("LabelOnTop", FormatLiteral(GetNamedBoolArgument(propertyAttribute, "LabelOnTop")), "false")
@@ -379,7 +380,7 @@ public sealed partial class CodeFirstRegistryGenerator {
                                && argument.Value is INamedTypeSymbol)
             .Select(argument => {
                 var target = (INamedTypeSymbol)argument.Value!;
-                var contentTypeAttribute = FindDocumentTypeAttribute(target);
+                var contentTypeAttribute = FindContentTypeAttribute(target);
                 var targetName = contentTypeAttribute is null
                     ? target.Name
                     : GetNameArgument(contentTypeAttribute);

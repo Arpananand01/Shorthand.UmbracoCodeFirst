@@ -36,13 +36,12 @@ public sealed class PropertyOutsideDocumentTypeCodeFixProvider : CodeFixProvider
         }
 
         var typeName = containingType.Identifier.Text;
-        var alias = CodeFirstAnalyzerHelpers.ToAlias(typeName);
 
         context.RegisterCodeFix(
             CodeAction.Create(
                 $"Add UCFDocument attribute to '{typeName}'",
                 cancellationToken => AddDocumentAttributeAsync(
-                    context.Document, containingType, alias, typeName, cancellationToken),
+                    context.Document, containingType, typeName, cancellationToken),
                 nameof(PropertyOutsideDocumentTypeCodeFixProvider)),
             diagnostic);
     }
@@ -50,7 +49,6 @@ public sealed class PropertyOutsideDocumentTypeCodeFixProvider : CodeFixProvider
     private static async Task<Document> AddDocumentAttributeAsync(
             Document document,
             TypeDeclarationSyntax containingType,
-            string alias,
             string name,
             CancellationToken cancellationToken) {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
@@ -58,17 +56,13 @@ public sealed class PropertyOutsideDocumentTypeCodeFixProvider : CodeFixProvider
             return document;
         }
 
+        // The type attributes take only the display name; the alias is derived from it.
         var attributeArguments = SyntaxFactory.AttributeArgumentList(
-            SyntaxFactory.SeparatedList(new[] {
+            SyntaxFactory.SingletonSeparatedList(
                 SyntaxFactory.AttributeArgument(
                     SyntaxFactory.LiteralExpression(
                         SyntaxKind.StringLiteralExpression,
-                        SyntaxFactory.Literal(alias))),
-                SyntaxFactory.AttributeArgument(
-                    SyntaxFactory.LiteralExpression(
-                        SyntaxKind.StringLiteralExpression,
-                        SyntaxFactory.Literal(name)))
-            }));
+                        SyntaxFactory.Literal(name)))));
 
         var attribute = SyntaxFactory.Attribute(
             SyntaxFactory.ParseName("UCFDocument"),
@@ -76,7 +70,7 @@ public sealed class PropertyOutsideDocumentTypeCodeFixProvider : CodeFixProvider
 
         var attributeList = SyntaxFactory.AttributeList(
             SyntaxFactory.SingletonSeparatedList(attribute))
-            .WithTrailingTrivia(SyntaxFactory.ElasticCarriageReturnLineFeed);
+            .WithTrailingTrivia(CodeFixHelpers.GetEndOfLine(root));
 
         var leadingTrivia = containingType.GetLeadingTrivia();
         var newType = containingType

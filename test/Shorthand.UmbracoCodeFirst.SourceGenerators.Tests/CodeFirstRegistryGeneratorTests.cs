@@ -606,6 +606,67 @@ public class CodeFirstRegistryGeneratorTests {
     }
 
     [Fact]
+    public void GenerateRegistry_MediaAndMemberCompositions_EmitDeclaredTargetAliases() {
+        // Arrange
+        const string source = """
+            namespace Shorthand.UmbracoCodeFirst.Attributes
+            {
+                public sealed class UCFMediaAttribute(string name) : global::System.Attribute
+                {
+                    public string? Alias { get; set; }
+                }
+
+                public sealed class UCFMemberAttribute(string name) : global::System.Attribute
+                {
+                    public string? Alias { get; set; }
+                }
+
+                [global::System.AttributeUsage(global::System.AttributeTargets.Class, AllowMultiple = true)]
+                public sealed class UCFCompositeAttribute(global::System.Type contentType)
+                    : global::System.Attribute { }
+            }
+
+            namespace Example
+            {
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFMedia("Media Metadata", Alias = "sharedMediaMetadata")]
+                public partial class MediaMetadataComposition;
+
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFMedia("Image Asset")]
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFComposite(typeof(MediaMetadataComposition))]
+                public partial class ImageAsset;
+
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFMember("Contact Details")]
+                public partial class ContactDetailsComposition;
+
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFMember("Customer")]
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFComposite(typeof(ContactDetailsComposition))]
+                public partial class Customer;
+            }
+            """;
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(new CodeFirstRegistryGenerator().AsSourceGenerator());
+        var compilation = CSharpCompilation.Create(
+            "GeneratorTests",
+            [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)],
+            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+        // Act
+        var generatedSource = driver
+            .RunGenerators(compilation, TestContext.Current.CancellationToken)
+            .GetRunResult()
+            .Results
+            .Single()
+            .GeneratedSources
+            .Single(source => source.HintName == "CodeFirstRegistry.g.cs")
+            .SourceText
+            .ToString();
+
+        // Assert
+        generatedSource.ShouldContain("CompositionAliases: [\"sharedMediaMetadata\"]");
+        generatedSource.ShouldContain("CompositionAliases: [\"contactDetails\"]");
+    }
+
+    [Fact]
     public void GenerateRegistry_AttributedPartialClasses_EmitsExpectedDefinitionsAndModels() {
         // Arrange
         const string source = """

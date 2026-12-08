@@ -72,8 +72,8 @@ Test projects live under `test/` and follow `ProjectName.Tests`; see [Developmen
 `CodeFirstSynchronizer` applies definitions in this order:
 
 1. All Data Types, ordered by alias.
-2. Document Types, ordered so that every composition is applied before the types that compose it
-   (depth-first over `CompositionAliases`, ties broken by alias).
+2. Document, Media and Member Types, ordered so that every composition is applied before the types
+   that compose it (depth-first over `CompositionAliases`, ties broken by alias).
 
 Data Types come first so property Data Type references resolve, including Data Types created
 during the same run.

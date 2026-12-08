@@ -7,7 +7,7 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Models.MemberTypes;
 [UCFFolderPath("Profiles")]
 [UCFDescription("Profile fields managed by the code-first Member Type.")]
 public partial class MemberProfile {
-    [UCFMemberProperty("Display Name", CodeFirstTextDataType.Alias, Mandatory = true, MemberCanEdit = true, MemberCanView = true)]
+    [UCFMemberProperty("Display Name", CodeFirstTextDataType.Alias, Mandatory = true, MandatoryMessage = "Please enter a display name.", MemberCanEdit = true, MemberCanView = true)]
     [MemberProfileGroup]
     public string? DisplayName { get; set; }
 
