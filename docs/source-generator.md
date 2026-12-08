@@ -123,6 +123,9 @@ registry aliases but do not contribute a generated consumer contract.
 | [UCF123](analyzers/generator-diagnostics.md#ucf123) | Error | A property does not specify exactly one data type alias or valid data type key. |
 | [UCF124](analyzers/generator-diagnostics.md#ucf124) | Error | The site and a referenced template-owning project both generate code-first registries. |
 | [UCF125](analyzers/generator-diagnostics.md#ucf125) | Error | A generated composite property, getter, or interface conflicts with another member or type. |
+| [UCF126](analyzers/generator-diagnostics.md#ucf126) | Error | A `Variations` value is not `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. |
+| [UCF127](analyzers/generator-diagnostics.md#ucf127) | Error | A property varies in a way its type does not. |
+| [UCF128](analyzers/generator-diagnostics.md#ucf128) | Error | A language declaration is invalid: duplicate ISO code, several defaults, bad fallback or unknown culture. |
 
 Other rules include those reported by the [analyzers](analyzers/README.md).
 The internal catalog generators also report [UCF200 and UCF201](analyzers/generator-diagnostics.md#internal-catalog-diagnostics).

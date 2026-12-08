@@ -6,6 +6,7 @@ public enum CodeFirstDefinitionKind {
     MediaType,
     MemberType,
     Template,
+    Language,
 }
 
 public sealed record CodeFirstPropertyDefinition(
@@ -26,7 +27,8 @@ public sealed record CodeFirstPropertyDefinition(
     string? ValidationExpression = null,
     string? ValidationMessage = null,
     bool LabelOnTop = false,
-    string? DataTypeKey = null) {
+    string? DataTypeKey = null,
+    string? Variations = null) {
     public string? EffectiveGroupAlias => GroupAlias is null
         ? TabAlias
         : TabAlias is null ? GroupAlias : $"{TabAlias}/{GroupAlias}";
@@ -49,6 +51,15 @@ public sealed record CodeFirstTypeSettings(
     string? Variations = null,
     CodeFirstCollectionSettings? Collection = null);
 
+/// <summary>Settings of a code-first language; the definition's alias is its ISO code.</summary>
+/// <param name="IsDefault">Whether the language is the site's default language.</param>
+/// <param name="IsMandatory">Whether content must be filled in for this language before it can be published.</param>
+/// <param name="FallbackIsoCode">The ISO code of the language whose values are used when a value is missing.</param>
+public sealed record CodeFirstLanguageSettings(
+    bool IsDefault = false,
+    bool IsMandatory = false,
+    string? FallbackIsoCode = null);
+
 public sealed record CodeFirstDefinition(
     CodeFirstDefinitionKind Kind,
     string Alias,
@@ -65,7 +76,8 @@ public sealed record CodeFirstDefinition(
     string? FolderPath = null,
     CodeFirstEditorConfiguration? EditorConfiguration = null,
     string? TemplateContentHash = null,
-    string? TemplateViewPath = null) {
+    string? TemplateViewPath = null,
+    CodeFirstLanguageSettings? Language = null) {
     public string? EffectiveConfigurationJson =>
         EditorConfiguration?.Json ?? ConfigurationJson;
 

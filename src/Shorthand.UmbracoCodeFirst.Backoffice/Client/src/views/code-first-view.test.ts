@@ -463,4 +463,96 @@ describe("expanded definition details", () => {
     expect(settings).not.toContain("codeFirst_collectionGrid");
     expect(settings).toContain("codeFirst_collectionPageSize");
   });
+
+  it("renders a property's variations", () => {
+    // Arrange
+    const view = new CodeFirstView() as unknown as {
+      renderProperties: (definition: StatusItem) => string;
+    };
+    const definition = {
+      name: "Blog Post",
+      properties: [
+        { alias: "mainHeading", name: "Main heading", dataTypeAlias: "textstring", sortOrder: 0, mandatory: false, labelOnTop: false, variations: "Culture" },
+        { alias: "author", name: "Author", dataTypeAlias: "textstring", sortOrder: 1, mandatory: false, labelOnTop: false },
+      ],
+      allowedTemplateAliases: [],
+      allowedChildAliases: [],
+      compositionAliases: [],
+      groups: [],
+      tabs: [],
+    } as unknown as StatusItem;
+
+    // Act
+    const output = view.renderProperties(definition);
+
+    // Assert
+    expect(output.match(/codeFirst_variesBy/g)).toHaveLength(1);
+  });
+});
+
+describe("languages", () => {
+  it("renders language settings, outcomes and the workspace link", () => {
+    // Arrange
+    const view = new CodeFirstView() as unknown as {
+      renderLanguageTable: (headline: string, languages: StatusItem[]) => string;
+    };
+    const english = {
+      alias: "en-US",
+      kind: "Language",
+      name: "English (United States)",
+      folder: "/",
+      status: "Unchanged",
+      backofficeUrl: "/umbraco/section/settings/workspace/language/edit/en-US",
+      language: { isDefault: true, isMandatory: false, fallbackIsoCode: null },
+    } as unknown as StatusItem;
+    const swedish = {
+      alias: "sv-SE",
+      kind: "Language",
+      name: "Swedish",
+      folder: "/",
+      status: "Failed",
+      message: "Could not create language.",
+      language: { isDefault: false, isMandatory: true, fallbackIsoCode: "en-US" },
+    } as unknown as StatusItem;
+
+    // Act
+    const output = view.renderLanguageTable("Languages", [swedish, english]);
+
+    // Assert
+    expect(output).toContain("<td>en-US</td>");
+    expect(output).toContain("<td>sv-SE</td>");
+    expect(output).toContain("codeFirst_isoCode");
+    expect(output).toContain(`href=${english.backofficeUrl}`);
+    expect(output).toContain("Could not create language.");
+    expect(output).toContain("failed-row");
+    expect(output.match(/codeFirst_yes/g)).toHaveLength(2);
+  });
+
+  it("only lists languages when the registry declares some", () => {
+    // Arrange
+    const view = new CodeFirstView() as unknown as {
+      status: unknown;
+      render: () => string;
+    };
+    const status = {
+      definitionCount: 0, dataTypeCount: 0, documentTypeCount: 0, elementTypeCount: 0, mediaTypeCount: 0,
+      memberTypeCount: 0, templateCount: 0, createdCount: 0, updatedCount: 0, unchangedCount: 0,
+      skippedCount: 0, failedCount: 0, completedAt: "2026-01-01T00:00:00Z", hasReport: true,
+      dataTypes: [], documentTypes: [], elementTypes: [], mediaTypes: [], memberTypes: [], templates: [],
+    };
+
+    // Act
+    view.status = { ...status, languageCount: 0, languages: [] };
+    const without = view.render();
+    view.status = {
+      ...status,
+      languageCount: 1,
+      languages: [{ alias: "sv-SE", kind: "Language", name: "Swedish", folder: "/", status: "Created" }],
+    };
+    const withLanguages = view.render();
+
+    // Assert
+    expect(without).not.toContain("codeFirst_languagesHeadline");
+    expect(withLanguages).toContain("codeFirst_languagesHeadline");
+  });
 });

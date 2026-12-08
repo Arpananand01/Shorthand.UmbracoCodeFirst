@@ -163,6 +163,12 @@ fail. Missing, ambiguous, failed, non-element, or unowned element references pro
 report. Unchanged typed block configuration is not rewritten on subsequent synchronizations.
 See [Block editors](property-editors.md#block-editors) for authoring and key stability.
 
+## Languages
+
+Languages declared with `UCFLanguage` are applied before everything else, each after its fallback
+language. An existing language with the same ISO code is adopted; the default is only ever moved,
+never unset; languages are never deleted. See [Languages and variations](languages.md).
+
 ## Document Types
 
 For a new Document, Media or Member Type: create with name, description, icon, root/library and
@@ -171,7 +177,7 @@ variation settings, allowed children where applicable, then tabs/groups and prop
 For an existing **owned** Document Type, the following are reconciled:
 
 - Name, description, icon, element status, `AllowAsRoot`, and `AllowInLibrary`
-- Variations and allowed child aliases
+- Variations (type and property) and allowed child aliases
 - Document Type templates: allowed templates and default template
 - Compositions (added; owned ones removed when dropped from code)
 - Tabs and groups: created if missing; name, sort order and type (tab vs group) updated

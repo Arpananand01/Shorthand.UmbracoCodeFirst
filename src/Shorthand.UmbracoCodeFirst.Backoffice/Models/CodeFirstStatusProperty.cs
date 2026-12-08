@@ -14,4 +14,5 @@ public sealed record CodeFirstStatusProperty(
     string? ValidationExpression,
     string? ValidationMessage,
     bool LabelOnTop,
-    string? DataTypeKey = null);
+    string? DataTypeKey = null,
+    string? Variations = null);

@@ -78,6 +78,8 @@ The source generator and synchronizer support:
   structured JSON settings for blocks, pickers, crops, colors, dropdowns, and rich text. Typed
   configuration is available through `UCFDataType.ConfigurationType`; `ConfigurationJson` remains
   available as a raw compatibility escape hatch.
+- **Languages** declared with `UCFLanguage`, and culture/segment variation on types and properties,
+  with generated `GetX(culture)` accessors for variant properties. See [languages](docs/languages.md).
 - **Templates** declared with `@attribute [UCFTemplate("Name")]` in a root `Views` Razor file;
   document types explicitly select their allowed and default template aliases.
 
@@ -170,6 +172,7 @@ See [development](docs/development.md) for local hosting, test categories, and t
 - [Source generator](docs/source-generator.md)
 - [Synchronization and ownership](docs/synchronization.md)
 - [Compositions](docs/compositions.md)
+- [Languages and variations](docs/languages.md)
 - [Backoffice extension](docs/backoffice.md)
 - [Explicit cleanup](docs/cleanup.md)
 - [Analyzers](docs/analyzers/README.md)

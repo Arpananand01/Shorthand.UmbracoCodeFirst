@@ -59,7 +59,7 @@ public class ShorthandUmbracoCodeFirstBackofficeApiControllerTests {
                 contentTypeService,
                 mediaTypeService,
                 memberTypeService,
-                A.Fake<ITemplateService>());
+                A.Fake<ITemplateService>(), A.Fake<ILanguageService>());
 
         // Assert
         var informationalVersion = typeof(CodeFirstStatusResponse).Assembly
@@ -100,13 +100,37 @@ public class ShorthandUmbracoCodeFirstBackofficeApiControllerTests {
                 A.Fake<IContentTypeService>(),
                 mediaTypeService,
                 memberTypeService,
-                A.Fake<ITemplateService>());
+                A.Fake<ITemplateService>(), A.Fake<ILanguageService>());
 
         // Assert
         response.MediaTypes.Single().BackofficeUrl.ShouldBe(
             $"/umbraco/section/settings/workspace/media-type/edit/{mediaTypeKey:D}");
         response.MemberTypes.Single().BackofficeUrl.ShouldBe(
             $"/umbraco/section/settings/workspace/member-type/edit/{memberTypeKey:D}");
+    }
+
+    [Fact]
+    public async Task StatusAsync_ExistingLanguage_MapsLanguageWorkspaceUrl_Async() {
+        // Arrange
+        var language = A.Fake<ILanguage>();
+        A.CallTo(() => language.IsoCode).Returns("sv-SE");
+        var languageService = A.Fake<ILanguageService>();
+        A.CallTo(() => languageService.GetAsync("sv-SE")).Returns(Task.FromResult<ILanguage?>(language));
+        A.CallTo(() => languageService.GetAsync("da-DK")).Returns(Task.FromResult<ILanguage?>(null));
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Language, "sv-SE", "Svenska", null, []),
+            new(CodeFirstDefinitionKind.Language, "da-DK", "Dansk", null, []),
+        ]);
+
+        // Act
+        var response = await new ShorthandUmbracoCodeFirstBackofficeApiController().StatusAsync(
+            registry, new SynchronizationReportStore(), A.Fake<IDataTypeService>(), A.Fake<IContentTypeService>(),
+            A.Fake<IMediaTypeService>(), A.Fake<IMemberTypeService>(), A.Fake<ITemplateService>(), languageService);
+
+        // Assert
+        response.Languages.Single(item => item.Alias == "sv-SE").BackofficeUrl
+            .ShouldBe("/umbraco/section/settings/workspace/language/edit/sv-SE");
+        response.Languages.Single(item => item.Alias == "da-DK").BackofficeUrl.ShouldBeNull();
     }
 
     [Fact]
@@ -128,7 +152,7 @@ public class ShorthandUmbracoCodeFirstBackofficeApiControllerTests {
         await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
         var response = await new ShorthandUmbracoCodeFirstBackofficeApiController().StatusAsync(
             registry, reportStore, dataTypeService, A.Fake<IContentTypeService>(),
-            A.Fake<IMediaTypeService>(), A.Fake<IMemberTypeService>(), A.Fake<ITemplateService>());
+            A.Fake<IMediaTypeService>(), A.Fake<IMemberTypeService>(), A.Fake<ITemplateService>(), A.Fake<ILanguageService>());
 
         // Assert
         A.CallTo(() => store.ApplyAsync(A<CodeFirstDefinition>._, A<CancellationToken>._))

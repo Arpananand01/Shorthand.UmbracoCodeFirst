@@ -1,0 +1,86 @@
+# Languages and variations
+
+Umbraco stores culture-specific content in **languages**, and a Document Type, Element Type or
+property must *vary by culture* before it can hold a different value per language. Code First can
+declare both.
+
+## Declaring languages
+
+Declare one partial class per language with `UCFLanguage` and the culture's ISO code:
+
+```csharp
+using Shorthand.UmbracoCodeFirst.Attributes;
+
+[UCFLanguage("en-US", IsDefault = true)]
+public partial class English;
+
+[UCFLanguage("sv-SE", Name = "Svenska", FallbackLanguage = typeof(English))]
+public partial class Swedish;
+```
+
+| Argument | Kind | Description |
+| -------- | ---- | ----------- |
+| `isoCode` | ctor | The culture's ISO code, such as `sv-SE`. |
+| `Name` | named (optional) | Display name; the culture's English name when omitted. |
+| `IsDefault` | named | Makes this the site's default language. |
+| `IsMandatory` | named | Content must be filled in for this language before it can be published. |
+| `FallbackLanguage` | named | Another `UCFLanguage` class whose values are used when a value is missing. |
+
+The generator adds a constant with the ISO code, so code can refer to `Swedish.IsoCode` instead of
+repeating the string.
+
+How languages are synchronized:
+
+- Languages are applied first, before templates, Data Types and Document Types. A fallback
+  language is applied before the languages that fall back to it.
+- A language that already exists with the same ISO code is **adopted**. This is how you take over
+  the `en-US` language the Umbraco installer creates: declare it as above. There is no implicit
+  `en-US` class.
+- `IsDefault = true` moves the default to that language. Synchronization never takes the default
+  away from a language, so `IsDefault = false` (or leaving it out) keeps whatever the backoffice
+  has. Name, `IsMandatory` and `FallbackLanguage` are kept in step with the code.
+- Languages are never deleted, and languages that are not declared in code are not touched.
+  Explicit cleanup does not remove languages either.
+
+The generator reports [UCF128](analyzers/generator-diagnostics.md#ucf128) for a duplicate ISO code
+(case-insensitive), more than one default language, a `FallbackLanguage` that is not a
+`UCFLanguage` class, a fallback cycle, or an ISO code that is not a known culture.
+
+## Varying by culture
+
+Set `Variations` on the type and on each property that should have a value per language:
+
+```csharp
+[UCFDocument("Blog Post", Variations = "Culture")]
+public partial class BlogPost {
+    [UCFProperty("Main heading", TextDataType.Alias, Variations = "Culture")]
+    public partial string MainHeading { get; }
+
+    [UCFProperty("Publish date", DateDataType.Alias)]
+    public partial DateTime PublishDate { get; }
+}
+```
+
+The values are `Invariant`, `Culture`, `Segment` and `CultureAndSegment`. Leaving `Variations` out
+leaves the setting in Umbraco unchanged. A property can only vary in ways its type also varies;
+otherwise the generator reports [UCF127](analyzers/generator-diagnostics.md#ucf127). An unknown
+value is [UCF126](analyzers/generator-diagnostics.md#ucf126). Data Types never vary.
+
+## Reading culture values
+
+A generated property such as `MainHeading` reads the current request's culture. A property that
+varies also gets a `Get` method that reads a specific culture and segment:
+
+```cshtml
+@inherits UmbracoViewPage<BlogPost>
+<h1>@Model.MainHeading</h1>
+<p lang="@Swedish.IsoCode">@Model.GetMainHeading(Swedish.IsoCode, fallback: Fallback.ToLanguage)</p>
+```
+
+The method takes `culture`, `segment` and `fallback`, all optional. It is also generated on types
+that compose the declaring type.
+
+## Backoffice
+
+The Code First dashboard lists declared languages with their ISO code, default and mandatory flags,
+fallback and synchronization outcome, and shows each property's variation.

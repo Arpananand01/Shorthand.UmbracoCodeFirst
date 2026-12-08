@@ -39,4 +39,11 @@ public sealed class UCFPropertyAttribute : Attribute {
 
     /// <summary>Gets or sets whether the property label is displayed above the editor.</summary>
     public bool LabelOnTop { get; set; }
+
+    /// <summary>Gets or sets the property variation as a string: <c>Invariant</c>, <c>Culture</c>, <c>Segment</c> or <c>CultureAndSegment</c>.</summary>
+    /// <remarks>
+    /// When unset, the existing variation setting is left unchanged. A property can only vary in ways its
+    /// type also varies, so set <see cref="UCFTypeAttribute.Variations"/> on the type as well.
+    /// </remarks>
+    public string? Variations { get; set; }
 }

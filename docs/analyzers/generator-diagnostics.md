@@ -204,6 +204,53 @@ named `Title`, even when their Umbraco aliases differ. Rename one property or re
 conflicting composition. A property reached through multiple paths from the same original
 composite is not a conflict.
 
+## UCF126
+
+`Variations` on a type or property must be `Invariant`, `Culture`, `Segment` or
+`CultureAndSegment` (case-insensitive).
+
+```csharp
+[UCFDocument("Page", Variations = "Language")] // UCF126
+public partial class Page;
+```
+
+Use `Variations = "Culture"`.
+
+## UCF127
+
+A property can only vary in ways its type also varies. A type without `Variations` counts as
+invariant.
+
+```csharp
+[UCFDocument("Page")]
+public partial class Page {
+    [UCFProperty("Heading", TextDataType.Alias, Variations = "Culture")] // UCF127
+    public partial string? Heading { get; }
+}
+```
+
+Add `Variations = "Culture"` to `UCFDocument`, or remove it from the property.
+
+## UCF128
+
+A `UCFLanguage` declaration is invalid. The message says why:
+
+- the ISO code is empty, or is not a known culture such as `en-US`;
+- another class declares the same ISO code (compared case-insensitively);
+- more than one language has `IsDefault = true`;
+- `FallbackLanguage` is not a class with `UCFLanguage`;
+- the fallback languages form a cycle.
+
+```csharp
+[UCFLanguage("en-US", FallbackLanguage = typeof(Swedish))] // UCF128: cycle
+public partial class English;
+
+[UCFLanguage("sv-SE", FallbackLanguage = typeof(English))] // UCF128: cycle
+public partial class Swedish;
+```
+
+Remove one of the fallbacks.
+
 ## Internal catalog diagnostics
 
 UCF200 and UCF201 are for repository maintainers editing generator input catalogs, not normal

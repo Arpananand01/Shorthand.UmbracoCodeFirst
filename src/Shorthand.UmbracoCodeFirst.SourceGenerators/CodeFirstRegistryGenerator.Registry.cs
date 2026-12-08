@@ -160,6 +160,10 @@ public sealed partial class CodeFirstRegistryGenerator {
             IReadOnlyDictionary<string, string> dataTypeAliases,
             SourceProductionContext context) {
         var origin = $"Declared by {definition.ToDisplayString()}";
+        if (FindLanguageAttribute(definition) is { } languageAttribute) {
+            return BuildLanguageEntry(definition, languageAttribute);
+        }
+
         var contentTypeAttribute = FindContentTypeAttribute(definition);
         if (contentTypeAttribute is not null) {
             var name = GetNameArgument(contentTypeAttribute);
@@ -259,7 +263,8 @@ public sealed partial class CodeFirstRegistryGenerator {
             .OptionalArgument("Mandatory", FormatLiteral(GetNamedBoolArgument(propertyAttribute, "Mandatory")), "false")
             .OptionalArgument("ValidationExpression", FormatNullableLiteral(validationMetadata?.Expression))
             .OptionalArgument("ValidationMessage", FormatNullableLiteral(validationMetadata?.Message))
-            .OptionalArgument("LabelOnTop", FormatLiteral(GetNamedBoolArgument(propertyAttribute, "LabelOnTop")), "false");
+            .OptionalArgument("LabelOnTop", FormatLiteral(GetNamedBoolArgument(propertyAttribute, "LabelOnTop")), "false")
+            .OptionalArgument("Variations", GetNamedStringLiteral(propertyAttribute, "Variations"));
     }
 
     private static ConstructorCall BuildTypeSettings(

@@ -11,6 +11,7 @@ using Shorthand.UmbracoCodeFirst.Synchronization;
 using Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.DataTypes;
 using Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Documents;
 using Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Elements;
+using Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Languages;
 using Shorthand.UmbracoCodeFirst.Umbraco.Models.DocumentTypes;
 using Shorthand.UmbracoCodeFirst.Umbraco.Models.Elements;
 using Shorthand.UmbracoCodeFirst.Umbraco.Tests.Models;
@@ -646,11 +647,15 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
         var index = contentService.Create("Blog", -1, BlogIndex.ModelTypeAlias);
         contentService.Save(index).Success.ShouldBeTrue();
         var older = contentService.Create("Older", index.Id, BlogPost.ModelTypeAlias);
-        older.SetValue(BlogPost.PropertyAliases.MainHeading, "Older title");
+        // Blog posts vary by culture: the name and heading are set per language.
+        older.SetCultureName("Older", English.IsoCode);
+        older.SetValue(BlogPost.PropertyAliases.MainHeading, "Older title", English.IsoCode);
         older.SetValue(BlogPost.PropertyAliases.PublishDate, new DateTime(2024, 1, 1));
         contentService.Save(older).Success.ShouldBeTrue();
         var newer = contentService.Create("Newer", index.Id, BlogPost.ModelTypeAlias);
-        newer.SetValue(BlogPost.PropertyAliases.MainHeading, "Newer title");
+        // Blog posts vary by culture: the name and heading are set per language.
+        newer.SetCultureName("Newer", English.IsoCode);
+        newer.SetValue(BlogPost.PropertyAliases.MainHeading, "Newer title", English.IsoCode);
         newer.SetValue(BlogPost.PropertyAliases.PublishDate, new DateTime(2025, 1, 1));
         contentService.Save(newer).Success.ShouldBeTrue();
         var user = await services.GetRequiredService<IUserService>().GetAsync(Constants.Security.SuperUserKey)

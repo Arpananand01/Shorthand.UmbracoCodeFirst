@@ -41,6 +41,7 @@ const kindLocalizationKeys: Record<string, string> = {
   Group: "codeFirst_kindGroup",
   Tab: "codeFirst_kindTab",
   Composition: "codeFirst_kindComposition",
+  Language: "codeFirst_kindLanguage",
 };
 
 @customElement("shorthand-code-first-view")
@@ -159,6 +160,10 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
             this.status.templateCount,
             "codeFirst_templates",
           )}
+          ${this.renderSummaryMetric(
+            this.status.languageCount ?? 0,
+            "codeFirst_languages",
+          )}
           ${this.renderSummaryMetric(this.status.createdCount, "codeFirst_created")}
           ${this.renderSummaryMetric(this.status.updatedCount, "codeFirst_updated")}
           ${this.renderSummaryMetric(this.status.skippedCount, "codeFirst_skipped")}
@@ -212,6 +217,12 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
         true,
         "templates",
       )}
+      ${(this.status.languages?.length ?? 0) > 0
+        ? this.renderLanguageTable(
+          this.localize.term("codeFirst_languagesHeadline"),
+          this.status.languages ?? [],
+        )
+        : ""}
     `;
   }
 
@@ -421,34 +432,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                     : ""}
                 </td>
                 <td class="actions-cell">
-                  ${definition.backofficeUrl || definition.generatedSourceId
-                    ? html`
-                        <uui-button
-                          compact
-                          look="secondary"
-                          label=${this.localize.term("codeFirst_actionsFor", definition.name)}
-                          popovertarget=${`code-first-actions-${tableId}-${index}`}
-                        >...</uui-button>
-                        <uui-popover-container
-                          id=${`code-first-actions-${tableId}-${index}`}
-                          placement="bottom-end"
-                        >
-                          <div class="action-menu">
-                            ${definition.backofficeUrl
-                              ? html`<a href=${definition.backofficeUrl} @click=${this.closeActionMenu}>
-                                  ${this.localize.term("codeFirst_openInUmbraco")}
-                                </a>`
-                              : ""}
-                            ${definition.generatedSourceId
-                              ? html`<button type="button" @click=${(event: MouseEvent) => {
-                                  this.closeActionMenu(event);
-                                  void this.openGeneratedSource(definition);
-                                }}>${this.localize.term("codeFirst_viewGeneratedSource")}</button>`
-                              : ""}
-                          </div>
-                        </uui-popover-container>
-                      `
-                    : ""}
+                  ${this.renderActions(definition, `${tableId}-${index}`)}
                 </td>
               </tr>
               ${showProperties && this.expandedAlias === definition.alias
@@ -460,6 +444,89 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                     </tr>
                   `
                 : ""}
+            `,
+          )}
+          </tbody>
+        </table>
+      </uui-box>
+    `;
+  }
+
+
+  private renderActions(definition: StatusItem, id: string) {
+    if (!definition.backofficeUrl && !definition.generatedSourceId) {
+      return "";
+    }
+
+    return html`
+      <uui-button
+        compact
+        look="secondary"
+        label=${this.localize.term("codeFirst_actionsFor", definition.name)}
+        popovertarget=${`code-first-actions-${id}`}
+      >...</uui-button>
+      <uui-popover-container
+        id=${`code-first-actions-${id}`}
+        placement="bottom-end"
+      >
+        <div class="action-menu">
+          ${definition.backofficeUrl
+            ? html`<a href=${definition.backofficeUrl} @click=${this.closeActionMenu}>
+                ${this.localize.term("codeFirst_openInUmbraco")}
+              </a>`
+            : ""}
+          ${definition.generatedSourceId
+            ? html`<button type="button" @click=${(event: MouseEvent) => {
+                this.closeActionMenu(event);
+                void this.openGeneratedSource(definition);
+              }}>${this.localize.term("codeFirst_viewGeneratedSource")}</button>`
+            : ""}
+        </div>
+      </uui-popover-container>
+    `;
+  }
+
+  private renderLanguageTable(headline: string, languages: StatusItem[]) {
+    const yes = this.localize.term("codeFirst_yes");
+    return html`
+      <uui-box headline=${headline}>
+        <table class="definition-table" aria-label=${headline}>
+          <thead>
+            <tr>
+              <th scope="col">${this.localize.term("codeFirst_name")}</th>
+              <th scope="col">${this.localize.term("codeFirst_isoCode")}</th>
+              <th scope="col">${this.localize.term("codeFirst_defaultLanguage")}</th>
+              <th scope="col">${this.localize.term("codeFirst_mandatoryLanguage")}</th>
+              <th scope="col">${this.localize.term("codeFirst_fallbackLanguage")}</th>
+              <th scope="col">${this.localize.term("codeFirst_status")}</th>
+              <th scope="col">${this.localize.term("codeFirst_actions")}</th>
+            </tr>
+          </thead>
+          <tbody>
+          ${sortDefinitions(languages).map(
+            (language, index) => html`
+              <tr class=${this.isFailed(language) ? "definition-row failed-row" : "definition-row"}>
+                <td>${language.name}</td>
+                <td>${language.alias}</td>
+                <td>${language.language?.isDefault ? yes : ""}</td>
+                <td>${language.language?.isMandatory ? yes : ""}</td>
+                <td>${language.language?.fallbackIsoCode ?? ""}</td>
+                <td>
+                  <span class=${this.isFailed(language) ? "status-error" : ""}>
+                    ${this.localizeKnownValue(language.status, statusLocalizationKeys, true)}
+                  </span>
+                  ${language.message
+                    ? html`<small class=${this.isFailed(language)
+                        ? "status-message status-error"
+                        : "status-message"}
+                        >${language.message}</small
+                      >`
+                    : ""}
+                </td>
+                <td class="actions-cell">
+                  ${this.renderActions(language, `languages-${index}`)}
+                </td>
+              </tr>
             `,
           )}
           </tbody>
@@ -505,6 +572,9 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                   <strong>${property.name}</strong>
                   ${property.description
                     ? html`<small>${property.description}</small>`
+                    : ""}
+                  ${property.variations
+                    ? html`<small>${this.localize.term("codeFirst_variesBy", property.variations)}</small>`
                     : ""}
                 </uui-table-cell>
                 <uui-table-cell>${property.alias}</uui-table-cell>

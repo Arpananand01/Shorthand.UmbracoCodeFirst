@@ -33,12 +33,18 @@ export type CodeFirstCollectionStatus = {
     pageSize: number;
 };
 
-export type CodeFirstDefinitionKind = 'DataType' | 'DocumentType' | 'MediaType' | 'MemberType' | 'Template';
+export type CodeFirstDefinitionKind = 'DataType' | 'DocumentType' | 'MediaType' | 'MemberType' | 'Template' | 'Language';
 
 export type CodeFirstGeneratedSource = {
     fileName: string;
     content: string;
     isOriginal: boolean;
+};
+
+export type CodeFirstLanguageStatus = {
+    isDefault: boolean;
+    isMandatory: boolean;
+    fallbackIsoCode: null | string;
 };
 
 export type CodeFirstReconciliationPreview = {
@@ -72,6 +78,7 @@ export type CodeFirstStatusItem = {
     backofficeUrl: null | string;
     properties: Array<CodeFirstStatusProperty>;
     generatedSourceId?: null | string;
+    language?: null | CodeFirstLanguageStatus;
 };
 
 export type CodeFirstStatusLayoutItem = {
@@ -95,6 +102,7 @@ export type CodeFirstStatusProperty = {
     validationMessage: null | string;
     labelOnTop: boolean;
     dataTypeKey?: null | string;
+    variations?: null | string;
 };
 
 export type CodeFirstStatusResponse = {
@@ -120,6 +128,8 @@ export type CodeFirstStatusResponse = {
     synchronizationError?: null | string;
     templateCount: number;
     templates: Array<CodeFirstStatusItem>;
+    languageCount: number;
+    languages: Array<CodeFirstStatusItem>;
     definitions: Array<CodeFirstStatusItem>;
 };
 

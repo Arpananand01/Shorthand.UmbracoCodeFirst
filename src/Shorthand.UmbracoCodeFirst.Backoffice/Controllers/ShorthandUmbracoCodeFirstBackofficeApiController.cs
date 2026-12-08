@@ -33,11 +33,22 @@ public class ShorthandUmbracoCodeFirstBackofficeApiController : ShorthandUmbraco
             [FromServices] IMediaTypeService mediaTypeService,
             [FromServices] IMemberTypeService memberTypeService,
             [FromServices] ITemplateService templateService,
+            [FromServices] ILanguageService languageService,
             [FromServices] ICodeFirstGeneratedSourceService? generatedSources = null) {
         var dataTypes = (await dataTypeService.GetAllAsync()).ToArray();
         var urls = new Dictionary<(CodeFirstDefinitionKind Kind, string Alias), string>();
 
         foreach(var definition in registry.Definitions) {
+            // Languages are edited by ISO code rather than by key.
+            if(definition.Kind == CodeFirstDefinitionKind.Language) {
+                if(await languageService.GetAsync(definition.Alias) is { } language) {
+                    urls[(definition.Kind, definition.Alias)] =
+                        $"/umbraco/section/settings/workspace/language/edit/{Uri.EscapeDataString(language.IsoCode)}";
+                }
+
+                continue;
+            }
+
             var key = definition.Kind switch {
                 CodeFirstDefinitionKind.DataType => dataTypes
                     .FirstOrDefault(dataType =>

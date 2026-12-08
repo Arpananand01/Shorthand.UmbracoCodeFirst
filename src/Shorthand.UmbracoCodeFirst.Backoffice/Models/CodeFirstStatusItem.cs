@@ -26,6 +26,10 @@ public sealed record CodeFirstStatusItem(
     string? BackofficeUrl,
     IReadOnlyList<CodeFirstStatusProperty> Properties) {
     public string? GeneratedSourceId { get; init; }
+
+    public CodeFirstLanguageStatus? Language { get; init; }
 }
 
 public sealed record CodeFirstCollectionStatus(bool List, bool Grid, int PageSize);
+
+public sealed record CodeFirstLanguageStatus(bool IsDefault, bool IsMandatory, string? FallbackIsoCode);
