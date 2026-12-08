@@ -32,6 +32,13 @@ const statusLocalizationKeys: Record<string, string> = {
   pending: "codeFirst_statusPending",
 };
 
+type DefinitionTab = {
+  id: string;
+  labelKey: string;
+  items: StatusItem[];
+  render: () => unknown;
+};
+
 const kindLocalizationKeys: Record<string, string> = {
   DataType: "codeFirst_kindDataType",
   DocumentType: "codeFirst_kindDocumentType",
@@ -64,6 +71,9 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
 
   @state()
   private cleanupRunning = false;
+
+  @state()
+  private activeTab?: string;
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -180,60 +190,98 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
         </div>
       </uui-box>
       ${this.cleanup ? this.renderCleanup() : ""}
-      ${this.renderDefinitionTable(
-        this.localize.term("codeFirst_dataTypesHeadline"),
-        this.status.dataTypes,
-        false,
-        false,
-        "data-types",
-      )}
-      ${this.renderDefinitionTable(
-        this.localize.term("codeFirst_documentTypesHeadline"),
-        this.status.documentTypes,
-        true,
-        false,
-        "document-types",
-      )}
-      ${this.renderDefinitionTable(
-        this.localize.term("codeFirst_elementTypesHeadline"),
-        this.status.elementTypes,
-        true,
-        false,
-        "element-types",
-      )}
-      ${this.renderDefinitionTable(
-        this.localize.term("codeFirst_mediaTypesHeadline"),
-        this.status.mediaTypes,
-        true,
-        false,
-        "media-types",
-      )}
-      ${this.renderDefinitionTable(
-        this.localize.term("codeFirst_memberTypesHeadline"),
-        this.status.memberTypes,
-        true,
-        false,
-        "member-types",
-      )}
-      ${this.renderDefinitionTable(
-        this.localize.term("codeFirst_templatesHeadline"),
-        this.status.templates,
-        false,
-        true,
-        "templates",
-      )}
-      ${(this.status.languages?.length ?? 0) > 0
-        ? this.renderLanguageTable(
-          this.localize.term("codeFirst_languagesHeadline"),
-          this.status.languages ?? [],
-        )
-        : ""}
-      ${(this.status.webhooks?.length ?? 0) > 0
-        ? this.renderWebhookTable(
-          this.localize.term("codeFirst_webhooksHeadline"),
-          this.status.webhooks ?? [],
-        )
-        : ""}
+      ${this.renderDefinitionTabs()}
+    `;
+  }
+
+  private getDefinitionTabs(): DefinitionTab[] {
+    const status = this.status;
+    if (!status) {
+      return [];
+    }
+
+    const definitionTab = (
+      id: string,
+      labelKey: string,
+      items: StatusItem[],
+      showProperties: boolean,
+      isTemplate = false,
+    ): DefinitionTab => ({
+      id,
+      labelKey,
+      items,
+      render: () => this.renderDefinitionTable(
+        this.localize.term(labelKey),
+        items,
+        showProperties,
+        isTemplate,
+        id,
+      ),
+    });
+
+    const languages = status.languages ?? [];
+    const webhooks = status.webhooks ?? [];
+    return [
+      definitionTab("data-types", "codeFirst_dataTypesHeadline", status.dataTypes, false),
+      definitionTab("document-types", "codeFirst_documentTypesHeadline", status.documentTypes, true),
+      definitionTab("element-types", "codeFirst_elementTypesHeadline", status.elementTypes, true),
+      definitionTab("media-types", "codeFirst_mediaTypesHeadline", status.mediaTypes, true),
+      definitionTab("member-types", "codeFirst_memberTypesHeadline", status.memberTypes, true),
+      definitionTab("templates", "codeFirst_templatesHeadline", status.templates, false, true),
+      {
+        id: "languages",
+        labelKey: "codeFirst_languagesHeadline",
+        items: languages,
+        render: () => this.renderLanguageTable(this.localize.term("codeFirst_languagesHeadline"), languages),
+      },
+      {
+        id: "webhooks",
+        labelKey: "codeFirst_webhooksHeadline",
+        items: webhooks,
+        render: () => this.renderWebhookTable(this.localize.term("codeFirst_webhooksHeadline"), webhooks),
+      },
+    ].filter((tab) => (tab.items?.length ?? 0) > 0);
+  }
+
+  private getActiveTab(tabs: DefinitionTab[]): DefinitionTab | undefined {
+    return tabs.find((tab) => tab.id === this.activeTab)
+      ?? tabs.find((tab) => tab.items.some((item) => this.isFailed(item)))
+      ?? tabs[0];
+  }
+
+  private selectTab(id: string): void {
+    this.activeTab = id;
+    this.expandedAlias = undefined;
+  }
+
+  private renderDefinitionTabs() {
+    const tabs = this.getDefinitionTabs();
+    const active = this.getActiveTab(tabs);
+    if (!active) {
+      return html`<uui-box><p>${this.localize.term("codeFirst_noDefinitions")}</p></uui-box>`;
+    }
+
+    return html`
+      <uui-tab-group class="definition-tabs">
+        ${tabs.map((tab) => {
+          const failedCount = tab.items.filter((item) => this.isFailed(item)).length;
+          const label = `${this.localize.term(tab.labelKey)} (${tab.items.length})`;
+          return html`
+            <uui-tab
+              label=${label}
+              data-tab=${tab.id}
+              ?active=${tab.id === active.id}
+              @click=${() => this.selectTab(tab.id)}
+            >
+              ${label}
+              ${failedCount > 0
+                ? html`<uui-badge slot="extra" color="danger">${failedCount}</uui-badge>`
+                : ""}
+            </uui-tab>
+          `;
+        })}
+      </uui-tab-group>
+      ${active.render()}
     `;
   }
 
@@ -377,7 +425,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
   ) {
     const sortedDefinitions = sortDefinitions(definitions);
     return html`
-      <uui-box headline=${headline}>
+      <uui-box class="definition-box">
         <table class="definition-table" aria-label=${headline}>
           <thead>
             <tr>
@@ -500,7 +548,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
   private renderLanguageTable(headline: string, languages: StatusItem[]) {
     const yes = this.localize.term("codeFirst_yes");
     return html`
-      <uui-box headline=${headline}>
+      <uui-box class="definition-box">
         <table class="definition-table" aria-label=${headline}>
           <thead>
             <tr>
@@ -549,7 +597,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
   private renderWebhookTable(headline: string, webhooks: StatusItem[]) {
     const yes = this.localize.term("codeFirst_yes");
     return html`
-      <uui-box headline=${headline}>
+      <uui-box class="definition-box">
         <table class="definition-table" aria-label=${headline}>
           <thead>
             <tr>
@@ -928,6 +976,10 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
         width: 100%;
         margin-left: 0;
       }
+    }
+
+    .definition-tabs {
+      margin-bottom: var(--uui-size-space-4, var(--uui-size-3));
     }
 
     .cleanup-box {

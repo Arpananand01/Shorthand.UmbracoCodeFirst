@@ -69,6 +69,7 @@ export default {
     editor: "Editor",
     properties: "Properties",
     status: "Status",
+    noDefinitions: "No code-first definitions were found.",
     noProperties: "This type has no properties.",
     propertiesFor: "{0} properties",
     dataType: "Data type",

@@ -712,3 +712,132 @@ describe("webhooks", () => {
     expect(withWebhooks).toContain("codeFirst_webhooksHeadline");
   });
 });
+
+describe("definition tabs", () => {
+  type TabView = {
+    status: unknown;
+    activeTab?: string;
+    expandedAlias?: string;
+    render: () => string;
+    selectTab: (id: string) => void;
+  };
+
+  const emptyStatus = {
+    definitionCount: 0, dataTypeCount: 0, documentTypeCount: 0, elementTypeCount: 0, mediaTypeCount: 0,
+    memberTypeCount: 0, templateCount: 0, createdCount: 0, updatedCount: 0, unchangedCount: 0,
+    skippedCount: 0, failedCount: 0, completedAt: "2026-01-01T00:00:00Z", hasReport: true,
+    dataTypes: [], documentTypes: [], elementTypes: [], mediaTypes: [], memberTypes: [], templates: [],
+    languages: [], webhooks: [],
+  };
+
+  function item(alias: string, kind: string, status = "Unchanged"): StatusItem {
+    return {
+      alias, kind, name: `${alias} name`, folder: "/", status, propertyCount: 0, properties: [],
+      tabs: [], groups: [], allowedTemplateAliases: [], allowedChildAliases: [], compositionAliases: [],
+    } as unknown as StatusItem;
+  }
+
+  function createView(status: unknown): TabView {
+    const view = new CodeFirstView() as unknown as TabView;
+    view.status = status;
+    return view;
+  }
+
+  it("render_EmptyCategories_RendersTabsOnlyForCategoriesWithItems", () => {
+    // Arrange
+    const view = createView({
+      ...emptyStatus,
+      dataTypes: [item("textString", "DataType"), item("richText", "DataType")],
+      documentTypes: [item("article", "DocumentType")],
+    });
+
+    // Act
+    const output = view.render();
+
+    // Assert
+    expect(output).toContain("codeFirst_dataTypesHeadline (2)");
+    expect(output).toContain("codeFirst_documentTypesHeadline (1)");
+    expect(output).not.toContain("data-tab=media-types");
+    expect(output).not.toContain("data-tab=templates");
+  });
+
+  it("render_NoFailures_ShowsOnlyFirstTabTable", () => {
+    // Arrange
+    const view = createView({
+      ...emptyStatus,
+      dataTypes: [item("textString", "DataType")],
+      documentTypes: [item("article", "DocumentType")],
+    });
+
+    // Act
+    const output = view.render();
+
+    // Assert
+    expect(output).toContain("textString name");
+    expect(output).not.toContain("article name");
+  });
+
+  it("render_TabWithFailure_SelectsFailingTabAndShowsBadge", () => {
+    // Arrange
+    const view = createView({
+      ...emptyStatus,
+      dataTypes: [item("textString", "DataType")],
+      documentTypes: [item("article", "DocumentType", "Failed")],
+    });
+
+    // Act
+    const output = view.render();
+
+    // Assert
+    expect(output).toContain("article name");
+    expect(output).not.toContain("textString name");
+    expect(output).toContain('<uui-badge slot="extra" color="danger">1</uui-badge>');
+  });
+
+  it("render_ActiveTabNoLongerPresent_FallsBackToDefaultTab", () => {
+    // Arrange
+    const view = createView({
+      ...emptyStatus,
+      dataTypes: [item("textString", "DataType")],
+    });
+    view.activeTab = "webhooks";
+
+    // Act
+    const output = view.render();
+
+    // Assert
+    expect(output).toContain("textString name");
+  });
+
+  it("selectTab_OtherTab_RendersThatTableAndCollapsesExpandedRow", () => {
+    // Arrange
+    const view = createView({
+      ...emptyStatus,
+      dataTypes: [item("textString", "DataType")],
+      documentTypes: [item("article", "DocumentType")],
+    });
+    view.expandedAlias = "article";
+
+    // Act
+    view.selectTab("document-types");
+    const output = view.render();
+
+    // Assert
+    expect(view.activeTab).toBe("document-types");
+    expect(view.expandedAlias).toBeUndefined();
+    expect(output).toContain("article name");
+    expect(output).not.toContain("textString name");
+  });
+
+  it("render_NoDefinitions_ShowsEmptyMessage", () => {
+    // Arrange
+    const view = createView(emptyStatus);
+
+    // Act
+    const output = view.render();
+
+    // Assert
+    expect(output).toContain("codeFirst_noDefinitions");
+    expect(output).not.toContain("uui-tab-group");
+  });
+});

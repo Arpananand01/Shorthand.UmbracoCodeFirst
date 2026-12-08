@@ -69,6 +69,7 @@ export default {
     editor: "Redigerare",
     properties: "Egenskaper",
     status: "Status",
+    noDefinitions: "Inga Code First-definitioner hittades.",
     noProperties: "Den här typen har inga egenskaper.",
     propertiesFor: "Egenskaper för {0}",
     dataType: "Datatyp",
