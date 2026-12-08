@@ -95,10 +95,10 @@ Backoffice UI (Settings > Advanced > Code First)
 **Key projects:**
 - `Shorthand.UmbracoCodeFirst.Core` - Attributes, metadata contracts, editor aliases (Umbraco-independent)
 - `Shorthand.UmbracoCodeFirst.SourceGenerators` - Incremental Roslyn generator
-- `Shorthand.UmbracoCodeFirst.Analyzers` - Compile-time diagnostics (UCF100-UCF119)
+- `Shorthand.UmbracoCodeFirst.Analyzers` - Compile-time diagnostics (UCF1xx; the generator reports UCF001 and the remaining UCF1xx ids)
 - `Shorthand.UmbracoCodeFirst.Backoffice` - Umbraco persistence, synchronizer, Management API, TypeScript/Lit client
 
-**Synchronization order:** Data Types first, then Document Types (compositions before dependents).
+**Synchronization order:** Languages first (fallback targets first), then templates, Data Types, then Document Types (compositions before dependents).
 
 **Key invariant:** Synchronization is non-destructive. It creates/updates code-first-owned definitions but never deletes. Manual definitions are preserved. Explicit cleanup is a separate backoffice action with preview.
 
@@ -111,7 +111,7 @@ Backoffice UI (Settings > Advanced > Code First)
 - **Version-specific code:** use the `UMBRACO_NN` / `UMBRACO_NN_OR_GREATER` symbols, keep `#if` blocks small, and isolate Umbraco API differences behind internal helpers in the Backoffice project rather than scattering them through the synchronizer. Prefer APIs available on every supported framework (e.g. the `string` + `StringComparison` overloads instead of the .NET 11-only `char` + `StringComparison` overloads).
 - **Build enforcement:** `Nullable` enabled, `TreatWarningsAsErrors` enabled, `EnforceCodeStyleInBuild` enabled
 - **Partial classes required:** Declaration classes and properties must be `partial`
-- **Attribute shape:** every code-first attribute takes its display name as the first constructor argument; an explicit alias is only ever the settable named `Alias` property (never positional). The generator and analyzers rely on this instead of counting arguments; derived layout attributes set `Alias` in their constructor body.
+- **Attribute shape:** every code-first attribute takes its display name as the first constructor argument; an explicit alias is only ever the settable named `Alias` property (never positional). The generator and analyzers rely on this instead of counting arguments; derived layout attributes set `Alias` in their constructor body. `UCFLanguage` is the one exception: its first argument is the ISO code.
 - **Compositions:** Use `UCFComposite(typeof(OtherType))` instead of C# inheritance
 
 ## Test Conventions

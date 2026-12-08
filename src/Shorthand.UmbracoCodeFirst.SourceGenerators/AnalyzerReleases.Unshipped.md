@@ -3,3 +3,6 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|------
 UCF125 | CodeFirst | Error | Conflicting generated composite member
+UCF126 | CodeFirst | Error | Invalid variations value
+UCF127 | CodeFirst | Error | Property varies in a way its type does not
+UCF128 | CodeFirst | Error | Invalid language declaration

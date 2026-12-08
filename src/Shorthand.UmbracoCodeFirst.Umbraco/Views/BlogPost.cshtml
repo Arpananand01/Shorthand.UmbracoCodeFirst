@@ -1,0 +1,24 @@
+﻿@using Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Documents
+@using Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Languages
+@attribute [UCFTemplate("Blog Post")]
+@inherits UmbracoViewPage<BlogPost>
+@{
+	Layout = null;
+	// MainHeading reads the current culture; GetMainHeading reads a specific one (falling back to English).
+	var swedishHeading = Model.GetMainHeading(Swedish.IsoCode, fallback: Fallback.ToLanguage);
+}
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
+<head>
+	<meta charset="utf-8" />
+	<title>@Model.MainHeading</title>
+</head>
+<body>
+	<h1>@Model.MainHeading</h1>
+	@if(!string.IsNullOrEmpty(swedishHeading) && swedishHeading != Model.MainHeading) {
+		<p lang="@Swedish.IsoCode">@swedishHeading</p>
+	}
+	<p><time datetime="@Model.PublishDate.ToString("yyyy-MM-dd")">@Model.PublishDate.ToShortDateString()</time></p>
+	@await Html.PartialAsync("blocklist/default", Model.MainContent)
+</body>
+</html>

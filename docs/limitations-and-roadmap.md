@@ -20,7 +20,8 @@ The Umbraco adapter applies these settings where the Umbraco 19 API exposes them
 
 - `DefaultTemplateAlias` and `AllowedTemplateAliases` for Document Types
 - `AllowedChildAliases` for Document, Media and Member Types
-- `Variations` for supported content-type categories
+- `Variations` for supported content-type categories and for individual properties
+- Languages declared with `UCFLanguage` (created or adopted, never deleted)
 
 Collection configuration supports the built-in document and media list/grid layouts. Custom
 collection layouts and the workspace icon, name and content-first settings are not supported.
@@ -57,7 +58,6 @@ collection layouts and the workspace icon, name and content-first settings are n
 
 - **History cleanup** – `HistoryCleanup` settings (enable/disable, keep all versions, keep latest versions
   for days)
-- **Per-property culture variations** – `Variations` on individual properties, not just at type level
 - **Mandatory with message** – `MandatoryMessage` custom validation message for mandatory fields
 
 ### Member Type settings

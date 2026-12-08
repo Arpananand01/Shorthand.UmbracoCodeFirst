@@ -47,6 +47,58 @@ public class CodeFirstStatusMappingTests {
         result.DocumentTypes.Single().Status.ShouldBe("Created");
     }
 
+    [Fact]
+    public void Map_Languages_ReportsSettingsOutcomesAndUrls() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Language, "sv-SE", "Svenska", null, [],
+                Language: new CodeFirstLanguageSettings(IsMandatory: true, FallbackIsoCode: "en-US")),
+            new(CodeFirstDefinitionKind.Language, "en-US", "en-US", null, [],
+                Language: new CodeFirstLanguageSettings(IsDefault: true)),
+        ]);
+        var reports = new SynchronizationReportStore();
+        reports.Set(new SynchronizationReport(DateTimeOffset.UtcNow, [
+            new(CodeFirstDefinitionKind.Language, "en-US", "en-US", SynchronizationStatus.Unchanged),
+            new(CodeFirstDefinitionKind.Language, "sv-SE", "Svenska", SynchronizationStatus.Created),
+        ]));
+        var urls = new Dictionary<(CodeFirstDefinitionKind Kind, string Alias), string> {
+            [(CodeFirstDefinitionKind.Language, "sv-SE")] = "/umbraco/section/settings/workspace/language/edit/sv-SE",
+        };
+
+        // Act
+        var result = CodeFirstStatusMapping.Map(registry, reports, urls);
+
+        // Assert
+        result.LanguageCount.ShouldBe(2);
+        result.Definitions.Count.ShouldBe(2);
+        result.Languages.Select(language => language.Alias).ShouldBe(["en-US", "sv-SE"]);
+        var swedish = result.Languages.Single(language => language.Alias == "sv-SE");
+        swedish.Status.ShouldBe("Created");
+        swedish.Language.ShouldBe(new CodeFirstLanguageStatus(false, true, "en-US"));
+        swedish.BackofficeUrl.ShouldBe("/umbraco/section/settings/workspace/language/edit/sv-SE");
+        var english = result.Languages.Single(language => language.Alias == "en-US");
+        english.Language!.IsDefault.ShouldBeTrue();
+        english.Name.ShouldBe("English (United States)");
+        swedish.Name.ShouldBe("Svenska");
+    }
+
+    [Fact]
+    public void Map_PropertyVariations_ExposesVariations() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.DocumentType, "page", "Page", null,
+                [new("heading", "Heading", "text", Variations: "Culture")],
+                Settings: new CodeFirstTypeSettings(Variations: "Culture")),
+        ]);
+
+        // Act
+        var result = CodeFirstStatusMapping.Map(registry, new SynchronizationReportStore());
+
+        // Assert
+        result.DocumentTypes.Single().Variations.ShouldBe("Culture");
+        result.DocumentTypes.Single().Properties.Single().Variations.ShouldBe("Culture");
+    }
+
     [Theory]
     [InlineData("SomePage.cshtml", "/")]
     [InlineData("Stuff/MoreStuff/SomePage2.cshtml", "Stuff/MoreStuff")]

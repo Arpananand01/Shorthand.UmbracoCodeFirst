@@ -1,4 +1,5 @@
 using Shorthand.UmbracoCodeFirst.Backoffice.Contracts;
+using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 using Shorthand.UmbracoCodeFirst.Contracts;
 using Shorthand.UmbracoCodeFirst.Metadata;
 using Shorthand.UmbracoCodeFirst.Synchronization;
@@ -40,7 +41,9 @@ internal static class CodeFirstStatusMapping {
                 return new CodeFirstStatusItem(
                     definition.Kind.ToString(),
                     definition.Alias,
-                    definition.Name,
+                    definition.Kind == CodeFirstDefinitionKind.Language
+                        ? CodeFirstLanguageDefinitionStore.GetDisplayName(definition)
+                        : definition.Name,
                     GetFolder(definition),
                     definition.Settings?.Description,
                     definition.Settings?.Icon,
@@ -90,9 +93,13 @@ internal static class CodeFirstStatusMapping {
                             property.ValidationExpression,
                             property.ValidationMessage,
                             property.LabelOnTop,
-                            property.DataTypeKey))
+                            property.DataTypeKey,
+                            property.Variations))
                         .ToArray()) {
                     GeneratedSourceId = generatedSources?.GetId(index),
+                    Language = definition.Language is { } language
+                        ? new CodeFirstLanguageStatus(language.IsDefault, language.IsMandatory, language.FallbackIsoCode)
+                        : null,
                 };
             })
             .ToArray();
@@ -118,6 +125,8 @@ internal static class CodeFirstStatusMapping {
             SynchronizationError = report.Error,
             TemplateCount = definitions.Count(definition => definition.Kind == nameof(CodeFirstDefinitionKind.Template)),
             Templates = definitions.Where(definition => definition.Kind == nameof(CodeFirstDefinitionKind.Template)).ToArray(),
+            LanguageCount = definitions.Count(definition => definition.Kind == nameof(CodeFirstDefinitionKind.Language)),
+            Languages = definitions.Where(definition => definition.Kind == nameof(CodeFirstDefinitionKind.Language)).ToArray(),
         };
     }
 

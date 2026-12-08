@@ -15,10 +15,10 @@ public sealed class CodeFirstSynchronizer(
         List<SynchronizationItem> items = [];
         List<(CodeFirstDefinition Definition, int Index)> deferred = [];
 
-        var (duplicates, duplicateDataTypes, duplicateTemplates) = DetectDuplicates();
-        ReportDuplicateFailures(items, duplicates, duplicateDataTypes, duplicateTemplates);
+        var (duplicates, duplicateDataTypes, duplicateCaseInsensitive) = DetectDuplicates();
+        ReportDuplicateFailures(items, duplicates, duplicateDataTypes, duplicateCaseInsensitive);
 
-        var definitions = OrderDefinitions(GetNonDuplicateDefinitions(duplicates, duplicateDataTypes, duplicateTemplates));
+        var definitions = OrderDefinitions(GetNonDuplicateDefinitions(duplicates, duplicateDataTypes, duplicateCaseInsensitive));
 
         foreach(var definition in definitions) {
             await ProcessDefinitionAsync(definition, items, deferred, cancellationToken);
@@ -31,9 +31,17 @@ public sealed class CodeFirstSynchronizer(
         return report;
     }
 
-    private (HashSet<string> Duplicates, HashSet<string> DuplicateDataTypes, HashSet<string> DuplicateTemplates) DetectDuplicates() {
+    // Templates and languages are identified case-insensitively (view filenames and ISO codes), each in
+    // its own namespace; data types have their own case-sensitive namespace; content types share one.
+    private static bool HasOwnCaseInsensitiveAliases(CodeFirstDefinitionKind kind) =>
+        kind is CodeFirstDefinitionKind.Template or CodeFirstDefinitionKind.Language;
+
+    private static bool IsContentType(CodeFirstDefinitionKind kind) =>
+        kind is not CodeFirstDefinitionKind.DataType && !HasOwnCaseInsensitiveAliases(kind);
+
+    private (HashSet<string> Duplicates, HashSet<string> DuplicateDataTypes, HashSet<(CodeFirstDefinitionKind Kind, string Alias)> DuplicateCaseInsensitive) DetectDuplicates() {
         var duplicates = registry.Definitions
-            .Where(definition => definition.Kind is not CodeFirstDefinitionKind.DataType and not CodeFirstDefinitionKind.Template)
+            .Where(definition => IsContentType(definition.Kind))
             .GroupBy(definition => definition.Alias, StringComparer.Ordinal)
             .Where(group => group.Count() > 1)
             .Select(group => group.Key)
@@ -46,51 +54,51 @@ public sealed class CodeFirstSynchronizer(
             .Select(group => group.Key)
             .ToHashSet(StringComparer.Ordinal);
 
-        var duplicateTemplates = registry.Definitions
-            .Where(definition => definition.Kind == CodeFirstDefinitionKind.Template)
-            .GroupBy(definition => definition.Alias, StringComparer.OrdinalIgnoreCase)
+        var duplicateCaseInsensitive = registry.Definitions
+            .Where(definition => HasOwnCaseInsensitiveAliases(definition.Kind))
+            .GroupBy(definition => (definition.Kind, Alias: definition.Alias.ToUpperInvariant()))
             .Where(group => group.Count() > 1)
             .Select(group => group.Key)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            .ToHashSet();
 
-        return (duplicates, duplicateDataTypes, duplicateTemplates);
+        return (duplicates, duplicateDataTypes, duplicateCaseInsensitive);
     }
+
+    private static bool IsDuplicate(
+            CodeFirstDefinition definition,
+            HashSet<string> duplicates,
+            HashSet<string> duplicateDataTypes,
+            HashSet<(CodeFirstDefinitionKind Kind, string Alias)> duplicateCaseInsensitive) =>
+        definition.Kind == CodeFirstDefinitionKind.DataType
+            ? duplicateDataTypes.Contains(definition.Alias)
+            : HasOwnCaseInsensitiveAliases(definition.Kind)
+                ? duplicateCaseInsensitive.Contains((definition.Kind, definition.Alias.ToUpperInvariant()))
+                : duplicates.Contains(definition.Alias);
 
     private void ReportDuplicateFailures(
             List<SynchronizationItem> items,
             HashSet<string> duplicates,
             HashSet<string> duplicateDataTypes,
-            HashSet<string> duplicateTemplates) {
+            HashSet<(CodeFirstDefinitionKind Kind, string Alias)> duplicateCaseInsensitive) {
         foreach(var definition in registry.Definitions.Where(definition =>
-            definition.Kind is not CodeFirstDefinitionKind.DataType and not CodeFirstDefinitionKind.Template
-            && duplicates.Contains(definition.Alias))) {
-            items.Add(new(definition.Kind, definition.Alias, definition.Name, SynchronizationStatus.Failed,
-                $"Multiple code-first definitions have alias '{definition.Alias}'."));
-        }
-
-        foreach(var definition in registry.Definitions.Where(definition =>
-            definition.Kind == CodeFirstDefinitionKind.DataType && duplicateDataTypes.Contains(definition.Alias))) {
-            items.Add(new(definition.Kind, definition.Alias, definition.Name, SynchronizationStatus.Failed,
-                $"Multiple code-first data types have alias '{definition.Alias}'. Give each data type a unique name or set its Alias explicitly."));
-        }
-
-        foreach(var definition in registry.Definitions.Where(definition =>
-            definition.Kind == CodeFirstDefinitionKind.Template && duplicateTemplates.Contains(definition.Alias))) {
-            items.Add(new(definition.Kind, definition.Alias, definition.Name, SynchronizationStatus.Failed,
-                $"Multiple code-first templates have alias '{definition.Alias}'."));
+            IsDuplicate(definition, duplicates, duplicateDataTypes, duplicateCaseInsensitive))) {
+            var message = definition.Kind switch {
+                CodeFirstDefinitionKind.DataType =>
+                    $"Multiple code-first data types have alias '{definition.Alias}'. Give each data type a unique name or set its Alias explicitly.",
+                CodeFirstDefinitionKind.Template => $"Multiple code-first templates have alias '{definition.Alias}'.",
+                CodeFirstDefinitionKind.Language => $"Multiple code-first languages have ISO code '{definition.Alias}'.",
+                _ => $"Multiple code-first definitions have alias '{definition.Alias}'.",
+            };
+            items.Add(new(definition.Kind, definition.Alias, definition.Name, SynchronizationStatus.Failed, message));
         }
     }
 
     private IReadOnlyList<CodeFirstDefinition> GetNonDuplicateDefinitions(
             HashSet<string> duplicates,
             HashSet<string> duplicateDataTypes,
-            HashSet<string> duplicateTemplates) {
+            HashSet<(CodeFirstDefinitionKind Kind, string Alias)> duplicateCaseInsensitive) {
         return registry.Definitions
-            .Where(definition => definition.Kind == CodeFirstDefinitionKind.DataType
-                ? !duplicateDataTypes.Contains(definition.Alias)
-                : definition.Kind == CodeFirstDefinitionKind.Template
-                    ? !duplicateTemplates.Contains(definition.Alias)
-                : !duplicates.Contains(definition.Alias))
+            .Where(definition => !IsDuplicate(definition, duplicates, duplicateDataTypes, duplicateCaseInsensitive))
             .ToArray();
     }
 
@@ -264,17 +272,20 @@ public sealed class CodeFirstSynchronizer(
     }
 
     private static IReadOnlyList<CodeFirstDefinition> OrderDefinitions(IReadOnlyList<CodeFirstDefinition> definitions) {
-        var ordered = definitions
+        // Languages first (each after its fallback language), then templates, data types and content types.
+        var ordered = OrderLanguages(definitions
+            .Where(definition => definition.Kind == CodeFirstDefinitionKind.Language)
+            .ToArray());
+        ordered.AddRange(definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.Template)
-            .OrderBy(definition => definition.Alias, StringComparer.Ordinal)
-            .ToList();
+            .OrderBy(definition => definition.Alias, StringComparer.Ordinal));
         ordered.AddRange(definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.DataType)
             .OrderBy(definition => definition.Alias, StringComparer.Ordinal)
             .ToArray());
 
         var documentTypes = definitions
-            .Where(definition => definition.Kind is not CodeFirstDefinitionKind.DataType and not CodeFirstDefinitionKind.Template)
+            .Where(definition => IsContentType(definition.Kind))
             .ToDictionary(definition => definition.Alias, StringComparer.Ordinal);
 
         HashSet<string> visiting = new(StringComparer.Ordinal);
@@ -310,6 +321,31 @@ public sealed class CodeFirstSynchronizer(
             visiting.Remove(definition.Alias);
             visited.Add(definition.Alias);
             ordered.Add(definition);
+        }
+    }
+
+    private static List<CodeFirstDefinition> OrderLanguages(IReadOnlyList<CodeFirstDefinition> languages) {
+        var byIsoCode = languages.ToDictionary(language => language.Alias, StringComparer.OrdinalIgnoreCase);
+        HashSet<string> visited = new(StringComparer.OrdinalIgnoreCase);
+        List<CodeFirstDefinition> ordered = [];
+        foreach(var language in languages.OrderBy(language => language.Alias, StringComparer.Ordinal)) {
+            Visit(language);
+        }
+
+        return ordered;
+
+        // A fallback cycle is reported by the generator; here it only stops the recursion.
+        void Visit(CodeFirstDefinition language) {
+            if(!visited.Add(language.Alias)) {
+                return;
+            }
+
+            if(language.Language?.FallbackIsoCode is { } fallback
+                && byIsoCode.TryGetValue(fallback, out var fallbackLanguage)) {
+                Visit(fallbackLanguage);
+            }
+
+            ordered.Add(language);
         }
     }
 

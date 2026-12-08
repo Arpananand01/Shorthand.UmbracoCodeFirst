@@ -19,6 +19,13 @@ export type StatusProperty = {
   validationExpression?: string;
   validationMessage?: string;
   labelOnTop: boolean;
+  variations?: string | null;
+};
+
+export type LanguageStatus = {
+  isDefault: boolean;
+  isMandatory: boolean;
+  fallbackIsoCode?: string | null;
 };
 
 export type StatusItem = {
@@ -46,6 +53,7 @@ export type StatusItem = {
   message?: string;
   backofficeUrl?: string;
   generatedSourceId?: string | null;
+  language?: LanguageStatus | null;
   properties: StatusProperty[];
 };
 
@@ -78,6 +86,8 @@ export type StatusResponse = {
   mediaTypes: StatusItem[];
   memberTypes: StatusItem[];
   templates: StatusItem[];
+  languageCount?: number;
+  languages?: StatusItem[];
 };
 
 export type CleanupItem = {

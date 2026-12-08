@@ -99,8 +99,11 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
                 }
 
                 ReportUnresolvedPropertyAliasArguments(productionContext, distinctDefinitions, input.Left.Right);
+                ReportVariationProblems(productionContext, distinctDefinitions, templateCompilation);
+                ReportLanguageProblems(productionContext, distinctDefinitions);
+                EmitLanguageConstants(productionContext, distinctDefinitions, capturedSources);
                 EmitRegistry(productionContext, distinctDefinitions, input.Left.Right, templateCompilation, templateDefinitions, capturedSources);
-                EmitPublishedModels(productionContext, distinctDefinitions, input.Left.Right, capturedSources);
+                EmitPublishedModels(productionContext, distinctDefinitions, input.Left.Right, templateCompilation, capturedSources);
                 EmitOtherPropertyAliases(productionContext, distinctDefinitions, capturedSources);
                 if(capturedSources is not null) {
                     EmitSourceCatalog(productionContext, distinctDefinitions, templateDefinitions, capturedSources);
@@ -378,7 +381,8 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
             _elementTypeAttributeMetadataName,
             _mediaTypeAttributeMetadataName,
             _memberTypeAttributeMetadataName,
-            _dataTypeAttributeMetadataName);
+            _dataTypeAttributeMetadataName,
+            _languageAttributeMetadataName);
 
     internal static string ToAlias(string value) {
         var words = new List<string>();

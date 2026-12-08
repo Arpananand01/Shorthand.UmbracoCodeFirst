@@ -29,6 +29,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         IShortStringHelper shortStringHelper,
         ICodeFirstOwnershipStore ownershipStore,
         ICodeFirstTemplateDefinitionStore templateDefinitionStore,
+        ICodeFirstLanguageDefinitionStore languageDefinitionStore,
         ILogger<UmbracoCodeFirstDefinitionStore> logger) : ICodeFirstDefinitionStore, ICodeFirstBlockDefinitionStore {
     private const string _ownershipKey = "shorthand.umbraco-codefirst";
     private const string _collectionOwnershipKey = "shorthand.umbraco-codefirst.collection";
@@ -64,6 +65,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 CodeFirstDefinitionKind.MediaType => await ApplyMediaTypeAsync(definition),
                 CodeFirstDefinitionKind.MemberType => await ApplyMemberTypeAsync(definition),
                 CodeFirstDefinitionKind.Template => await templateDefinitionStore.ApplyAsync(definition, cancellationToken),
+                CodeFirstDefinitionKind.Language => await languageDefinitionStore.ApplyAsync(definition, cancellationToken),
                 _ => throw new InvalidOperationException($"Unsupported definition kind '{definition.Kind}'."),
             };
 
@@ -1076,14 +1078,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         }
 
         if(settings.Variations is not null) {
-            var variationValue = string.Equals(settings.Variations, "Invariant", StringComparison.OrdinalIgnoreCase)
-                ? nameof(ContentVariation.Nothing) : settings.Variations;
-
-            if(!Enum.TryParse<ContentVariation>(variationValue, true, out var variations)) {
-                throw new InvalidOperationException(
-                    $"The content type variations value '{settings.Variations}' is invalid.");
-            }
-
+            var variations = ParseVariations(settings.Variations, "content type");
             if(contentType.Variations != variations) {
                 contentType.Variations = variations;
                 changed = true;
@@ -1203,6 +1198,31 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             changed = true;
         }
 
+        if(definition.Variations is not null) {
+            var variations = ParseVariations(definition.Variations, $"property '{definition.Alias}'");
+            if(propertyType.Variations != variations) {
+                propertyType.Variations = variations;
+                changed = true;
+            }
+        }
+
         return changed;
+    }
+
+    // Accepts Umbraco's ContentVariation names, plus "Invariant" for ContentVariation.Nothing, alone or as a
+    // comma-separated combination such as "Culture, Segment". Must match the generator's UCF126 check.
+    internal static ContentVariation ParseVariations(string value, string target) {
+        var variations = ContentVariation.Nothing;
+        foreach(var part in value.Split(',')) {
+            variations |= part.Trim().ToUpperInvariant() switch {
+                "INVARIANT" or "NOTHING" => ContentVariation.Nothing,
+                "CULTURE" => ContentVariation.Culture,
+                "SEGMENT" => ContentVariation.Segment,
+                "CULTUREANDSEGMENT" => ContentVariation.CultureAndSegment,
+                _ => throw new InvalidOperationException($"The {target} variations value '{value}' is invalid."),
+            };
+        }
+
+        return variations;
     }
 }

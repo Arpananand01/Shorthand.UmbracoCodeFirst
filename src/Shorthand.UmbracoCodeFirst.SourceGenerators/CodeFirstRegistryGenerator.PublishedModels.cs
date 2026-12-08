@@ -19,6 +19,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             SourceProductionContext context,
             ImmutableArray<INamedTypeSymbol> definitions,
             Compilation compilation,
+            Compilation templateCompilation,
             List<CapturedSource>? capturedSources) {
         var graph = BuildCompositionGraph(definitions);
         RemoveConflictingCompositions(context, graph, compilation);
@@ -30,7 +31,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             }
 
             var source = BuildPublishedModel(
-                definition, documentTypeAttribute, context, graph, compositeTargets.Contains(definition));
+                definition, documentTypeAttribute, context, graph, compositeTargets.Contains(definition), templateCompilation);
             if (source.Length == 0) {
                 continue;
             }
@@ -45,7 +46,8 @@ public sealed partial class CodeFirstRegistryGenerator {
             AttributeData documentTypeAttribute,
             SourceProductionContext context,
             IReadOnlyDictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph,
-            bool isComposite) {
+            bool isComposite,
+            Compilation templateCompilation) {
         var namespaceName = definition.ContainingNamespace.IsGlobalNamespace
             ? null
             : definition.ContainingNamespace.ToDisplayString();
@@ -176,6 +178,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             builder.Append(SymbolDisplay.FormatLiteral(propertyAlias, true));
             builder.AppendLine(")]");
             var isDeclared = SymbolEqualityComparer.Default.Equals(property.ContainingType, definition);
+            var isVariant = IsVariantProperty(property, templateCompilation);
             builder.Append(isDeclared ? "public partial " : "public ");
             builder.Append(propertyType);
             builder.Append(" ");
@@ -204,17 +207,62 @@ public sealed partial class CodeFirstRegistryGenerator {
                 builder.Append(EscapeIdentifier("Get" + property.Name));
                 builder.Append("(");
                 builder.Append(GetCompositeInterfaceName(definition));
-                builder.Append(" that, IPublishedValueFallback publishedValueFallback) => that.Value<");
+                builder.Append(isVariant
+                    ? " that, IPublishedValueFallback publishedValueFallback, string? culture = null, string? segment = null, Fallback fallback = default) => that.Value<"
+                    : " that, IPublishedValueFallback publishedValueFallback) => that.Value<");
                 builder.Append(propertyType);
                 builder.Append(">(publishedValueFallback, ");
                 builder.Append(SymbolDisplay.FormatLiteral(propertyAlias, true));
-                builder.AppendLine(");");
+                builder.AppendLine(isVariant ? ", culture, segment, fallback);" : ");");
+            }
+
+            if(isVariant) {
+                AppendVariantAccessor(builder, property, propertyName, propertyAlias, propertyType, isDeclared && !isComposite);
             }
         }
 
         builder.Indent--;
         builder.AppendLine("}");
         return builder.ToString();
+    }
+
+    // A variant property also gets GetX(culture, segment, fallback), since the property itself reads the
+    // current culture only.
+    private static void AppendVariantAccessor(
+            IndentedStringBuilder builder,
+            IPropertySymbol property,
+            string propertyName,
+            string propertyAlias,
+            string propertyType,
+            bool readsValueDirectly) {
+        builder.AppendLine();
+        builder.AppendLine("/// <summary>");
+        builder.Append("///   Gets ");
+        builder.Append(System.Security.SecurityElement.Escape(propertyName));
+        builder.AppendLine(" for a specific culture and segment.");
+        builder.AppendLine("/// </summary>");
+        builder.AppendLine("/// <param name=\"culture\">The culture, such as <c>sv-SE</c>; <see langword=\"null\"/> uses the current culture.</param>");
+        builder.AppendLine("/// <param name=\"segment\">The segment; <see langword=\"null\"/> uses the current segment.</param>");
+        builder.AppendLine("/// <param name=\"fallback\">How to fall back when the value is missing.</param>");
+        AppendGeneratedCodeAttribute(builder);
+        builder.AppendLine("[return: MaybeNull]");
+        builder.Append("public ");
+        builder.Append(propertyType);
+        builder.Append(" ");
+        builder.Append(EscapeIdentifier("Get" + property.Name));
+        builder.Append("(string? culture = null, string? segment = null, Fallback fallback = default) => ");
+        if(readsValueDirectly) {
+            builder.Append("this.Value<");
+            builder.Append(propertyType);
+            builder.Append(">(_publishedValueFallback, ");
+            builder.Append(SymbolDisplay.FormatLiteral(propertyAlias, true));
+            builder.AppendLine(", culture, segment, fallback);");
+        } else {
+            builder.Append(property.ContainingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
+            builder.Append(".");
+            builder.Append(EscapeIdentifier("Get" + property.Name));
+            builder.AppendLine("(this, _publishedValueFallback, culture, segment, fallback);");
+        }
     }
 
     private static bool IsSupportedPublishedPropertyType(ITypeSymbol type) =>

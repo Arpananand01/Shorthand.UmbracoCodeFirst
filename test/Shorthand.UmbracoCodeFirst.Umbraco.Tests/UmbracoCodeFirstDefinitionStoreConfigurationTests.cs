@@ -36,7 +36,7 @@ public class UmbracoCodeFirstDefinitionStoreConfigurationTests {
             .Returns(Attempt.SucceedWithStatus(DataTypeOperationStatus.Success, dataType));
         var store = new UmbracoCodeFirstDefinitionStore(
             dataTypeService, null!, null!, null!, null!, null!, null!, null!, null!,
-            null!, null!, null!, null!, null!, NullLogger<UmbracoCodeFirstDefinitionStore>.Instance);
+            null!, null!, null!, null!, null!, null!, NullLogger<UmbracoCodeFirstDefinitionStore>.Instance);
         var definition = new CodeFirstDefinition(
             CodeFirstDefinitionKind.DataType, "picker", "Picker", "Umbraco.MediaPicker3", [],
             EditorUiAlias: "Umb.PropertyEditorUi.MediaPicker");
@@ -73,7 +73,7 @@ public class UmbracoCodeFirstDefinitionStoreConfigurationTests {
             .Returns(Task.FromResult<IEnumerable<IDataType>>([dataType]));
         var store = new UmbracoCodeFirstDefinitionStore(
             dataTypeService, null!, null!, null!, null!, null!, null!, null!, null!,
-            null!, null!, null!, null!, null!, NullLogger<UmbracoCodeFirstDefinitionStore>.Instance);
+            null!, null!, null!, null!, null!, null!, NullLogger<UmbracoCodeFirstDefinitionStore>.Instance);
         var definition = new CodeFirstDefinition(
             CodeFirstDefinitionKind.DataType, "codingLanguage", "Coding language", "Umbraco.DropDown.Flexible", [],
             ConfigurationJson: json, EditorUiAlias: "Umb.PropertyEditorUi.Dropdown");
@@ -107,7 +107,7 @@ public class UmbracoCodeFirstDefinitionStoreConfigurationTests {
             .Throws(new InvalidOperationException("Update failed."));
         var store = new UmbracoCodeFirstDefinitionStore(
             dataTypeService, null!, null!, null!, null!, null!, null!, null!, null!,
-            null!, null!, null!, null!, null!, NullLogger<UmbracoCodeFirstDefinitionStore>.Instance);
+            null!, null!, null!, null!, null!, null!, NullLogger<UmbracoCodeFirstDefinitionStore>.Instance);
         var definition = new CodeFirstDefinition(
             CodeFirstDefinitionKind.DataType, "blocks", "Changed", "Umbraco.BlockList", [],
             EditorUiAlias: "Umb.PropertyEditorUi.BlockList",
@@ -142,7 +142,7 @@ public class UmbracoCodeFirstDefinitionStoreConfigurationTests {
             .Returns(Attempt.SucceedWithStatus(DataTypeOperationStatus.Success, dataType));
         var store = new UmbracoCodeFirstDefinitionStore(
             dataTypeService, null!, null!, null!, null!, null!, null!, null!, null!,
-            null!, null!, null!, null!, null!, NullLogger<UmbracoCodeFirstDefinitionStore>.Instance);
+            null!, null!, null!, null!, null!, null!, NullLogger<UmbracoCodeFirstDefinitionStore>.Instance);
         var definition = new CodeFirstDefinition(
             CodeFirstDefinitionKind.DataType,
             "codingLanguage",

@@ -7,14 +7,18 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Documents;
 [UCFDocument(
     "Blog Post",
     Icon = UmbracoIcons.Star,
-    AllowAsRoot = false)]
+    AllowAsRoot = false,
+    Variations = "Culture",
+    DefaultTemplateAlias = UmbracoTemplates.BlogPost,
+    AllowedTemplateAliases = new[] { UmbracoTemplates.BlogPost })]
 [UCFComposite(typeof(SeoComposite2))]
 public partial class BlogPost {
     [UCFProperty(
         "Main heading",
         UmbracoBlogTextDataType.Alias,
         SortOrder = 0,
-        Mandatory = true)]
+        Mandatory = true,
+        Variations = "Culture")]
     [UCFDescription("The main heading for the blog post.")]
     [ContentTab]
     public partial string MainHeading { get; }
@@ -31,7 +35,8 @@ public partial class BlogPost {
     [UCFProperty(
         "Main content",
         UmbracoBlogPostContentDataType.Alias,
-        SortOrder = 2)]
+        SortOrder = 2,
+        Variations = "Culture")]
     [UCFDescription("The main content for the blog post.")]
     [ContentTab]
     public partial IEnumerable<BlockListItem> MainContent { get; }

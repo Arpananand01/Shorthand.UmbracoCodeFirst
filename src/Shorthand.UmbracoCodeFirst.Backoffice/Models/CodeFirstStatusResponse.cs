@@ -31,6 +31,10 @@ public sealed record CodeFirstStatusResponse(
 
     public IReadOnlyList<CodeFirstStatusItem> Templates { get; init; } = [];
 
+    public int LanguageCount { get; init; }
+
+    public IReadOnlyList<CodeFirstStatusItem> Languages { get; init; } = [];
+
     public IReadOnlyList<CodeFirstStatusItem> Definitions =>
-        DataTypes.Concat(DocumentTypes).Concat(ElementTypes).Concat(MediaTypes).Concat(MemberTypes).Concat(Templates).ToArray();
+        DataTypes.Concat(DocumentTypes).Concat(ElementTypes).Concat(MediaTypes).Concat(MemberTypes).Concat(Templates).Concat(Languages).ToArray();
 }

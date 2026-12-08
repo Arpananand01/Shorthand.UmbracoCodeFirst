@@ -53,6 +53,85 @@ public class CodeFirstSynchronizerTests {
     }
 
     [Fact]
+    public async Task SynchronizeAsync_Languages_AppliesFallbackTargetsFirstAndBeforeOtherKinds_Async() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.DocumentType, "page", "Page", null, []),
+            new(CodeFirstDefinitionKind.Template, "page", "Page template", null, []),
+            new(CodeFirstDefinitionKind.Language, "da-DK", "Danish", null, [],
+                Language: new CodeFirstLanguageSettings(FallbackIsoCode: "sv-SE")),
+            new(CodeFirstDefinitionKind.Language, "sv-SE", "Swedish", null, [],
+                Language: new CodeFirstLanguageSettings(FallbackIsoCode: "EN-us")),
+            new(CodeFirstDefinitionKind.Language, "en-US", "English", null, [],
+                Language: new CodeFirstLanguageSettings(IsDefault: true)),
+        ]);
+        var store = new BlockRecordingStore();
+        var synchronizer = new CodeFirstSynchronizer(
+            registry, store, new SynchronizationReportStore(), TimeProvider.System,
+            NullLogger<CodeFirstSynchronizer>.Instance);
+
+        // Act
+        var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        report.FailedCount.ShouldBe(0);
+        report.Items.Select(item => $"{item.Kind}:{item.Alias}").ShouldBe([
+            "Language:en-US",
+            "Language:sv-SE",
+            "Language:da-DK",
+            "Template:page",
+            "DocumentType:page",
+        ]);
+    }
+
+    [Fact]
+    public async Task SynchronizeAsync_LanguageFallbackCycle_AppliesEachLanguageOnce_Async() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Language, "en-US", "English", null, [],
+                Language: new CodeFirstLanguageSettings(FallbackIsoCode: "sv-SE")),
+            new(CodeFirstDefinitionKind.Language, "sv-SE", "Swedish", null, [],
+                Language: new CodeFirstLanguageSettings(FallbackIsoCode: "en-US")),
+        ]);
+        var store = new BlockRecordingStore();
+        var synchronizer = new CodeFirstSynchronizer(
+            registry, store, new SynchronizationReportStore(), TimeProvider.System,
+            NullLogger<CodeFirstSynchronizer>.Instance);
+
+        // Act
+        var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        report.Items.Count.ShouldBe(2);
+        store.Calls.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task SynchronizeAsync_DuplicateLanguageIsoCodes_FailsLanguagesButNotOtherKinds_Async() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Language, "sv-SE", "Swedish", null, []),
+            new(CodeFirstDefinitionKind.Language, "SV-se", "Also Swedish", null, []),
+            new(CodeFirstDefinitionKind.Template, "sv-SE", "Swedish template", null, []),
+            new(CodeFirstDefinitionKind.DocumentType, "sv-SE", "Swedish page", null, []),
+        ]);
+        var store = new BlockRecordingStore();
+        var synchronizer = new CodeFirstSynchronizer(
+            registry, store, new SynchronizationReportStore(), TimeProvider.System,
+            NullLogger<CodeFirstSynchronizer>.Instance);
+
+        // Act
+        var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        report.FailedCount.ShouldBe(2);
+        report.Items.Where(item => item.Kind == CodeFirstDefinitionKind.Language)
+            .ShouldAllBe(item => item.Status == SynchronizationStatus.Failed
+                && item.Message!.Contains("ISO code", StringComparison.Ordinal));
+        store.Calls.Count.ShouldBe(2);
+    }
+
+    [Fact]
     public async Task SynchronizeAsync_BlockDataType_PreparesThenResolvesElementDependency_Async() {
         // Arrange
         var editor = new CodeFirstEditorConfiguration("Umbraco.BlockList", "{}") {

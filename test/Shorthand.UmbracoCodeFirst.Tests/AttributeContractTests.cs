@@ -46,6 +46,36 @@ public class AttributeContractTests {
     }
 
     [Fact]
+    public void UCFLanguageAttribute_ExplicitSettings_PreservesValues() {
+        // Act
+        var attribute = new UCFLanguageAttribute("sv-SE") {
+            Name = "Svenska",
+            IsDefault = true,
+            IsMandatory = true,
+            FallbackLanguage = typeof(string),
+        };
+
+        // Assert
+        attribute.IsoCode.ShouldBe("sv-SE");
+        attribute.Name.ShouldBe("Svenska");
+        attribute.IsDefault.ShouldBeTrue();
+        attribute.IsMandatory.ShouldBeTrue();
+        attribute.FallbackLanguage.ShouldBe(typeof(string));
+        typeof(UCFLanguageAttribute).GetCustomAttribute<AttributeUsageAttribute>()!.ValidOn.ShouldBe(AttributeTargets.Class);
+    }
+
+    [Fact]
+    public void UCFPropertyAttribute_Variations_DefaultsToNullAndPreservesValue() {
+        // Act
+        var unset = new UCFPropertyAttribute("Heading", "text");
+        var culture = new UCFPropertyAttribute("Heading", "text") { Variations = "Culture" };
+
+        // Assert
+        unset.Variations.ShouldBeNull();
+        culture.Variations.ShouldBe("Culture");
+    }
+
+    [Fact]
     public void UCFDocumentAttribute_ExplicitSettings_PreservesValues() {
         // Arrange
         var attribute = new UCFDocumentAttribute("Product Page") {
