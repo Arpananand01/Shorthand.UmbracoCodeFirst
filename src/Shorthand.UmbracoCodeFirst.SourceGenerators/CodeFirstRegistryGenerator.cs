@@ -99,11 +99,11 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
                 }
 
                 ReportUnresolvedPropertyAliasArguments(productionContext, distinctDefinitions, input.Left.Right);
-                ReportVariationProblems(productionContext, distinctDefinitions);
+                ReportVariationProblems(productionContext, distinctDefinitions, templateCompilation);
                 ReportLanguageProblems(productionContext, distinctDefinitions);
                 EmitLanguageConstants(productionContext, distinctDefinitions, capturedSources);
                 EmitRegistry(productionContext, distinctDefinitions, input.Left.Right, templateCompilation, templateDefinitions, capturedSources);
-                EmitPublishedModels(productionContext, distinctDefinitions, input.Left.Right, capturedSources);
+                EmitPublishedModels(productionContext, distinctDefinitions, input.Left.Right, templateCompilation, capturedSources);
                 EmitOtherPropertyAliases(productionContext, distinctDefinitions, capturedSources);
                 if(capturedSources is not null) {
                     EmitSourceCatalog(productionContext, distinctDefinitions, templateDefinitions, capturedSources);

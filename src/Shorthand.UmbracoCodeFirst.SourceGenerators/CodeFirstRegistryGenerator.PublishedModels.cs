@@ -19,6 +19,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             SourceProductionContext context,
             ImmutableArray<INamedTypeSymbol> definitions,
             Compilation compilation,
+            Compilation templateCompilation,
             List<CapturedSource>? capturedSources) {
         var graph = BuildCompositionGraph(definitions);
         RemoveConflictingCompositions(context, graph, compilation);
@@ -30,7 +31,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             }
 
             var source = BuildPublishedModel(
-                definition, documentTypeAttribute, context, graph, compositeTargets.Contains(definition));
+                definition, documentTypeAttribute, context, graph, compositeTargets.Contains(definition), templateCompilation);
             if (source.Length == 0) {
                 continue;
             }
@@ -45,7 +46,8 @@ public sealed partial class CodeFirstRegistryGenerator {
             AttributeData documentTypeAttribute,
             SourceProductionContext context,
             IReadOnlyDictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> graph,
-            bool isComposite) {
+            bool isComposite,
+            Compilation templateCompilation) {
         var namespaceName = definition.ContainingNamespace.IsGlobalNamespace
             ? null
             : definition.ContainingNamespace.ToDisplayString();
@@ -176,7 +178,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             builder.Append(SymbolDisplay.FormatLiteral(propertyAlias, true));
             builder.AppendLine(")]");
             var isDeclared = SymbolEqualityComparer.Default.Equals(property.ContainingType, definition);
-            var isVariant = IsVariantProperty(property);
+            var isVariant = IsVariantProperty(property, templateCompilation);
             builder.Append(isDeclared ? "public partial " : "public ");
             builder.Append(propertyType);
             builder.Append(" ");

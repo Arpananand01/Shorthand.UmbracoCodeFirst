@@ -33,7 +33,7 @@ Declares a Document Type. Media and Member Types use `UCFMedia` and `UCFMember`.
 | `DefaultTemplateAlias` | named | Default template alias; must be included in `AllowedTemplateAliases` ([UCF119](analyzers/UCF119.md)). |
 | `AllowedTemplateAliases` | named | Aliases of templates allowed for this document type. |
 | `AllowedChildAliases` | named | Metadata only – *not yet synchronized*. |
-| `Variations` | named | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`; unset leaves Umbraco's setting unchanged. See [Languages and variations](languages.md). |
+| `Variations` | named | `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination; unset leaves Umbraco's setting unchanged. See [Languages and variations](languages.md). |
 
 Not inherited; one per class.
 
@@ -242,7 +242,7 @@ configured accidentally.
 | `Alias` | named (optional) | Umbraco alias; derived from `name` when omitted. |
 | `Icon` | named | Icon alias, e.g. `icon-document`. |
 | `AllowInLibrary` | named | Allowed in the library. |
-| `Variations` | named | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`; unset leaves Umbraco's setting unchanged. See [Languages and variations](languages.md). |
+| `Variations` | named | `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination; unset leaves Umbraco's setting unchanged. See [Languages and variations](languages.md). |
 
 Not inherited; one per class.
 
@@ -331,7 +331,7 @@ Declares a Document Type property. Must be on a `partial` property of a class th
 | `SortOrder` | named | Property sort order. |
 | `Mandatory` | named | Whether a value is required. |
 | `LabelOnTop` | named | Show the label above the editor. |
-| `Variations` | named | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`; the type must allow it ([UCF127](analyzers/generator-diagnostics.md#ucf127)). Variant properties also get a `GetX(culture, segment, fallback)` method. |
+| `Variations` | named | `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination; the type must allow it ([UCF127](analyzers/generator-diagnostics.md#ucf127)). Variant properties also get a `GetX(culture, segment, fallback)` method. |
 
 Supply exactly one code-first alias or existing Data Type key. For example:
 
@@ -351,13 +351,14 @@ display name.
 
 | Argument | Kind | Description |
 | -------- | ---- | ----------- |
-| `isoCode` | ctor | Culture ISO code, e.g. `sv-SE`; the generator adds a matching `IsoCode` constant. |
+| `isoCode` | ctor | Culture ISO code, e.g. `sv-SE`; casing is normalized and the generator adds a matching `IsoCode` constant. |
 | `Name` | named (optional) | Display name; the culture's English name when omitted. |
 | `IsDefault` | named | Make this the default language. |
 | `IsMandatory` | named | Require content in this language before publishing. |
 | `FallbackLanguage` | named | Another `UCFLanguage` class to fall back to. |
 
-An existing language with the same ISO code is adopted. Languages are never deleted. See
+An existing language with the same ISO code is adopted when its settings already match, and
+skipped otherwise. Languages are never deleted. See
 [Languages and variations](languages.md).
 
 ## `UCFDescription` – class or property

@@ -14,7 +14,7 @@ public sealed partial class CodeFirstRegistryGenerator {
     private static readonly DiagnosticDescriptor _invalidVariations = new(
         "UCF126",
         "Invalid variations value",
-        "Variations value '{0}' on '{1}' is invalid; use Invariant, Culture, Segment or CultureAndSegment",
+        "Variations value '{0}' on '{1}' is invalid; use Invariant, Culture, Segment, CultureAndSegment or a comma-separated combination such as 'Culture, Segment'",
         "CodeFirst",
             DiagnosticSeverity.Error,
             isEnabledByDefault: true);
@@ -42,19 +42,34 @@ public sealed partial class CodeFirstRegistryGenerator {
         Segment = 2,
     }
 
-    // Mirrors Umbraco's ContentVariation names; "Invariant" is accepted as an alias for "Nothing".
+    // Mirrors Umbraco's ContentVariation names, alone or as a comma-separated combination like Enum.Parse
+    // accepts them; "Invariant" is accepted as an alias for "Nothing". Must match the runtime ParseVariations.
     private static VariationFlags? ParseVariations(string? value) {
         if (value is null) {
             return null;
         }
 
-        return value.Trim().ToUpperInvariant() switch {
-            "INVARIANT" or "NOTHING" => VariationFlags.None,
-            "CULTURE" => VariationFlags.Culture,
-            "SEGMENT" => VariationFlags.Segment,
-            "CULTUREANDSEGMENT" => VariationFlags.Culture | VariationFlags.Segment,
-            _ => null,
-        };
+        var flags = VariationFlags.None;
+        foreach (var part in value.Split(',')) {
+            switch (part.Trim().ToUpperInvariant()) {
+                case "INVARIANT":
+                case "NOTHING":
+                    break;
+                case "CULTURE":
+                    flags |= VariationFlags.Culture;
+                    break;
+                case "SEGMENT":
+                    flags |= VariationFlags.Segment;
+                    break;
+                case "CULTUREANDSEGMENT":
+                    flags |= VariationFlags.Culture | VariationFlags.Segment;
+                    break;
+                default:
+                    return null;
+            }
+        }
+
+        return flags;
     }
 
     private static string FormatVariations(VariationFlags flags) => flags switch {
@@ -70,33 +85,29 @@ public sealed partial class CodeFirstRegistryGenerator {
     }
 
     // The attribute's constructor is unresolved while it references a data type Alias constant this
-    // generator has not emitted yet; its named arguments are then empty, so read the syntax instead.
-    private static string? GetPropertyVariationsValue(IPropertySymbol property, AttributeData? attribute) {
-        if (GetNamedStringOrNull(attribute, "Variations") is { } value) {
-            return value;
-        }
-
-        var syntaxValue = GetSyntaxNamedStringArgument(FindAttributeSyntax(property, _propertyAttributeMetadataName), "Variations");
-        return syntaxValue.Length > 0 ? syntaxValue : null;
-    }
+    // generator emits; its named arguments are then empty. Rebinding it against the compilation that holds
+    // the generated constants resolves it, the same way the registry reads it.
+    private static string? GetPropertyVariationsValue(AttributeData? attribute, Compilation templateCompilation) =>
+        attribute is null ? null : GetNamedStringOrNull(GetReboundAttribute(attribute, templateCompilation), "Variations");
 
     /// <summary>Gets how a code-first property varies, or <see langword="null"/> when it is unset or invalid.</summary>
-    private static VariationFlags? GetPropertyVariations(IPropertySymbol property) =>
-        ParseVariations(GetPropertyVariationsValue(property, FindAttribute(property, _propertyAttributeMetadataName)));
+    private static VariationFlags? GetPropertyVariations(IPropertySymbol property, Compilation templateCompilation) =>
+        ParseVariations(GetPropertyVariationsValue(FindAttribute(property, _propertyAttributeMetadataName), templateCompilation));
 
-    private static bool IsVariantProperty(IPropertySymbol property) =>
-        GetPropertyVariations(property) is { } flags && flags != VariationFlags.None;
+    private static bool IsVariantProperty(IPropertySymbol property, Compilation templateCompilation) =>
+        GetPropertyVariations(property, templateCompilation) is { } flags && flags != VariationFlags.None;
 
     private static void ReportVariationProblems(
             SourceProductionContext context,
-            ImmutableArray<INamedTypeSymbol> definitions) {
+            ImmutableArray<INamedTypeSymbol> definitions,
+            Compilation templateCompilation) {
         foreach (var definition in definitions) {
             var typeAttribute = FindContentTypeAttribute(definition);
             if (typeAttribute is null) {
                 continue;
             }
 
-            var typeValue = GetNamedStringOrNull(typeAttribute, "Variations");
+            var typeValue = GetNamedStringOrNull(GetReboundAttribute(typeAttribute, templateCompilation), "Variations");
             var typeVariations = ParseVariations(typeValue);
             if (typeValue is not null && typeVariations is null) {
                 context.ReportDiagnostic(Diagnostic.Create(
@@ -112,7 +123,7 @@ public sealed partial class CodeFirstRegistryGenerator {
                     continue;
                 }
 
-                var propertyValue = GetPropertyVariationsValue(property, propertyAttribute);
+                var propertyValue = GetPropertyVariationsValue(propertyAttribute, templateCompilation);
                 if (propertyValue is null) {
                     continue;
                 }
@@ -146,7 +157,29 @@ public sealed partial class CodeFirstRegistryGenerator {
         FindAttribute(symbol, _languageAttributeMetadataName);
 
     private static string GetLanguageIsoCode(AttributeData attribute) =>
-        GetStringArgument(attribute, 0).Trim();
+        NormalizeIsoCode(GetStringArgument(attribute, 0).Trim());
+
+    // BCP 47 casing, as CultureInfo.Name uses it: lowercase language, title-case script, uppercase region
+    // ("sv-se" becomes "sv-SE", "zh-hans" becomes "zh-Hans"). Done here rather than through CultureInfo so
+    // the generated IsoCode does not depend on the compiler host's globalization data.
+    private static string NormalizeIsoCode(string isoCode) {
+        var parts = isoCode.Split('-');
+        for (var index = 0; index < parts.Length; index++) {
+            var part = parts[index];
+            parts[index] = index == 0
+                ? part.ToLowerInvariant()
+                : part.Length == 2 && part.All(char.IsLetter)
+                    ? part.ToUpperInvariant()
+                    : part.Length == 4 && part.All(char.IsLetter)
+                        ? char.ToUpperInvariant(part[0]) + part.Substring(1).ToLowerInvariant()
+                        : part.ToLowerInvariant();
+        }
+
+        return string.Join("-", parts);
+    }
+
+    private static string? GetLanguageName(AttributeData attribute) =>
+        GetNamedStringOrNull(attribute, "Name")?.Trim() is { Length: > 0 } name ? name : null;
 
     private static INamedTypeSymbol? GetFallbackLanguageType(AttributeData attribute) =>
         attribute.NamedArguments.FirstOrDefault(static argument => argument.Key == "FallbackLanguage").Value.Value as INamedTypeSymbol;
@@ -164,7 +197,7 @@ public sealed partial class CodeFirstRegistryGenerator {
         var call = new ConstructorCall(_definitionTypeName)
             .Argument("Kind", _definitionKindTypeName + ".Language")
             .Argument("Alias", SymbolDisplay.FormatLiteral(isoCode, true))
-            .Argument("Name", FormatNullableLiteral(GetNamedStringOrNull(attribute, "Name") ?? isoCode))
+            .Argument("Name", FormatNullableLiteral(GetLanguageName(attribute) ?? isoCode))
             .Argument("EditorAlias", "null")
             .Argument("Properties", "[]")
             .OptionalArgument("Language", settings);
@@ -198,6 +231,15 @@ public sealed partial class CodeFirstRegistryGenerator {
             } else if (!IsKnownCulture(isoCode)) {
                 Report(definition, attribute, $"'{isoCode}' is not a known culture ISO code, such as 'en-US' or 'sv-SE'");
             }
+
+            if (GetNamedStringOrNull(attribute, "Name") is { } name && string.IsNullOrWhiteSpace(name)) {
+                Report(definition, attribute, "Name must not be empty; leave it unset to use the culture's name");
+            }
+
+            if (FindContentTypeAttribute(definition) is not null
+                || FindAttribute(definition, _dataTypeAttributeMetadataName) is not null) {
+                Report(definition, attribute, "a language class cannot also declare a content type or data type");
+            }
         }
 
         foreach (var group in languages
@@ -223,9 +265,12 @@ public sealed partial class CodeFirstRegistryGenerator {
                 continue;
             }
 
+            // The fallback must be synchronized too: a language class in this project, which the generator
+            // only picks up when it is partial. A language from a referenced assembly is never created.
             if (fallbackArgument.Value.Value is not INamedTypeSymbol fallbackType
-                || FindLanguageAttribute(fallbackType) is null) {
-                Report(definition, attribute, "FallbackLanguage must be a class with [UCFLanguage]");
+                || FindLanguageAttribute(fallbackType) is null
+                || !languages.Any(language => SymbolEqualityComparer.Default.Equals(language.Definition, fallbackType))) {
+                Report(definition, attribute, "FallbackLanguage must be a partial class with [UCFLanguage] in this project");
                 continue;
             }
 

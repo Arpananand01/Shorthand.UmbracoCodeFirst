@@ -1209,15 +1209,18 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         return changed;
     }
 
-    // Accepts Umbraco's ContentVariation names, plus "Invariant" for ContentVariation.Nothing.
+    // Accepts Umbraco's ContentVariation names, plus "Invariant" for ContentVariation.Nothing, alone or as a
+    // comma-separated combination such as "Culture, Segment". Must match the generator's UCF126 check.
     internal static ContentVariation ParseVariations(string value, string target) {
-        var variationValue = string.Equals(value.Trim(), "Invariant", StringComparison.OrdinalIgnoreCase)
-            ? nameof(ContentVariation.Nothing)
-            : value.Trim();
-        if(!Enum.TryParse<ContentVariation>(variationValue, true, out var variations)
-            || !Enum.IsDefined(variations)
-            || int.TryParse(variationValue, out _)) {
-            throw new InvalidOperationException($"The {target} variations value '{value}' is invalid.");
+        var variations = ContentVariation.Nothing;
+        foreach(var part in value.Split(',')) {
+            variations |= part.Trim().ToUpperInvariant() switch {
+                "INVARIANT" or "NOTHING" => ContentVariation.Nothing,
+                "CULTURE" => ContentVariation.Culture,
+                "SEGMENT" => ContentVariation.Segment,
+                "CULTUREANDSEGMENT" => ContentVariation.CultureAndSegment,
+                _ => throw new InvalidOperationException($"The {target} variations value '{value}' is invalid."),
+            };
         }
 
         return variations;

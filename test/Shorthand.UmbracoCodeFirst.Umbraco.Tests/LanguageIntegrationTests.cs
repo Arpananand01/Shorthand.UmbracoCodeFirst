@@ -90,7 +90,7 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     }
 
     [Fact]
-    public async Task SynchronizeAsync_ManualAndInvalidLanguages_LeavesManualLanguageAndFailsInvalidCode_Async() {
+    public async Task SynchronizeAsync_ManualAndInvalidLanguages_SkipsCustomizedManualLanguageAndFailsInvalidCode_Async() {
         // Arrange
         EnsureEnabled();
         using var scope = fixture.Services.CreateScope();
@@ -103,6 +103,7 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
         var registry = new TestRegistry([
             .. new GeneratedCodeFirstDefinitionRegistry().Definitions,
             Language("xx-NOTREAL", "Not real", new CodeFirstLanguageSettings()),
+            Language("fi-FI", "fi-FI", new CodeFirstLanguageSettings()),
         ]);
         var synchronizer = new CodeFirstSynchronizer(
             registry, services.GetRequiredService<ICodeFirstDefinitionStore>(), new SynchronizationReportStore(),
@@ -115,6 +116,7 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
         var invalid = report.Items.Single(item => item.Alias == "xx-NOTREAL");
         invalid.Status.ShouldBe(SynchronizationStatus.Failed);
         invalid.Message.ShouldNotBeNull().ShouldContain("not a known culture");
+        report.Items.Single(item => item.Alias == "fi-FI").Status.ShouldBe(SynchronizationStatus.Skipped);
         report.Items.Where(item => item.Kind == CodeFirstDefinitionKind.Language && item.Alias != "xx-NOTREAL")
             .ShouldAllBe(item => item.Status != SynchronizationStatus.Failed);
         var untouched = (await languageService.GetAsync("fi-FI")).ShouldNotBeNull();
