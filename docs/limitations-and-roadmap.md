@@ -81,7 +81,11 @@ collection layouts and the workspace icon, name and content-first settings are n
 ### Additional Umbraco features
 
 - **Webhook configuration** – per-document-type webhook event triggers
-- **Document blueprints** – content blueprints/scaffolds
+
+## Out of scope
+
+- **Document blueprints** – blueprints are pre-filled content that editors set up for their own
+  convenience, so they are managed in the backoffice rather than declared in code.
 
 ## Possible next stages
 
