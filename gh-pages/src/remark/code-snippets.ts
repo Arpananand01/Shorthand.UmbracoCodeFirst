@@ -3,16 +3,16 @@ import path from 'node:path';
 
 // Replaces the body of a code fence such as
 //
-//   ```csharp snippet="Blog/BlogPost.cs#blog-post"
+//   ```csharp snippet="Site/Models/Documents/BlogPost.cs#blog-post"
 //   ```
 //
-// with a region from the compiled samples project, so the code shown in the docs is the code that
+// with a region from one of the compiled sample projects in gh-pages/samples, so the code shown in the docs is the code that
 // builds (with the source generator and analyzers) in CI. A region is delimited by
 // `// <snippet:name>` and `// </snippet:name>` (`@* <snippet:name> *@` in Razor files). JSON has
 // no comments, so include JSON files whole by leaving out `#name`. Marker lines of other regions inside the included text are removed and the
 // result is dedented. A missing file or region fails the build.
 
-export const samplesRoot = path.resolve(__dirname, '../../samples/Shorthand.UmbracoCodeFirst.Docs.Samples');
+export const samplesRoot = path.resolve(__dirname, '../../samples');
 
 type Node = {
   type: string;
@@ -36,7 +36,7 @@ function dedent(lines: string[]): string[] {
 export function readSnippet(file: string, region: string | undefined, root = samplesRoot): string {
   const fullPath = path.resolve(root, file);
   if (!fullPath.startsWith(root)) {
-    throw new Error(`Snippet path "${file}" points outside the samples project.`);
+    throw new Error(`Snippet path "${file}" points outside gh-pages/samples.`);
   }
 
   if (!fs.existsSync(fullPath)) {

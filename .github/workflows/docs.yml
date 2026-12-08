@@ -36,10 +36,12 @@ jobs:
       with:
         global-json-file: global.json
 
-    # The code blocks in the docs are pulled from this project, so it must compile with the
+    # The code blocks in the docs are pulled from these projects, so they must compile with the
     # source generator and analyzers before the site is built.
     - name: Build documentation samples
-      run: dotnet build gh-pages/samples/Shorthand.UmbracoCodeFirst.Docs.Samples/Shorthand.UmbracoCodeFirst.Docs.Samples.csproj --configuration Release
+      run: |
+        dotnet build gh-pages/samples/Site/Shorthand.UmbracoCodeFirst.Docs.Site.csproj --configuration Release
+        dotnet build gh-pages/samples/Reference/Shorthand.UmbracoCodeFirst.Docs.Reference.csproj --configuration Release
 
     - name: Install Node.js
       uses: actions/setup-node@v7

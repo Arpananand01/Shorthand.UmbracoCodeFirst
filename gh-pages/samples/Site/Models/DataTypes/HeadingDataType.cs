@@ -2,7 +2,7 @@
 using Shorthand.UmbracoCodeFirst.Attributes;
 using Shorthand.UmbracoCodeFirst.PropertyEditors;
 
-namespace Docs.Samples.Models.DataTypes;
+namespace MySite.Models.DataTypes;
 
 [UCFDataType("Heading", typeof(UmbracoEditors.TextBox), typeof(HeadingConfiguration))]
 public partial class HeadingDataType;

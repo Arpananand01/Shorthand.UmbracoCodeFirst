@@ -1,0 +1,4 @@
+<Project>
+  <!-- What the Shorthand.UmbracoCodeFirst package adds to a consuming project through buildTransitive. -->
+  <Import Project="$(MSBuildThisFileDirectory)..\..\src\Shorthand.UmbracoCodeFirst\buildTransitive\Shorthand.UmbracoCodeFirst.targets" />
+</Project>

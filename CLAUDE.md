@@ -72,7 +72,7 @@ npm run typecheck
 ```
 
 - Sections live in `gh-pages/docs/{getting-started,how-it-works,api,analyzers}`, one sidebar each; order pages with `sidebar_position` front matter.
-- C# code in the docs is not written inline. It lives in the compiled samples project `gh-pages/samples/Shorthand.UmbracoCodeFirst.Docs.Samples` between `// <snippet:name>` and `// </snippet:name>` markers (`@* <snippet:name> *@` in Razor) and is pulled in with a fence such as ```` ```csharp snippet="Models/DataTypes/HeadingDataType.cs#heading-data-type" ````. Omit `#name` to include a whole file. Build the samples project after changing a snippet.
+- C# code in the docs is not written inline. It lives in the compiled sample projects `gh-pages/samples/Site` (the Getting started example site) and `gh-pages/samples/Reference` (API examples) between `// <snippet:name>` and `// </snippet:name>` markers (`@* <snippet:name> *@` in Razor) and is pulled in with a fence such as ```` ```csharp snippet="Site/Models/DataTypes/HeadingDataType.cs#heading-data-type" ````. Omit `#name` to include a whole file. Build the sample project after changing a snippet. See `gh-pages/README.md` for the writing conventions.
 
 ## Local Development
 
