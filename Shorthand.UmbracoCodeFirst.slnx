@@ -2,6 +2,9 @@
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/Shorthand.UmbracoCodeFirst.Benchmarks/Shorthand.UmbracoCodeFirst.Benchmarks.csproj" />
   </Folder>
+  <Folder Name="/gh-pages/">
+    <Project Path="gh-pages/samples/Shorthand.UmbracoCodeFirst.Docs.Samples/Shorthand.UmbracoCodeFirst.Docs.Samples.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Shorthand.UmbracoCodeFirst/Shorthand.UmbracoCodeFirst.csproj" />
     <Project Path="src/Shorthand.UmbracoCodeFirst.Analyzers/Shorthand.UmbracoCodeFirst.Analyzers.csproj" />

@@ -59,6 +59,21 @@ npm run generate-client
 
 The backoffice OpenAPI document (`/umbraco/openapi/shorthandumbracocodefirstbackoffice.json`) includes endpoints whose API explorer group is `Constants.ApiName`; keep new controllers in that group.
 
+## Documentation Site
+
+The user documentation is a Docusaurus site in `gh-pages/`, deployed to GitHub Pages from `develop` by `.github/workflows/docs.yml` (https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/). `docs/` holds repository and contributor documentation and is not part of the site.
+
+```powershell
+cd gh-pages
+npm install
+npm start          # Dev server with hot reload
+npm run build      # Production build; fails on broken links and missing snippets
+npm run typecheck
+```
+
+- Sections live in `gh-pages/docs/{getting-started,how-it-works,api,analyzers}`, one sidebar each; order pages with `sidebar_position` front matter.
+- C# code in the docs is not written inline. It lives in the compiled samples project `gh-pages/samples/Shorthand.UmbracoCodeFirst.Docs.Samples` between `// <snippet:name>` and `// </snippet:name>` markers (`@* <snippet:name> *@` in Razor) and is pulled in with a fence such as ```` ```csharp snippet="Models/DataTypes/HeadingDataType.cs#heading-data-type" ````. Omit `#name` to include a whole file. Build the samples project after changing a snippet.
+
 ## Local Development
 
 ```powershell
