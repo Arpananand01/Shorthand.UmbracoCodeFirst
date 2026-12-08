@@ -18,3 +18,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Runtime files when a sample project is run locally (e.g. to take backoffice screenshots)
+/samples/*/umbraco/
+/samples/*/wwwroot/media/
+/samples/*/appsettings.Local.json
