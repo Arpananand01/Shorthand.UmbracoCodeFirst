@@ -103,6 +103,9 @@ export type CodeFirstStatusProperty = {
     labelOnTop: boolean;
     dataTypeKey?: null | string;
     variations?: null | string;
+    isSensitive: boolean;
+    memberCanEdit: boolean;
+    memberCanView: boolean;
 };
 
 export type CodeFirstStatusResponse = {

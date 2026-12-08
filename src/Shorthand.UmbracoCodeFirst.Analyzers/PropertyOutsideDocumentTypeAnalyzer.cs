@@ -17,7 +17,7 @@ public sealed class PropertyOutsideDocumentTypeAnalyzer : DiagnosticAnalyzer {
     private static void AnalyzeProperty(SymbolAnalysisContext context) {
         var property = (IPropertySymbol)context.Symbol;
         if(!property.GetAttributes().Any(static attribute =>
-            attribute.AttributeClass?.Name == "UCFPropertyAttribute")
+            CodeFirstAnalyzerHelpers.IsPropertyAttribute(attribute.AttributeClass))
             || property.ContainingType is not null
                 && CodeFirstAnalyzerHelpers.HasDocumentTypeAttribute(property.ContainingType)) {
             return;

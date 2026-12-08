@@ -72,7 +72,8 @@ The source generator and synchronizer support:
 - **Document Types and Element Types** with descriptions, icons, compositions, folders, variations,
   allowed children, tabs, groups, properties, validation, templates, and generated published models.
 - **Media Types and Member Types** with folders, variations, allowed children, tabs, groups,
-  properties, validation, and ownership-aware synchronization.
+  properties, validation, and ownership-aware synchronization. Member Type properties declared with
+  `UCFMemberProperty` can be marked as sensitive data or editable/visible on the member's profile.
 - **Data Types** with generated editor aliases/UI aliases and catalog-driven configuration bases.
   The built-in `UmbracoEditors` catalog covers all documented editors, including scalar settings and
   structured JSON settings for blocks, pickers, crops, colors, dropdowns, and rich text. Typed

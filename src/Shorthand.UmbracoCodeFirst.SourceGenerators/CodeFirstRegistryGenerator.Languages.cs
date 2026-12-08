@@ -92,7 +92,7 @@ public sealed partial class CodeFirstRegistryGenerator {
 
     /// <summary>Gets how a code-first property varies, or <see langword="null"/> when it is unset or invalid.</summary>
     private static VariationFlags? GetPropertyVariations(IPropertySymbol property, Compilation templateCompilation) =>
-        ParseVariations(GetPropertyVariationsValue(FindAttribute(property, _propertyAttributeMetadataName), templateCompilation));
+        ParseVariations(GetPropertyVariationsValue(FindPropertyAttribute(property), templateCompilation));
 
     private static bool IsVariantProperty(IPropertySymbol property, Compilation templateCompilation) =>
         GetPropertyVariations(property, templateCompilation) is { } flags && flags != VariationFlags.None;
@@ -118,7 +118,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             }
 
             foreach (var property in definition.GetMembers().OfType<IPropertySymbol>()) {
-                var propertyAttribute = FindAttribute(property, _propertyAttributeMetadataName);
+                var propertyAttribute = FindPropertyAttribute(property);
                 if (propertyAttribute is null) {
                     continue;
                 }

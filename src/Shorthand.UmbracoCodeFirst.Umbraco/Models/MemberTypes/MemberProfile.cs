@@ -7,13 +7,17 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.Models.MemberTypes;
 [UCFFolderPath("Profiles")]
 [UCFDescription("Profile fields managed by the code-first Member Type.")]
 public partial class MemberProfile {
-    [UCFProperty("Display Name", CodeFirstTextDataType.Alias, Mandatory = true)]
+    [UCFMemberProperty("Display Name", CodeFirstTextDataType.Alias, Mandatory = true, MemberCanEdit = true, MemberCanView = true)]
     [MemberProfileGroup]
     public string? DisplayName { get; set; }
 
     [UCFProperty("Biography", CodeFirstLongTextDataType.Alias)]
     [MemberProfileGroup]
     public string? Biography { get; set; }
+
+    [UCFMemberProperty("Date of Birth", CodeFirstDateDataType.Alias, IsSensitive = true)]
+    [MemberProfileGroup]
+    public DateTime? DateOfBirth { get; set; }
 }
 
 internal sealed class MemberProfileGroupAttribute : UCFGroupAttribute {

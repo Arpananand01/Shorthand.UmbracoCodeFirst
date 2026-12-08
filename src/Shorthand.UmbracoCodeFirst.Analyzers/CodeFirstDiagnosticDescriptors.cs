@@ -128,4 +128,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Error,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF119.md");
+
+    public static readonly DiagnosticDescriptor MemberPropertyOutsideMemberType = new(
+            CodeFirstDiagnosticIds.MemberPropertyOutsideMemberType,
+        "Member property requires a member type",
+        "Property '{0}' uses UCFMemberProperty {1}",
+        "CodeFirst",
+            DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.DocumentationBaseUrl + "/UCF129.md");
 }

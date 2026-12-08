@@ -20,6 +20,9 @@ export type StatusProperty = {
   validationMessage?: string;
   labelOnTop: boolean;
   variations?: string | null;
+  isSensitive?: boolean;
+  memberCanEdit?: boolean;
+  memberCanView?: boolean;
 };
 
 export type LanguageStatus = {

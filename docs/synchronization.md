@@ -185,6 +185,8 @@ For an existing **owned** Document Type, the following are reconciled:
 - Properties: created if missing; existing properties have name, description, sort order,
   mandatory, validation expression/message and label-on-top updated, and are moved to the desired
   tab/group. Their Data Type is updated when the old and new storage types match.
+- Member Type properties: the sensitive-data, member-can-edit and member-can-view settings from
+  `UCFMemberProperty` (all `false` for a plain `UCFProperty`)
 
 Properties with the same sort order retain their declaration order within a tab or group.
 Manually managed properties keep their positions; managed properties use the next available

@@ -319,8 +319,9 @@ defaults to `1`. Unsupported typed fields report `UCF112`.
 
 ## `UCFProperty` – property
 
-Declares a Document Type property. Must be on a `partial` property of a class that has
-`UCFDocument`.
+Declares a property on a Document Type, Element Type, Media Type or Member Type. Must be on a
+property of a class that has `UCFDocument`, `UCFElementType`, `UCFMedia` or `UCFMember`; use a
+`partial` property to get a typed published model property.
 
 | Argument | Kind | Description |
 | -------- | ---- | ----------- |
@@ -343,6 +344,33 @@ public partial MediaWithCrops? Image { get; }
 The key can reference a built-in or manually created Data Type. Code First does not own, configure,
 or delete it. A missing key fails synchronization; changing the externally managed configuration
 can change the property's runtime value shape.
+
+## `UCFMemberProperty` – property
+
+A `UCFProperty` for Member Types. It takes the same arguments as `UCFProperty` and adds the
+settings that only Member Type properties have. Use it only on a class with `UCFMember`
+([UCF129](analyzers/UCF129.md)).
+
+| Argument | Kind | Description |
+| -------- | ---- | ----------- |
+| `IsSensitive` | named | Mark the value as sensitive data. Backoffice users outside the *Sensitive data* user group see it as hidden and cannot export it. |
+| `MemberCanEdit` | named | Let members edit the value on their own profile. |
+| `MemberCanView` | named | Show the value on the member's profile. |
+
+```csharp
+[UCFMember("Member Profile")]
+public partial class MemberProfile {
+    [UCFMemberProperty("Display Name", TextDataType.Alias, MemberCanEdit = true, MemberCanView = true)]
+    public string? DisplayName { get; set; }
+
+    [UCFMemberProperty("Date of Birth", DateDataType.Alias, IsSensitive = true)]
+    public DateTime? DateOfBirth { get; set; }
+}
+```
+
+All three settings default to `false`, like a plain `UCFProperty` on a Member Type. Synchronization
+sets each one to the declared value, so switching a property back to `UCFProperty` clears them.
+See Umbraco's [sensitive data on members](https://docs.umbraco.com/umbraco-cms/run-in-production/security/sensitive-data-on-members).
 
 ## `UCFLanguage` – class
 

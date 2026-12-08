@@ -15,4 +15,7 @@ public sealed record CodeFirstStatusProperty(
     string? ValidationMessage,
     bool LabelOnTop,
     string? DataTypeKey = null,
-    string? Variations = null);
+    string? Variations = null,
+    bool IsSensitive = false,
+    bool MemberCanEdit = false,
+    bool MemberCanView = false);

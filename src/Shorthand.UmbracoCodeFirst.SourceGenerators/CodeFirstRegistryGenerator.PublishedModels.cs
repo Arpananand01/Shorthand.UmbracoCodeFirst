@@ -156,8 +156,8 @@ public sealed partial class CodeFirstRegistryGenerator {
                 continue;
             }
 
-            var propertyAttribute = FindAttribute(property, _propertyAttributeMetadataName)!;
-            var propertySyntax = FindAttributeSyntax(property, _propertyAttributeMetadataName);
+            var propertyAttribute = FindPropertyAttribute(property)!;
+            var propertySyntax = FindPropertyAttributeSyntax(property);
             var (propertyName, propertyAlias) = GetPropertyMetadata(propertyAttribute, propertySyntax);
             var propertyType = property.Type.ToDisplayString(
                 SymbolDisplayFormat.FullyQualifiedFormat

@@ -79,7 +79,7 @@ public sealed partial class CodeFirstRegistryGenerator {
 
     private static IEnumerable<IPropertySymbol> GetDeclaredModelProperties(INamedTypeSymbol model) =>
         model.GetMembers().OfType<IPropertySymbol>()
-            .Where(static property => FindAttribute(property, _propertyAttributeMetadataName) is not null)
+            .Where(static property => FindPropertyAttribute(property) is not null)
             .OrderBy(static property => property.Name, StringComparer.Ordinal);
 
     private static string GetCompositeInterfaceName(INamedTypeSymbol model) =>
@@ -111,7 +111,7 @@ public sealed partial class CodeFirstRegistryGenerator {
                 var baseType = compilation.GetTypeByMetadataName(baseName);
                 if(model.GetMembers(property.Name).Any(member =>
                     member is not IPropertySymbol existing
-                    || FindAttribute(existing, _propertyAttributeMetadataName) is null)
+                    || FindPropertyAttribute(existing) is null)
                     || HasAccessibleMember(baseType, property.Name)
                     || property.Name == model.Name
                     || property.Name is "PropertyAliases" or "ModelTypeAlias" or "ModelItemType"

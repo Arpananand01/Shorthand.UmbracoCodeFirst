@@ -882,6 +882,15 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                     changed = true;
                 }
 
+                if(ApplyMemberPropertySettings(contentType, property)) {
+                    logger.LogDebug(
+                        "Updating member settings of property {PropertyAlias} on {DefinitionKind} {DefinitionAlias}",
+                        property.Alias,
+                        definition.Kind,
+                        definition.Alias);
+                    changed = true;
+                }
+
                 continue;
             }
 
@@ -907,6 +916,8 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             if(addedProperty is not null) {
                 ApplyPropertySettings(addedProperty, property, sortOrder);
             }
+
+            ApplyMemberPropertySettings(contentType, property);
 
             logger.LogDebug(
                 "Adding property {PropertyAlias} using data type {DataTypeAlias} to {DefinitionKind} {DefinitionAlias} in group {GroupAlias}",
@@ -1204,6 +1215,34 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 propertyType.Variations = variations;
                 changed = true;
             }
+        }
+
+        return changed;
+    }
+
+    // Member types keep the sensitive and member access flags on the type itself, keyed by property alias.
+    private static bool ApplyMemberPropertySettings(
+            IContentTypeComposition contentType,
+            CodeFirstPropertyDefinition definition) {
+        if(contentType is not IMemberType memberType) {
+            return false;
+        }
+
+        var changed = false;
+
+        if(memberType.IsSensitiveProperty(definition.Alias) != definition.IsSensitive) {
+            memberType.SetIsSensitiveProperty(definition.Alias, definition.IsSensitive);
+            changed = true;
+        }
+
+        if(memberType.MemberCanEditProperty(definition.Alias) != definition.MemberCanEdit) {
+            memberType.SetMemberCanEditProperty(definition.Alias, definition.MemberCanEdit);
+            changed = true;
+        }
+
+        if(memberType.MemberCanViewProperty(definition.Alias) != definition.MemberCanView) {
+            memberType.SetMemberCanViewProperty(definition.Alias, definition.MemberCanView);
+            changed = true;
         }
 
         return changed;

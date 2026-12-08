@@ -9,13 +9,13 @@ internal static class CodeFirstAttributeParser {
             out AliasOccurrence occurrence) {
         occurrence = null!;
         var attributeName = attribute.AttributeClass?.Name ?? string.Empty;
-        if(attributeName is not (
+        var isProperty = CodeFirstAnalyzerHelpers.IsPropertyAttribute(attribute.AttributeClass);
+        if(!isProperty && attributeName is not (
             "UCFDocumentAttribute"
             or "UCFElementTypeAttribute"
             or "UCFMediaAttribute"
             or "UCFMemberAttribute"
-            or "UCFDataTypeAttribute"
-            or "UCFPropertyAttribute")) {
+            or "UCFDataTypeAttribute")) {
             return false;
         }
 
@@ -27,7 +27,7 @@ internal static class CodeFirstAttributeParser {
         occurrence = new AliasOccurrence(
             alias,
             symbol,
-            attributeName == "UCFPropertyAttribute"
+            isProperty
                 ? AliasScope.ContainingType
                 : AliasScope.Global,
             attribute.ApplicationSyntaxReference?.GetSyntax().GetLocation()
@@ -160,7 +160,7 @@ internal static class CodeFirstAttributeParser {
             IPropertySymbol property,
             out EditorPropertyOccurrence occurrence) {
         occurrence = null!;
-        if(attribute.AttributeClass?.Name != "UCFPropertyAttribute") {
+        if(!CodeFirstAnalyzerHelpers.IsPropertyAttribute(attribute.AttributeClass)) {
             return false;
         }
 

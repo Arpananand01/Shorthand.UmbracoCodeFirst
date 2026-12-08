@@ -34,8 +34,8 @@ public sealed class IncompatibleEditorTypeAnalyzer : DiagnosticAnalyzer {
             compilationContext.RegisterSyntaxNodeAction(syntaxContext => {
                 var declaration = (PropertyDeclarationSyntax)syntaxContext.Node;
                 if(declaration.AttributeLists.SelectMany(static list => list.Attributes).Any(attribute =>
-                        (syntaxContext.SemanticModel.GetSymbolInfo(attribute).Symbol as IMethodSymbol)?
-                            .ContainingType.Name == "UCFPropertyAttribute")
+                        CodeFirstAnalyzerHelpers.IsPropertyAttribute(
+                            (syntaxContext.SemanticModel.GetSymbolInfo(attribute).Symbol as IMethodSymbol)?.ContainingType))
                     && syntaxContext.SemanticModel.GetDeclaredSymbol(declaration) is IPropertySymbol property) {
                     Collect(property, dataTypes, properties);
                 }

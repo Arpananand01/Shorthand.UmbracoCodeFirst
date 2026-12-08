@@ -576,6 +576,15 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                   ${property.variations
                     ? html`<small>${this.localize.term("codeFirst_variesBy", property.variations)}</small>`
                     : ""}
+                  ${property.isSensitive
+                    ? html`<small>${this.localize.term("codeFirst_sensitive")}</small>`
+                    : ""}
+                  ${property.memberCanEdit
+                    ? html`<small>${this.localize.term("codeFirst_memberCanEdit")}</small>`
+                    : ""}
+                  ${property.memberCanView
+                    ? html`<small>${this.localize.term("codeFirst_memberCanView")}</small>`
+                    : ""}
                 </uui-table-cell>
                 <uui-table-cell>${property.alias}</uui-table-cell>
                 <uui-table-cell>${property.dataTypeAlias || property.dataTypeKey}</uui-table-cell>

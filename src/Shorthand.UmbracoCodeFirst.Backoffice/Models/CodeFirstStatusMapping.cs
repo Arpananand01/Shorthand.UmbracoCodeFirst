@@ -94,7 +94,10 @@ internal static class CodeFirstStatusMapping {
                             property.ValidationMessage,
                             property.LabelOnTop,
                             property.DataTypeKey,
-                            property.Variations))
+                            property.Variations,
+                            property.IsSensitive,
+                            property.MemberCanEdit,
+                            property.MemberCanView))
                         .ToArray()) {
                     GeneratedSourceId = generatedSources?.GetId(index),
                     Language = definition.Language is { } language

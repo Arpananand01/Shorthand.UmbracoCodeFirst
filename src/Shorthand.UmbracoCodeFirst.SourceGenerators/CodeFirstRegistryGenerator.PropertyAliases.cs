@@ -39,7 +39,7 @@ public sealed partial class CodeFirstRegistryGenerator {
         foreach(var definition in definitions) {
             if(FindContentTypeAttribute(definition) is null || FindDocumentTypeAttribute(definition) is not null
                 || !definition.GetMembers().OfType<IPropertySymbol>()
-                    .Any(static property => FindAttribute(property, _propertyAttributeMetadataName) is not null)) {
+                    .Any(static property => FindPropertyAttribute(property) is not null)) {
                 continue;
             }
 
@@ -112,8 +112,8 @@ public sealed partial class CodeFirstRegistryGenerator {
             : "public static class PropertyAliases {");
         builder.Indent++;
         foreach(var property in properties) {
-            var attribute = FindAttribute(property, _propertyAttributeMetadataName)!;
-            var (_, alias) = GetPropertyMetadata(attribute, FindAttributeSyntax(property, _propertyAttributeMetadataName));
+            var attribute = FindPropertyAttribute(property)!;
+            var (_, alias) = GetPropertyMetadata(attribute, FindPropertyAttributeSyntax(property));
             builder.Append("public const string ");
             builder.Append(EscapeIdentifier(property.Name));
             builder.Append(" = ");
@@ -161,7 +161,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             if(baseType.GetMembers("PropertyAliases").Any(static member => member.DeclaredAccessibility != Accessibility.Private)
                 || (FindContentTypeAttribute(baseType) is not null
                     && baseType.GetMembers().OfType<IPropertySymbol>()
-                        .Any(static property => FindAttribute(property, _propertyAttributeMetadataName) is not null))) {
+                        .Any(static property => FindPropertyAttribute(property) is not null))) {
                 return true;
             }
         }
