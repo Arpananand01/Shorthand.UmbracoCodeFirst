@@ -230,6 +230,29 @@ only the matching code-first collection and leaves the Data Type intact. The old
 attribute property has been removed; replace it with `UCFCollection` to enable a collection.
 Custom layouts and workspace icon/name/content-first options are not supported.
 
+## `UCFHistoryCleanup` – class
+
+Sets a Document Type's history cleanup, which controls how many old content versions Umbraco keeps
+(Settings > History cleanup in the backoffice). Use it next to `UCFDocument`:
+
+```csharp
+[UCFDocument("Blog Post")]
+[UCFHistoryCleanup(KeepAllVersionsNewerThanDays = 7, KeepLatestVersionPerDayForDays = 90)]
+public partial class BlogPost { }
+```
+
+| Property | Meaning |
+| -------- | ------- |
+| `PreventCleanup` | Never clean up old versions; the day values are then ignored. |
+| `KeepAllVersionsNewerThanDays` | Keep every version for this many days. |
+| `KeepLatestVersionPerDayForDays` | Keep the latest version of each day for this many days. |
+
+A day value that is not set uses the global setting (`Umbraco:CMS:Content:ContentVersionCleanupPolicy`).
+Without the attribute, synchronization leaves the Document Type's current history cleanup alone; with
+it, code owns all three values, so an empty `[UCFHistoryCleanup]` resets the type to the global
+settings. [UCF131](analyzers/UCF131.md) warns about the attribute on other kinds of types, day values
+combined with `PreventCleanup`, and negative day values.
+
 ## `UCFElementType` – class
 
 Declares an Element Type. Element-only settings are kept separate from Document Types so

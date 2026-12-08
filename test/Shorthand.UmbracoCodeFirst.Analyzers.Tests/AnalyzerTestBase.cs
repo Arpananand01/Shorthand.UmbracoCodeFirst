@@ -47,6 +47,12 @@ public abstract class AnalyzerTestBase {
             }
             [global::System.AttributeUsage(global::System.AttributeTargets.Class)]
             public sealed class UCFCollectionAttribute(global::System.Type collectionConfiguration) : global::System.Attribute;
+            [global::System.AttributeUsage(global::System.AttributeTargets.Class)]
+            public sealed class UCFHistoryCleanupAttribute : global::System.Attribute {
+                public bool PreventCleanup { get; set; }
+                public int KeepAllVersionsNewerThanDays { get; set; }
+                public int KeepLatestVersionPerDayForDays { get; set; }
+            }
             [global::System.AttributeUsage(global::System.AttributeTargets.Class, AllowMultiple = true)]
             public sealed class UCFCompositeAttribute(global::System.Type contentType) : global::System.Attribute;
             public class UCFGroupAttribute : global::System.Attribute {
@@ -102,6 +108,7 @@ public abstract class AnalyzerTestBase {
         new DefaultTemplateNotAllowedAnalyzer(),
         new MemberPropertyOutsideMemberTypeAnalyzer(),
         new MandatoryMessageWithoutMandatoryAnalyzer(),
+        new InvalidHistoryCleanupAnalyzer(),
     ];
 
     protected static string Source(string source) {

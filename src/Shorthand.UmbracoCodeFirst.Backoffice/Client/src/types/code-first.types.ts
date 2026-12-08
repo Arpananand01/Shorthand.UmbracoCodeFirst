@@ -46,6 +46,11 @@ export type StatusItem = {
   allowedChildAliases: string[];
   variations?: string;
   collection?: { list: boolean; grid: boolean; pageSize: number } | null;
+  historyCleanup?: {
+    preventCleanup: boolean;
+    keepAllVersionsNewerThanDays?: number | null;
+    keepLatestVersionPerDayForDays?: number | null;
+  } | null;
   compositionAliases: string[];
   groups: LayoutItem[];
   tabs: LayoutItem[];

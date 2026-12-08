@@ -464,6 +464,40 @@ describe("expanded definition details", () => {
     expect(settings).toContain("codeFirst_collectionPageSize");
   });
 
+  it.each([
+    [
+      { preventCleanup: true, keepAllVersionsNewerThanDays: null, keepLatestVersionPerDayForDays: null },
+      ["codeFirst_historyCleanupPrevented"],
+      ["codeFirst_historyCleanupKeepAll"],
+    ],
+    [
+      { preventCleanup: false, keepAllVersionsNewerThanDays: 7, keepLatestVersionPerDayForDays: null },
+      ["codeFirst_historyCleanupKeepAll", "codeFirst_historyCleanupKeepLatest"],
+      ["codeFirst_historyCleanupPrevented"],
+    ],
+  ])("renders a history cleanup summary", (historyCleanup, expected, unexpected) => {
+    // Arrange
+    const view = new CodeFirstView() as unknown as {
+      renderDefinitionSettings: (definition: StatusItem) => string;
+    };
+    const definition = {
+      historyCleanup,
+      allowedTemplateAliases: [],
+      allowedChildAliases: [],
+      compositionAliases: [],
+      groups: [],
+      tabs: [],
+    } as unknown as StatusItem;
+
+    // Act
+    const settings = view.renderDefinitionSettings(definition);
+
+    // Assert
+    expect(settings).toContain("codeFirst_historyCleanup");
+    expected.forEach((term) => expect(settings).toContain(term));
+    unexpected.forEach((term) => expect(settings).not.toContain(term));
+  });
+
   it("renders a property's variations", () => {
     // Arrange
     const view = new CodeFirstView() as unknown as {

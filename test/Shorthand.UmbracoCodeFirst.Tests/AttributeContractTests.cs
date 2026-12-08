@@ -87,6 +87,25 @@ public class AttributeContractTests {
     }
 
     [Fact]
+    public void UCFHistoryCleanupAttribute_Defaults_DoNotPreventCleanup() {
+        // Act
+        var unset = new UCFHistoryCleanupAttribute();
+        var set = new UCFHistoryCleanupAttribute {
+            PreventCleanup = true,
+            KeepAllVersionsNewerThanDays = 7,
+            KeepLatestVersionPerDayForDays = 90,
+        };
+
+        // Assert
+        unset.PreventCleanup.ShouldBeFalse();
+        unset.KeepAllVersionsNewerThanDays.ShouldBe(0);
+        unset.KeepLatestVersionPerDayForDays.ShouldBe(0);
+        set.PreventCleanup.ShouldBeTrue();
+        set.KeepAllVersionsNewerThanDays.ShouldBe(7);
+        set.KeepLatestVersionPerDayForDays.ShouldBe(90);
+    }
+
+    [Fact]
     public void UCFMemberPropertyAttribute_ExplicitSettings_PreservesValues() {
         // Act
         var unset = new UCFMemberPropertyAttribute("Date of birth", "date");

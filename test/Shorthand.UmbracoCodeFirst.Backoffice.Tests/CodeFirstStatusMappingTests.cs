@@ -115,6 +115,24 @@ public class CodeFirstStatusMappingTests {
     }
 
     [Fact]
+    public void Map_HistoryCleanup_ExposesDeclaredSettingsOnly() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.DocumentType, "page", "Page", null, [],
+                new CodeFirstTypeSettings(HistoryCleanup: new CodeFirstHistoryCleanupSettings(KeepAllVersionsNewerThanDays: 7))),
+            new(CodeFirstDefinitionKind.DocumentType, "plain", "Plain", null, [], new CodeFirstTypeSettings()),
+        ]);
+
+        // Act
+        var result = CodeFirstStatusMapping.Map(registry, new SynchronizationReportStore());
+
+        // Assert
+        result.DocumentTypes.Single(item => item.Alias == "page").HistoryCleanup
+            .ShouldBe(new CodeFirstHistoryCleanupStatus(false, 7, null));
+        result.DocumentTypes.Single(item => item.Alias == "plain").HistoryCleanup.ShouldBeNull();
+    }
+
+    [Fact]
     public void Map_MemberPropertySettings_ExposesSensitiveAndMemberAccess() {
         // Arrange
         var registry = new TestRegistry([

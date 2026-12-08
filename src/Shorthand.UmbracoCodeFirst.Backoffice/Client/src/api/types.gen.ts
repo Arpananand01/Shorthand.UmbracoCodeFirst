@@ -41,6 +41,12 @@ export type CodeFirstGeneratedSource = {
     isOriginal: boolean;
 };
 
+export type CodeFirstHistoryCleanupStatus = {
+    preventCleanup: boolean;
+    keepAllVersionsNewerThanDays: null | number;
+    keepLatestVersionPerDayForDays: null | number;
+};
+
 export type CodeFirstLanguageStatus = {
     isDefault: boolean;
     isMandatory: boolean;
@@ -79,6 +85,7 @@ export type CodeFirstStatusItem = {
     properties: Array<CodeFirstStatusProperty>;
     generatedSourceId?: null | string;
     language?: null | CodeFirstLanguageStatus;
+    historyCleanup?: null | CodeFirstHistoryCleanupStatus;
 };
 
 export type CodeFirstStatusLayoutItem = {
