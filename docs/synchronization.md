@@ -170,6 +170,15 @@ language. An existing language with the same ISO code is adopted only when its s
 match the declaration, otherwise it is skipped; the default is only ever moved, never unset;
 languages are never deleted. See [Languages and variations](languages.md).
 
+## Webhooks
+
+Webhooks declared with `UCFWebhook` are applied after everything else, so the Document and Media
+Types they filter on already exist. The URL, headers and an optional `Enabled` override come from
+configuration under `Shorthand:UmbracoCodeFirst:Webhooks:<alias>`; without a URL the webhook is
+created disabled with a placeholder URL. Ownership is recorded in the key/value store, webhooks
+created in the backoffice are never adopted, configured headers replace the webhook's headers, and
+webhooks are only deleted by the explicit cleanup. See [Webhooks](webhooks.md).
+
 ## Document Types
 
 For a new Document, Media or Member Type: create with name, description, icon, root/library and

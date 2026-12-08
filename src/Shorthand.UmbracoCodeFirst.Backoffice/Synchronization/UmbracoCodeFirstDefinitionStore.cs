@@ -30,6 +30,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         ICodeFirstOwnershipStore ownershipStore,
         ICodeFirstTemplateDefinitionStore templateDefinitionStore,
         ICodeFirstLanguageDefinitionStore languageDefinitionStore,
+        ICodeFirstWebhookDefinitionStore webhookDefinitionStore,
         ILogger<UmbracoCodeFirstDefinitionStore> logger) : ICodeFirstDefinitionStore, ICodeFirstBlockDefinitionStore {
     private const string _ownershipKey = "shorthand.umbraco-codefirst";
     private const string _collectionOwnershipKey = "shorthand.umbraco-codefirst.collection";
@@ -59,6 +60,16 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             definition.Name);
 
         try {
+            if(definition.Kind == CodeFirstDefinitionKind.Webhook) {
+                var webhookResult = await webhookDefinitionStore.ApplyAsync(definition, cancellationToken);
+                logger.LogDebug(
+                    "Applied code-first {DefinitionKind} {DefinitionAlias}: {Status}",
+                    definition.Kind,
+                    definition.Alias,
+                    webhookResult.Status);
+                return webhookResult;
+            }
+
             var status = definition.Kind switch {
                 CodeFirstDefinitionKind.DataType => await ApplyDataTypeAsync(definition),
                 CodeFirstDefinitionKind.DocumentType => await ApplyDocumentTypeAsync(definition),

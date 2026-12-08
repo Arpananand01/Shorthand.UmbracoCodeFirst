@@ -32,6 +32,12 @@ export type LanguageStatus = {
   fallbackIsoCode?: string | null;
 };
 
+export type WebhookStatus = {
+  events: string[];
+  contentTypeAliases: string[];
+  enabled: boolean;
+};
+
 export type StatusItem = {
   kind: string;
   alias: string;
@@ -63,6 +69,7 @@ export type StatusItem = {
   backofficeUrl?: string;
   generatedSourceId?: string | null;
   language?: LanguageStatus | null;
+  webhook?: WebhookStatus | null;
   properties: StatusProperty[];
 };
 
@@ -97,6 +104,8 @@ export type StatusResponse = {
   templates: StatusItem[];
   languageCount?: number;
   languages?: StatusItem[];
+  webhookCount?: number;
+  webhooks?: StatusItem[];
 };
 
 export type CleanupItem = {

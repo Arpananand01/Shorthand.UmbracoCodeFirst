@@ -105,6 +105,7 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
                 ReportUnresolvedPropertyAliasArguments(productionContext, distinctDefinitions, input.Left.Right);
                 ReportVariationProblems(productionContext, distinctDefinitions, templateCompilation);
                 ReportLanguageProblems(productionContext, distinctDefinitions);
+                ReportWebhookProblems(productionContext, distinctDefinitions);
                 EmitLanguageConstants(productionContext, distinctDefinitions, capturedSources);
                 EmitRegistry(productionContext, distinctDefinitions, input.Left.Right, templateCompilation, templateDefinitions, capturedSources);
                 EmitPublishedModels(productionContext, distinctDefinitions, input.Left.Right, templateCompilation, capturedSources);
@@ -395,7 +396,8 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
             _mediaTypeAttributeMetadataName,
             _memberTypeAttributeMetadataName,
             _dataTypeAttributeMetadataName,
-            _languageAttributeMetadataName);
+            _languageAttributeMetadataName,
+            _webhookAttributeMetadataName);
 
     internal static string ToAlias(string value) {
         var words = new List<string>();

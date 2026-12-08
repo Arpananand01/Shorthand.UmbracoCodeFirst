@@ -33,7 +33,7 @@ export type CodeFirstCollectionStatus = {
     pageSize: number;
 };
 
-export type CodeFirstDefinitionKind = 'DataType' | 'DocumentType' | 'MediaType' | 'MemberType' | 'Template' | 'Language';
+export type CodeFirstDefinitionKind = 'DataType' | 'DocumentType' | 'MediaType' | 'MemberType' | 'Template' | 'Language' | 'Webhook';
 
 export type CodeFirstGeneratedSource = {
     fileName: string;
@@ -85,6 +85,7 @@ export type CodeFirstStatusItem = {
     properties: Array<CodeFirstStatusProperty>;
     generatedSourceId?: null | string;
     language?: null | CodeFirstLanguageStatus;
+    webhook?: null | CodeFirstWebhookStatus;
     historyCleanup?: null | CodeFirstHistoryCleanupStatus;
 };
 
@@ -141,7 +142,15 @@ export type CodeFirstStatusResponse = {
     templates: Array<CodeFirstStatusItem>;
     languageCount: number;
     languages: Array<CodeFirstStatusItem>;
+    webhookCount: number;
+    webhooks: Array<CodeFirstStatusItem>;
     definitions: Array<CodeFirstStatusItem>;
+};
+
+export type CodeFirstWebhookStatus = {
+    events: Array<string>;
+    contentTypeAliases: Array<string>;
+    enabled: boolean;
 };
 
 export type SynchronizationItem = {

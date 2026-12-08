@@ -15,6 +15,9 @@ Umbraco backoffice at **Settings > Advanced > Code First**
   status, message and row actions. Rows expand to show type
   settings, compositions, tabs/groups and properties (alias, name, Data Type, mandatory,
   validation, etc.).
+- **Languages and Webhooks tables** – shown when the site declares any. The webhook table lists the
+  events, content types, declared enabled state and status; a missing URL is reported in the status
+  message. URLs and header values are never shown.
 - **Failure messages** – for a failed item, the exception message from the failed synchronization.
 - **Row actions** – where available, open the corresponding Umbraco workspace or inspect generated
   code. The source action opens the actual generated C# in a read-only,

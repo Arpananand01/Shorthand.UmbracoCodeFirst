@@ -644,3 +644,71 @@ describe("languages", () => {
     expect(withLanguages).toContain("codeFirst_languagesHeadline");
   });
 });
+
+describe("webhooks", () => {
+  it("renders webhook events, content types, outcomes and the workspace link", () => {
+    // Arrange
+    const view = new CodeFirstView() as unknown as {
+      renderWebhookTable: (headline: string, webhooks: StatusItem[]) => string;
+    };
+    const published = {
+      alias: "blogPostPublished",
+      kind: "Webhook",
+      name: "Blog post published",
+      folder: "/",
+      status: "Created",
+      message: "No URL is configured (Shorthand:UmbracoCodeFirst:Webhooks:blogPostPublished:Url), so the webhook is disabled.",
+      backofficeUrl: "/umbraco/section/settings/workspace/webhook/edit/6b5c1f0e-3c3e-4f5a-9c1d-2f3e4a5b6c7d",
+      webhook: { events: ["Umbraco.ContentPublish", "Umbraco.ContentUnpublish"], contentTypeAliases: ["blogPost"], enabled: true },
+    } as unknown as StatusItem;
+    const media = {
+      alias: "mediaSaved",
+      kind: "Webhook",
+      name: "Media saved",
+      folder: "/",
+      status: "Failed",
+      message: "Could not create webhook.",
+      webhook: { events: ["Umbraco.MediaSave"], contentTypeAliases: [], enabled: false },
+    } as unknown as StatusItem;
+
+    // Act
+    const output = view.renderWebhookTable("Webhooks", [media, published]);
+
+    // Assert
+    expect(output).toContain("Umbraco.ContentPublish, Umbraco.ContentUnpublish");
+    expect(output).toContain("<td>blogPost</td>");
+    expect(output).toContain("codeFirst_webhookAllContentTypes");
+    expect(output).toContain(`href=${published.backofficeUrl}`);
+    expect(output).toContain("so the webhook is disabled.");
+    expect(output).toContain("failed-row");
+    expect(output.match(/codeFirst_yes/g)).toHaveLength(1);
+  });
+
+  it("only lists webhooks when the registry declares some", () => {
+    // Arrange
+    const view = new CodeFirstView() as unknown as {
+      status: unknown;
+      render: () => string;
+    };
+    const status = {
+      definitionCount: 0, dataTypeCount: 0, documentTypeCount: 0, elementTypeCount: 0, mediaTypeCount: 0,
+      memberTypeCount: 0, templateCount: 0, createdCount: 0, updatedCount: 0, unchangedCount: 0,
+      skippedCount: 0, failedCount: 0, completedAt: "2026-01-01T00:00:00Z", hasReport: true,
+      dataTypes: [], documentTypes: [], elementTypes: [], mediaTypes: [], memberTypes: [], templates: [],
+    };
+
+    // Act
+    view.status = { ...status, webhookCount: 0, webhooks: [] };
+    const without = view.render();
+    view.status = {
+      ...status,
+      webhookCount: 1,
+      webhooks: [{ alias: "searchIndex", kind: "Webhook", name: "Search index", folder: "/", status: "Created" }],
+    };
+    const withWebhooks = view.render();
+
+    // Assert
+    expect(without).not.toContain("codeFirst_webhooksHeadline");
+    expect(withWebhooks).toContain("codeFirst_webhooksHeadline");
+  });
+});

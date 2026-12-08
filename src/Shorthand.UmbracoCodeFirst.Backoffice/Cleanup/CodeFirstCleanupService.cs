@@ -1,4 +1,5 @@
 using Shorthand.UmbracoCodeFirst.Backoffice.Contracts;
+using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 using Shorthand.UmbracoCodeFirst.Metadata;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
@@ -12,7 +13,9 @@ internal sealed class CodeFirstCleanupService(
         IContentTypeService contentTypeService,
         IMediaTypeService mediaTypeService,
         IMemberTypeService memberTypeService,
-        ICodeFirstOwnershipStore ownershipStore) : ICodeFirstCleanupService {
+        ICodeFirstOwnershipStore ownershipStore,
+        IWebhookService webhookService,
+        IKeyValueService keyValueService) : ICodeFirstCleanupService {
     private const string _ownershipKey = "shorthand.umbraco-codefirst";
 
     public async Task<CodeFirstCleanupResponse> PreviewAsync() {
@@ -93,7 +96,45 @@ internal sealed class CodeFirstCleanupService(
             AddTypeCleanupItems(items, memberType, CodeFirstDefinitionKind.MemberType, memberTypeAliases);
         }
 
+        await AddWebhookCleanupItemsAsync(items);
+
         return new(items);
+    }
+
+    // Owned webhooks are recorded in the key/value store by alias; one whose alias is no longer declared is
+    // obsolete. A record whose webhook was already deleted in the backoffice has nothing left to clean up.
+    private async Task AddWebhookCleanupItemsAsync(List<CodeFirstCleanupItem> items) {
+        var webhookAliases = registry.Definitions
+            .Where(definition => definition.Kind == CodeFirstDefinitionKind.Webhook)
+            .Select(definition => definition.Alias)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach(var (key, value) in keyValueService.FindByKeyPrefix(CodeFirstWebhookDefinitionStore.OwnershipKeyPrefix)
+                    ?? new Dictionary<string, string?>()) {
+            var alias = key[CodeFirstWebhookDefinitionStore.OwnershipKeyPrefix.Length..];
+            if(webhookAliases.Contains(alias) || !Guid.TryParse(value, out var webhookKey)) {
+                continue;
+            }
+
+            if(await webhookService.GetAsync(webhookKey) is { } webhook) {
+                items.Add(new("Webhook", alias, string.IsNullOrEmpty(webhook.Name) ? alias : webhook.Name));
+            }
+        }
+    }
+
+    private async Task<bool> RemoveWebhookAsync(CodeFirstCleanupItem item) {
+        var ownershipKey = CodeFirstWebhookDefinitionStore.OwnershipKey(item.Alias);
+        if(!Guid.TryParse(keyValueService.GetValue(ownershipKey), out var webhookKey)
+            || await webhookService.GetAsync(webhookKey) is null) {
+            return false;
+        }
+
+        var result = await webhookService.DeleteAsync(webhookKey);
+        if(!result.Success) {
+            throw new InvalidOperationException($"Could not delete the webhook '{item.Alias}': {result.Status}.");
+        }
+
+        return true;
     }
 
     public async Task<CodeFirstCleanupResult> ApplyAsync() {
@@ -119,6 +160,10 @@ internal sealed class CodeFirstCleanupService(
     }
 
     private async Task<bool> RemoveAsync(CodeFirstCleanupItem item) {
+        if(item.Kind == "Webhook") {
+            return await RemoveWebhookAsync(item);
+        }
+
         if(item.Kind == "DataType") {
             var dataTypes = await dataTypeService.GetAllAsync();
             var dataType = dataTypes

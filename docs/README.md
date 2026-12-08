@@ -22,6 +22,7 @@ definitions in Umbraco. A backoffice page under **Settings** shows the result.
 | [Synchronization](synchronization.md) | How definitions are created/updated, ownership, what is never touched |
 | [Compositions](compositions.md) | `UCFComposite`, ordering and ownership of compositions |
 | [Languages and variations](languages.md) | `UCFLanguage`, culture-variant types and properties, culture accessors |
+| [Webhooks](webhooks.md) | `UCFWebhook`, events, per-environment URL and headers from configuration |
 | [Backoffice extension](backoffice.md) | The Settings > Code First page and its API |
 | [Explicit cleanup](cleanup.md) | Previewing and confirming removal of obsolete owned items |
 | [Analyzers](analyzers/README.md) | Compile-time rules UCF100–UCF107 |

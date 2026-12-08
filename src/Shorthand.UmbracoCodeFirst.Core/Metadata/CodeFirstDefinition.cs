@@ -7,6 +7,7 @@ public enum CodeFirstDefinitionKind {
     MemberType,
     Template,
     Language,
+    Webhook,
 }
 
 public sealed record CodeFirstPropertyDefinition(
@@ -76,6 +77,20 @@ public sealed record CodeFirstLanguageSettings(
     bool IsMandatory = false,
     string? FallbackIsoCode = null);
 
+/// <summary>
+/// Settings of a code-first webhook. The URL and headers are not part of the declaration: they are read from
+/// configuration when synchronization runs, because they usually differ per environment.
+/// </summary>
+/// <param name="Description">The description shown in the backoffice.</param>
+/// <param name="Events">The aliases of the events that trigger the webhook.</param>
+/// <param name="ContentTypeAliases">The aliases of the content or media types that trigger it; empty means all.</param>
+/// <param name="Enabled">Whether the webhook is enabled once a URL is configured.</param>
+public sealed record CodeFirstWebhookSettings(
+    string? Description,
+    IReadOnlyList<string> Events,
+    IReadOnlyList<string> ContentTypeAliases,
+    bool Enabled = true);
+
 public sealed record CodeFirstDefinition(
     CodeFirstDefinitionKind Kind,
     string Alias,
@@ -93,7 +108,8 @@ public sealed record CodeFirstDefinition(
     CodeFirstEditorConfiguration? EditorConfiguration = null,
     string? TemplateContentHash = null,
     string? TemplateViewPath = null,
-    CodeFirstLanguageSettings? Language = null) {
+    CodeFirstLanguageSettings? Language = null,
+    CodeFirstWebhookSettings? Webhook = null) {
     public string? EffectiveConfigurationJson =>
         EditorConfiguration?.Json ?? ConfigurationJson;
 

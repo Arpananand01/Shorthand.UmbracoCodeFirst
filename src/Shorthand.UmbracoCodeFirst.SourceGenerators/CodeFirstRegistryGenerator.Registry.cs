@@ -164,6 +164,10 @@ public sealed partial class CodeFirstRegistryGenerator {
             return BuildLanguageEntry(definition, languageAttribute);
         }
 
+        if (FindWebhookAttribute(definition) is { } webhookAttribute) {
+            return BuildWebhookEntry(definition, webhookAttribute);
+        }
+
         var contentTypeAttribute = FindContentTypeAttribute(definition);
         if (contentTypeAttribute is not null) {
             var name = GetNameArgument(contentTypeAttribute);

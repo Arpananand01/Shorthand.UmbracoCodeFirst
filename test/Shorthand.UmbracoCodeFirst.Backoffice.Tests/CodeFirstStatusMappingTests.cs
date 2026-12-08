@@ -83,6 +83,35 @@ public class CodeFirstStatusMappingTests {
     }
 
     [Fact]
+    public void Map_Webhooks_ReportsDeclaredSettingsAndStoreMessage() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Webhook, "search", "Search", null, [],
+                Webhook: new CodeFirstWebhookSettings("Reindexes posts", ["Umbraco.ContentPublish"], ["blogPost"], Enabled: false)),
+        ]);
+        var reports = new SynchronizationReportStore();
+        reports.Set(new SynchronizationReport(DateTimeOffset.UtcNow, [
+            new(CodeFirstDefinitionKind.Webhook, "search", "Search", SynchronizationStatus.Created, "No URL is configured."),
+        ]));
+
+        // Act
+        var result = CodeFirstStatusMapping.Map(registry, reports);
+
+        // Assert
+        result.WebhookCount.ShouldBe(1);
+        result.Definitions.Count.ShouldBe(1);
+        var webhook = result.Webhooks.ShouldHaveSingleItem();
+        webhook.Kind.ShouldBe("Webhook");
+        webhook.Description.ShouldBe("Reindexes posts");
+        webhook.Status.ShouldBe("Created");
+        webhook.Message.ShouldBe("No URL is configured.");
+        webhook.Webhook.ShouldNotBeNull();
+        webhook.Webhook.Events.ShouldBe(["Umbraco.ContentPublish"]);
+        webhook.Webhook.ContentTypeAliases.ShouldBe(["blogPost"]);
+        webhook.Webhook.Enabled.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Map_PropertyVariations_ExposesVariations() {
         // Arrange
         var registry = new TestRegistry([

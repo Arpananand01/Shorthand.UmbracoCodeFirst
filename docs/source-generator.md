@@ -128,6 +128,7 @@ registry aliases but do not contribute a generated consumer contract.
 | [UCF126](analyzers/generator-diagnostics.md#ucf126) | Error | A `Variations` value is not `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination. |
 | [UCF127](analyzers/generator-diagnostics.md#ucf127) | Error | A property varies in a way its type does not. |
 | [UCF128](analyzers/generator-diagnostics.md#ucf128) | Error | A language declaration is invalid: duplicate ISO code, several defaults, bad fallback, unknown culture, empty name or combined with another definition. |
+| [UCF133](analyzers/generator-diagnostics.md#ucf133) | Error | A webhook declaration is invalid: no events, bad or duplicate alias, mixed event types, bad content types or combined with another definition. |
 
 Other rules include those reported by the [analyzers](analyzers/README.md).
 The internal catalog generators also report [UCF200 and UCF201](analyzers/generator-diagnostics.md#internal-catalog-diagnostics).

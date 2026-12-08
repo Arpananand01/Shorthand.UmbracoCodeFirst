@@ -132,6 +132,88 @@ public class CodeFirstSynchronizerTests {
     }
 
     [Fact]
+    public async Task SynchronizeAsync_Webhooks_AppliedAfterEveryOtherKind_Async() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Webhook, "alpha", "Alpha", null, [],
+                Webhook: new CodeFirstWebhookSettings(null, ["Umbraco.ContentPublish"], ["page"])),
+            new(CodeFirstDefinitionKind.DocumentType, "page", "Page", null, []),
+            new(CodeFirstDefinitionKind.MediaType, "photo", "Photo", null, []),
+            new(CodeFirstDefinitionKind.DataType, "text", "Text", "Umbraco.TextBox", []),
+            new(CodeFirstDefinitionKind.Language, "en-US", "English", null, []),
+        ]);
+        var store = new BlockRecordingStore();
+        var synchronizer = new CodeFirstSynchronizer(
+            registry, store, new SynchronizationReportStore(), TimeProvider.System,
+            NullLogger<CodeFirstSynchronizer>.Instance);
+
+        // Act
+        var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        report.FailedCount.ShouldBe(0);
+        report.Items.Select(item => $"{item.Kind}:{item.Alias}").ShouldBe([
+            "Language:en-US",
+            "DataType:text",
+            "DocumentType:page",
+            "MediaType:photo",
+            "Webhook:alpha",
+        ]);
+    }
+
+    [Fact]
+    public async Task SynchronizeAsync_WebhookContentTypeFailed_FailsWebhookWithoutApplyingIt_Async() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.DocumentType, "page", "Page", null, []),
+            new(CodeFirstDefinitionKind.Webhook, "published", "Published", null, [],
+                Webhook: new CodeFirstWebhookSettings(null, ["Umbraco.ContentPublish"], ["page"])),
+            new(CodeFirstDefinitionKind.Webhook, "everything", "Everything", null, [],
+                Webhook: new CodeFirstWebhookSettings(null, ["Umbraco.ContentPublish"], [])),
+        ]);
+        var store = new RecordingStore(failingAlias: "page");
+        var synchronizer = new CodeFirstSynchronizer(
+            registry, store, new SynchronizationReportStore(), TimeProvider.System,
+            NullLogger<CodeFirstSynchronizer>.Instance);
+
+        // Act
+        var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        var webhook = report.Items.Single(item => item.Alias == "published");
+        webhook.Status.ShouldBe(SynchronizationStatus.Failed);
+        webhook.Message.ShouldBe("Content type 'page' for webhook 'published' was not synchronized (Failed).");
+        report.Items.Single(item => item.Alias == "everything").Status.ShouldBe(SynchronizationStatus.Created);
+        store.AppliedAliases.ShouldBe(["page", "everything"]);
+    }
+
+    [Fact]
+    public async Task SynchronizeAsync_DuplicateWebhookAliases_FailsWebhooksButNotOtherKinds_Async() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Webhook, "search", "Search", null, [],
+                Webhook: new CodeFirstWebhookSettings(null, ["Umbraco.ContentPublish"], [])),
+            new(CodeFirstDefinitionKind.Webhook, "SEARCH", "Also search", null, [],
+                Webhook: new CodeFirstWebhookSettings(null, ["Umbraco.ContentPublish"], [])),
+            new(CodeFirstDefinitionKind.DocumentType, "search", "Search page", null, []),
+        ]);
+        var store = new RecordingStore();
+        var synchronizer = new CodeFirstSynchronizer(
+            registry, store, new SynchronizationReportStore(), TimeProvider.System,
+            NullLogger<CodeFirstSynchronizer>.Instance);
+
+        // Act
+        var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        report.FailedCount.ShouldBe(2);
+        report.Items.Where(item => item.Kind == CodeFirstDefinitionKind.Webhook)
+            .ShouldAllBe(item => item.Status == SynchronizationStatus.Failed
+                && item.Message!.Contains("webhooks have alias", StringComparison.Ordinal));
+        store.AppliedAliases.ShouldBe(["search"]);
+    }
+
+    [Fact]
     public async Task SynchronizeAsync_BlockDataType_PreparesThenResolvesElementDependency_Async() {
         // Arrange
         var editor = new CodeFirstEditorConfiguration("Umbraco.BlockList", "{}") {
