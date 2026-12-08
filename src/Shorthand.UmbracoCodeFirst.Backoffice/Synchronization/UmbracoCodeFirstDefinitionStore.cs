@@ -771,12 +771,19 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 continue;
             }
 
-            dataType.ConfigurationData[item.Key] = ConvertJsonElement(item.Value);
+            dataType.ConfigurationData[item.Key] = IsValidatedAsJsonText(dataType.EditorAlias, item.Key)
+                ? item.Value.Clone()
+                : ConvertJsonElement(item.Value);
             changed = true;
         }
 
         return changed;
     }
+
+    // Umbraco validates these settings by parsing value.ToString() as JSON, as it receives them from
+    // the Management API, so they are stored as a JsonElement instead of converted CLR values.
+    private static bool IsValidatedAsJsonText(string editorAlias, string key) =>
+        editorAlias == "Umbraco.ColorPicker" && key == "items";
 
     private static object ConvertJsonElement(JsonElement element) =>
         element.ValueKind switch {

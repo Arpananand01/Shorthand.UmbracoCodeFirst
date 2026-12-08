@@ -197,7 +197,7 @@ public class EditorConfigurationKeyIntegrationTests(UmbracoIntegrationFixture fi
 
     private sealed class DropdownSingleConfiguration : UmbracoEditors.DropdownSingle.Configuration {
         public DropdownSingleConfiguration() {
-            Items = JsonSerializer.SerializeToElement(new[] { "Red", "Green" });
+            Items = ["Red", "Green"];
         }
     }
 

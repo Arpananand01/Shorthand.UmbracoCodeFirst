@@ -310,6 +310,75 @@ public class UmbracoEditorGeneratorTests {
     }
 
     [Theory]
+    [InlineData("colorPickerItems", "global::System.Collections.Generic.List<global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstColorPickerItem>?")]
+    [InlineData("imageCrops", "global::System.Collections.Generic.List<global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstMediaPickerCrop>?")]
+    [InlineData("dynamicRoot", "global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstDynamicRoot?")]
+    [InlineData("treePickerStartNode", "global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstTreePickerStartNode?")]
+    [InlineData("string[]", "string[]?")]
+    public void GenerateEditorCatalog_TypedConfigurationPropertyType_EmitsExpectedPropertyType(string type, string expectedType) {
+        // Arrange
+        var metadata = $$"""
+            {
+              "editors": [{
+                "id": "colorPicker",
+                "name": "Color Picker",
+                "description": "A color picker.",
+                "alias": "Umbraco.ColorPicker",
+                "uiAlias": "Umb.PropertyEditorUi.ColorPicker",
+                "returnType": "string",
+                "documentationUrl": "https://docs.umbraco.com/example",
+                "configuration": { "properties": [{ "name": "Setting", "type": "{{type}}", "comment": "A typed setting." }] }
+              }]
+            }
+            """;
+
+        // Act
+        var diagnostics = GenerateDiagnostics(metadata);
+        var source = GenerateSource(metadata);
+
+        // Assert
+        diagnostics.ShouldBeEmpty();
+        var property = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)
+            .GetRoot(TestContext.Current.CancellationToken)
+            .DescendantNodes().OfType<PropertyDeclarationSyntax>()
+            .Single(declaration => declaration.Identifier.ValueText == "Setting");
+        property.Type.ToString().ShouldBe(expectedType);
+    }
+
+    [Fact]
+    public void GenerateEditorCatalog_RealCatalog_EmitsTypedEditorSettings() {
+        // Arrange
+        var metadata = ReadCatalog();
+
+        // Act
+        var configurations = CSharpSyntaxTree.ParseText(GenerateSource(metadata), cancellationToken: TestContext.Current.CancellationToken)
+            .GetRoot(TestContext.Current.CancellationToken)
+            .DescendantNodes().OfType<ClassDeclarationSyntax>()
+            .Where(type => type.Identifier.ValueText == "Configuration")
+            .ToDictionary(
+                type => ((ClassDeclarationSyntax)type.Parent!).Identifier.ValueText,
+                type => type.Members.OfType<PropertyDeclarationSyntax>()
+                    .ToDictionary(property => property.Identifier.ValueText, property => property.Type.ToString()));
+
+        // Assert
+        foreach(var editor in new[] { "CheckBoxList", "Dropdown", "DropdownSingle", "RadioButtonList" }) {
+            configurations[editor]["Items"].ShouldBe("string[]?");
+        }
+
+        configurations["FileUpload"]["FileExtensions"].ShouldBe("string[]?");
+        configurations["ColorPicker"]["Items"].ShouldBe(
+            "global::System.Collections.Generic.List<global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstColorPickerItem>?");
+        configurations["ColorPicker"]["UseLabel"].ShouldBe("bool?");
+        configurations["ImageCropper"]["Crops"].ShouldBe(
+            "global::System.Collections.Generic.List<global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstMediaPickerCrop>?");
+        configurations["DocumentPicker"]["DynamicRoot"].ShouldBe("global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstDynamicRoot?");
+        configurations["DocumentPickerMultiple"]["DynamicRoot"].ShouldBe("global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstDynamicRoot?");
+        configurations["ContentPicker"]["StartNode"].ShouldBe("global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstTreePickerStartNode?");
+        configurations["EyeDropperColorPicker"].Keys.ShouldBe(["ShowAlpha", "ShowPalette"], ignoreOrder: true);
+        configurations["EyeDropperColorPicker"].Values.ShouldAllBe(type => type == "bool?");
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("validationRange.")]
     [InlineData("validation range")]

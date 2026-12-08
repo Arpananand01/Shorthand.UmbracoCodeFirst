@@ -76,20 +76,6 @@ collection layouts and the workspace icon, name and content-first settings are n
 - **Content-first mode** – toggle between content-first vs collection-first display
 - **Bulk action configuration** – configure which bulk actions are available
 
-### Data Type / Property Editor configurations
-
-Editors with partial typed configuration (raw JSON only for some properties):
-
-- **Checkbox List** – `Items` is raw JSON only
-- **Color Picker** – `Items` (color palette) is raw JSON only
-- **Content Picker** – `StartNode` is raw JSON only
-- **Document Picker** – `DynamicRoot` is raw JSON only
-- **Dropdown** – `Items` is raw JSON only
-- **Eye Dropper** – `Items` is raw JSON only
-- **File Upload** – `FileExtensions` is raw JSON only
-- **Image Cropper** – `Crops` is raw JSON only (Media Picker has typed crops)
-- **Radio Button List** – `Items` is raw JSON only
-
 ### Property settings
 
 - **SupportsReadOnly** – mark property as supporting read-only mode

@@ -250,6 +250,10 @@ public sealed class UmbracoEditorGenerator : IIncrementalGenerator {
                 "int[]" => "int[]",
                 "decimal[]" => "decimal[]",
                 "json" => "global::System.Text.Json.JsonElement",
+                "colorPickerItems" => "global::System.Collections.Generic.List<global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstColorPickerItem>",
+                "imageCrops" => "global::System.Collections.Generic.List<global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstMediaPickerCrop>",
+                "dynamicRoot" => "global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstDynamicRoot",
+                "treePickerStartNode" => "global::Shorthand.UmbracoCodeFirst.Metadata.CodeFirstTreePickerStartNode",
                 _ => throw new JsonException(
                     $"Configuration property '{name}' on editor '{editorId}' uses unsupported type '{type}'."),
             };

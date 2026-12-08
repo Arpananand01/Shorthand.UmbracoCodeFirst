@@ -1037,7 +1037,7 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
 
     public sealed class IntegrationDropdownConfiguration : UmbracoEditors.Dropdown.Configuration {
         public IntegrationDropdownConfiguration() {
-            Items = JsonSerializer.SerializeToElement(new[] { "csharp", "javascript" });
+            Items = ["csharp", "javascript"];
             Multiple = false;
         }
     }
