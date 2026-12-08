@@ -9,12 +9,25 @@ namespace Shorthand.UmbracoCodeFirst.Metadata;
 /// </param>
 /// <param name="Label">The label shown when the Data Type uses labels.</param>
 public sealed record CodeFirstColorPickerItem(string Value, string? Label = null) {
+    private readonly string _value = NormalizeValue(Value);
+    private readonly string _label = Label ?? string.Empty;
+
     /// <summary>The color as a hex value without a leading <c>#</c>.</summary>
-    public string Value { get; init; } = Value.TrimStart('#');
+    /// <remarks>Also normalized when set through <c>with</c> or an object initializer.</remarks>
+    public string Value {
+        get => _value;
+        init => _value = NormalizeValue(value);
+    }
 
     /// <summary>The label shown when the Data Type uses labels; empty when unset.</summary>
     /// <remarks>Never null, because Umbraco rejects a color without a <c>label</c> value.</remarks>
-    public string Label { get; init; } = Label ?? string.Empty;
+    [AllowNull]
+    public string Label {
+        get => _label;
+        init => _label = value ?? string.Empty;
+    }
+
+    private static string NormalizeValue(string value) => value.TrimStart('#');
 }
 
 /// <summary>

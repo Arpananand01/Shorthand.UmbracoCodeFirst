@@ -97,6 +97,19 @@ public class TypedEditorConfigurationTests {
     }
 
     [Fact]
+    public void CodeFirstColorPickerItem_With_NormalizesValueAndLabel() {
+        // Arrange
+        var item = new CodeFirstColorPickerItem("ff0000", "Red");
+
+        // Act
+        var changed = item with { Value = "#00ff00", Label = null };
+
+        // Assert
+        changed.Value.ShouldBe("00ff00");
+        changed.Label.ShouldBe(string.Empty);
+    }
+
+    [Fact]
     public void FromType_EyeDropperColorPicker_SerializesShowAlphaAndShowPalette() {
         // Arrange
         const string expected = """{"showAlpha":true,"showPalette":false}""";
