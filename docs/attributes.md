@@ -374,7 +374,7 @@ Supply exactly one code-first alias or existing Data Type key. For example:
 
 ```csharp
 [UCFProperty("Image", DataTypeKey = global::Umbraco.Cms.Core.Constants.DataTypes.Guids.MediaPicker3SingleImage)]
-public partial MediaWithCrops? Image { get; }
+public partial IEnumerable<MediaWithCrops>? Image { get; }
 ```
 
 The key can reference a built-in or manually created Data Type. Code First does not own, configure,

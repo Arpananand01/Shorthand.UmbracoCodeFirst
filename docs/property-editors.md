@@ -59,8 +59,10 @@ values in a constructor, and passes the derived type through `UCFDataType.Config
 keeps editor options discoverable while allowing the catalog to remain the single source of truth.
 
 Compatibility diagnostics are conservative. Scalar and string collection editors are checked
-directly; nullable values are accepted. Media Picker checks the supported media shapes and, when
-statically known, selection multiplicity. Editors returning a collection of Umbraco types (such as
+directly; nullable values are accepted. Media Picker always requires an enumerable, because Umbraco 19
+returns a list whatever its configuration. Multi Node Tree Picker requires `IPublishedContent` when its
+`MaxNumber` is statically known to be 1, an enumerable when it is known to be anything else, and accepts
+either when it cannot be read. Editors returning a collection of Umbraco types (such as
 the multiple document and member pickers) require an enumerable property, without checking the
 element type. Other Umbraco return types are treated as compatible when the catalog cannot safely
 resolve the consuming type.
@@ -119,10 +121,9 @@ type keys; it serializes to Umbraco's comma-separated `filter` value. `StartNode
 key. Enabling `IgnoreUserStartNodes` overrides
 the user's normal media start-node restrictions for this picker; use it deliberately.
 
-Single selection returns `MediaWithCrops`; multiple selection returns
-`IEnumerable<MediaWithCrops>`. Umbraco also documents corresponding `IPublishedContent` shapes.
-Even with a maximum of one, multiple selection returns a collection. UCF109 accepts either shape
-when multiplicity cannot be established statically, including externally managed built-in pickers.
+The Media Picker always returns `IEnumerable<MediaWithCrops>` in Umbraco 19, whatever `Multiple` or the
+maximum is set to; use `MediaPickerSingle` for a single `MediaWithCrops`. UCF109 requires an enumerable,
+including for externally managed built-in pickers referenced by `DataTypeKey`.
 
 This replaces the former Media Picker `MinNumber`, `MaxNumber`, raw JSON `Crops` and `StartNode`
 members. Use `ValidationLimit`, typed `Crops` and `StartNodeId` instead. Raw
@@ -158,7 +159,8 @@ an optional `Label`, stored as `"items":[{"value":"ff0000","label":"Red"}]`. Umb
 value without `#`, so a leading `#` is removed, and every item is written with a `label` (empty
 when unset) because Umbraco rejects items without one. Umbraco also rejects duplicate colors;
 [UCF132](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf132) warns about invalid and duplicate constant values. Set `UseLabel` to
-show the labels in the picker. The published value is the selected color:
+show the labels in the picker. The published value is a `ColorPickerValueConverter.PickedColor` with the
+selected `Color` and its `Label`:
 
 ```csharp
 UseLabel = true;

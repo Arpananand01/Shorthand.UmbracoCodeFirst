@@ -67,34 +67,29 @@ public sealed class IncompatibleEditorTypeAnalyzer : DiagnosticAnalyzer {
                             SymbolEqualityComparer.Default.Equals(candidate.Symbol, target));
                     }
 
-                    var editorAlias = dataType?.EditorAlias
-                        ?? (MediaPickerCompatibility.IsBuiltIn(property.DataTypeKey) ? MediaPickerCompatibility.EditorAlias : null);
+                    var editorAlias = dataType?.EditorAlias ?? BuiltInDataTypeEditors.GetEditorAlias(property.DataTypeKey);
                     if(editorAlias is null || !catalog.TryGet(editorAlias, out var editor)) {
                         continue;
                     }
 
-                    var multiple = editorAlias == MediaPickerCompatibility.EditorAlias && dataType is not null
-                        ? MediaPickerCompatibility.GetMultiplicity(dataType.Attribute)
-                        : null;
-                    var compatible = editorAlias == MediaPickerCompatibility.EditorAlias
-                        ? MediaPickerCompatibility.IsCompatible(property.Property.Type, multiple)
-                        : EditorCompatibilityHelpers.IsCompatible(endContext.Compilation, property.Property.Type, editorAlias, editor.ReturnType);
-                    if(compatible) {
+                    // The Multi Node Tree Picker's type depends on its configured maximum. The first accepted type
+                    // is the one the code fix offers.
+                    IReadOnlyList<string> returnTypes = editorAlias == MultiNodeTreePickerCompatibility.EditorAlias
+                        ? MultiNodeTreePickerCompatibility.GetReturnTypes(dataType?.Attribute)
+                        : [editor.ReturnType];
+                    if(returnTypes.Any(returnType =>
+                            EditorCompatibilityHelpers.IsCompatible(endContext.Compilation, property.Property.Type, returnType))) {
                         continue;
                     }
 
-                    // A Media Picker of unknown multiplicity accepts both shapes, so it never gets this far.
-                    var expectedType = editorAlias == MediaPickerCompatibility.EditorAlias
-                        ? multiple is true ? MediaPickerCompatibility.MultipleType : MediaPickerCompatibility.SingleType
-                        : editor.ReturnType;
                     endContext.ReportDiagnostic(Diagnostic.Create(
                         CodeFirstDiagnosticDescriptors.IncompatibleEditorType,
                         property.Property.Locations.FirstOrDefault(),
-                        ImmutableDictionary<string, string?>.Empty.Add(ExpectedTypeProperty, expectedType),
+                        ImmutableDictionary<string, string?>.Empty.Add(ExpectedTypeProperty, returnTypes[0]),
                         property.Property.Name,
                         property.Property.Type.ToDisplayString(),
                         editorAlias,
-                        editor.ReturnType));
+                        string.Join("' or '", returnTypes)));
                 }
             });
         });

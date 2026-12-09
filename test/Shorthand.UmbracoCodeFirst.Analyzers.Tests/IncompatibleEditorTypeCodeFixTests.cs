@@ -107,56 +107,80 @@ public class IncompatibleEditorTypeCodeFixTests : AnalyzerTestBase {
         await VerifyFixCS.VerifyNoCodeFixAsync(source, additionalFiles: [("umbraco-property-editors.json", _linksMetadata)]);
     }
 
-    [Fact]
-    public async Task ChangeType_MultipleMediaPicker_UsesEnumerableShapeAsync() {
-        // Arrange
-        const string metadata = """
-            {"editors":[{"alias":"Umbraco.MediaPicker3","returnType":"Umbraco.Cms.Core.Models.MediaWithCrops"}]}
-            """;
-        const string stubs = """
-            namespace Umbraco.Cms.Core.Models {
-                public class MediaWithCrops { }
+    private const string _pickerStubs = """
+
+        namespace Umbraco.Cms.Core.Models {
+            public class MediaWithCrops { }
+        }
+        namespace Umbraco.Cms.Core.Models.PublishedContent {
+            public interface IPublishedContent { }
+        }
+        namespace Umbraco.Cms.Core.PropertyEditors.ValueConverters {
+            public class ColorPickerValueConverter { public class PickedColor { } }
+        }
+        namespace Shorthand.UmbracoCodeFirst.Attributes {
+            public sealed class UCFDataTypeAttribute : System.Attribute {
+                public UCFDataTypeAttribute(string name, System.Type editor) { }
+                public UCFDataTypeAttribute(string name, System.Type editor, System.Type configurationType) { }
+                public string Alias { get; set; }
+                public string ConfigurationJson { get; set; }
             }
-            namespace Shorthand.UmbracoCodeFirst.Attributes {
-                public sealed class UCFDataTypeAttribute(string name, System.Type editor) : System.Attribute {
-                    public string Alias { get; set; }
-                    public string ConfigurationJson { get; set; }
+            public sealed class UCFPropertyAttribute(string name, string dataTypeAlias) : System.Attribute;
+        }
+        namespace Shorthand.UmbracoCodeFirst.PropertyEditors {
+            public static class UmbracoEditors {
+                public static class ColorPicker { public const string Alias = "Umbraco.ColorPicker"; }
+                public static class MediaPicker { public const string Alias = "Umbraco.MediaPicker3"; }
+                public static class ContentPicker {
+                    public const string Alias = "Umbraco.MultiNodeTreePicker";
+                    public class Configuration { public int? MaxNumber { get; set; } }
                 }
-                public sealed class UCFPropertyAttribute(string name, string dataTypeAlias) : System.Attribute;
             }
-            public static class MediaPicker { public const string Alias = "Umbraco.MediaPicker3"; }
+        }
+        """;
+
+    // The fixes below use the embedded editor catalog.
+    [Theory]
+    [InlineData("MediaPicker", "", "MediaWithCrops", "IEnumerable<MediaWithCrops>")]
+    [InlineData("MediaPicker", ", ConfigurationJson = \"{\\\"multiple\\\":false}\"", "MediaWithCrops", "IEnumerable<MediaWithCrops>")]
+    [InlineData("ColorPicker", "", "string", "ColorPickerValueConverter.PickedColor")]
+    [InlineData("ContentPicker", "", "IPublishedContent", "IEnumerable<IPublishedContent>")]
+    [InlineData("ContentPicker", ", typeof(SingleTreeConfiguration)", "IEnumerable<IPublishedContent>", "IPublishedContent")]
+    [InlineData("ContentPicker", ", typeof(UnknownTreeConfiguration)", "string", "IEnumerable<IPublishedContent>")]
+    public async Task ChangeType_PickerEditor_UsesTypeImpliedByConfigurationAsync(
+        string editor, string configuration, string originalType, string fixedType) {
+        // Arrange
+        const string template = """
+            using System.Collections.Generic;
+            using Shorthand.UmbracoCodeFirst.Attributes;
+            using Shorthand.UmbracoCodeFirst.PropertyEditors;
+            using Umbraco.Cms.Core.Models;
+            using Umbraco.Cms.Core.Models.PublishedContent;
+            using Umbraco.Cms.Core.PropertyEditors.ValueConverters;
+            public class SingleTreeConfiguration : UmbracoEditors.ContentPicker.Configuration {
+                public SingleTreeConfiguration() { MaxNumber = 1; }
+            }
+            public class UnknownTreeConfiguration : UmbracoEditors.ContentPicker.Configuration {
+                public UnknownTreeConfiguration() { MaxNumber = System.Environment.ProcessorCount; }
+            }
+            [UCFDataType("Picker", typeof(UmbracoEditors.EDITOR)CONFIGURATION)]
+            public class Picker { }
+            public class Page {
+                [UCFProperty("Value", "picker")]
+                public TYPE NAME { get; } = default!;
+            }
+
             """;
-        var source = """
-            using System.Collections.Generic;
-            using Shorthand.UmbracoCodeFirst.Attributes;
-            using Umbraco.Cms.Core.Models;
-            [UCFDataType("Media Picker", typeof(MediaPicker), ConfigurationJson = "{\"multiple\":true}")]
-            public class Picker { public const string Alias = "mediaPicker"; }
-            public class Page {
-                [UCFProperty("Images", Picker.Alias)]
-                public MediaWithCrops [|Images|] { get; } = default!;
-            }
-
-            """ + stubs;
-        var fixedSource = """
-            using System.Collections.Generic;
-            using Shorthand.UmbracoCodeFirst.Attributes;
-            using Umbraco.Cms.Core.Models;
-            [UCFDataType("Media Picker", typeof(MediaPicker), ConfigurationJson = "{\"multiple\":true}")]
-            public class Picker { public const string Alias = "mediaPicker"; }
-            public class Page {
-                [UCFProperty("Images", Picker.Alias)]
-                public IEnumerable<MediaWithCrops> Images { get; } = default!;
-            }
-
-            """ + stubs;
+        string Create(string type, string name) => template
+            .Replace("EDITOR", editor, StringComparison.Ordinal)
+            .Replace("CONFIGURATION", configuration, StringComparison.Ordinal)
+            .Replace("TYPE", type, StringComparison.Ordinal)
+            .Replace("NAME", name, StringComparison.Ordinal) + _pickerStubs;
+        var source = Create(originalType, "[|Value|]");
+        var fixedSource = Create(fixedType, "Value");
 
         // Act & Assert
-        await VerifyFixCS.VerifyCodeFixAsync(
-            source,
-            fixedSource,
-            nameof(IncompatibleEditorTypeCodeFixProvider),
-            [("umbraco-property-editors.json", metadata)]);
+        await VerifyFixCS.VerifyCodeFixAsync(source, fixedSource, nameof(IncompatibleEditorTypeCodeFixProvider));
     }
 
     [Fact]

@@ -29,7 +29,9 @@ property with `UCFProperty`:
 - **`UCFDescription`** sets the help text shown under the property name. On a class it sets the
   Document Type's description.
 - **The CLR type** is the type of the published value. Pick the type the editor returns: `string` for
-  text, `DateTime` for the date picker, `MediaWithCrops` for a single media item, `BlockListModel` for a
+  text, `DateTime` for the date picker, `MediaWithCrops` for the single media picker,
+  `IEnumerable<MediaWithCrops>` for the media picker (it returns a list even when it allows one item),
+  `BlockListModel` for a
   Block List. [UCF109](../analyzers/ucf109.md) warns, with a code fix, when the type does not match
   what the editor returns.
 

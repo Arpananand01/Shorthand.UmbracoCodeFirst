@@ -2,6 +2,7 @@ using Shorthand.UmbracoCodeFirst.Attributes;
 using Shorthand.UmbracoCodeFirst.Metadata;
 using Shorthand.UmbracoCodeFirst.PropertyEditors;
 using Umbraco.Cms.Core.Models;
+using Umbraco.Cms.Core.PropertyEditors.ValueConverters;
 
 namespace MyProject.Models;
 
@@ -88,7 +89,7 @@ public partial class GalleryPage {
     public partial MediaWithCrops? Teaser { get; }
 
     [UCFProperty("Accent", BrandColorDataType.Alias)]
-    public partial string? Accent { get; }
+    public partial ColorPickerValueConverter.PickedColor? Accent { get; }
 
     [UCFProperty("Topics", TopicsDataType.Alias)]
     public partial IEnumerable<string>? Topics { get; }

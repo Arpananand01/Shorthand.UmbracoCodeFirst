@@ -133,30 +133,42 @@ public class IncompatibleEditorTypeAnalyzerTests : AnalyzerTestBase {
         await VerifyCS.VerifyAnalyzerAsync(source, [("umbraco-property-editors.json", _htmlEncodedStringMetadata)]);
     }
 
+    // Uses the embedded catalog, so these check the catalog's Umbraco 19 value converter types.
     [Theory]
-    [InlineData("string")]
-    [InlineData("System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent>")]
-    public async Task ConfigurationDependentEditor_AcceptsAnyPropertyTypeAsync(string propertyType) {
+    [InlineData("Umbraco.DropDown.Flexible", "System.Collections.Generic.IEnumerable<string>", false)]
+    [InlineData("Umbraco.DropDown.Flexible", "string", true)]
+    [InlineData("Umbraco.ColorPicker", "Umbraco.Cms.Core.PropertyEditors.ValueConverters.ColorPickerValueConverter.PickedColor", false)]
+    [InlineData("Umbraco.ColorPicker", "object", false)]
+    [InlineData("Umbraco.ColorPicker", "string", true)]
+    [InlineData("Umbraco.EntityDataPicker", "Umbraco.Cms.Core.Models.EntityDataPickerValue", false)]
+    [InlineData("Umbraco.EntityDataPicker", "string", true)]
+    [InlineData("Umbraco.UserPicker", "Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent", false)]
+    [InlineData("Umbraco.UserPicker", "string", false)]
+    [InlineData("Umbraco.ListView", "System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent>", false)]
+    [InlineData("Umbraco.ListView", "int", false)]
+    public async Task CatalogReturnType_Umbraco19Editor_MatchesValueConverterTypeAsync(string editorAlias, string propertyType, bool reports) {
         // Arrange
-        const string metadata = """
-            {"editors":[{"alias":"Umbraco.MultiNodeTreePicker","returnType":"Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent"}]}
-            """;
+        var propertyName = reports ? "[|Value|]" : "Value";
         var source = SourceWithAppended($$"""
             using Shorthand.UmbracoCodeFirst.Attributes;
-            [UCFDataType("related", "Umbraco.MultiNodeTreePicker")]
-            public partial class RelatedPicker;
+            [UCFDataType("value", "{{editorAlias}}")]
+            public partial class ValueEditor;
             [UCFDocument("Article", Alias = "article")]
             public partial class Article {
-                [UCFProperty("related", "related")]
-                public {{propertyType}} Related { get; } = default!;
+                [UCFProperty("value", "value")]
+                public {{propertyType}} {{propertyName}} { get; } = default!;
             }
             """, """
 
+            namespace Umbraco.Cms.Core.Models { public class EntityDataPickerValue { } }
             namespace Umbraco.Cms.Core.Models.PublishedContent { public interface IPublishedContent { } }
+            namespace Umbraco.Cms.Core.PropertyEditors.ValueConverters {
+                public class ColorPickerValueConverter { public class PickedColor { } }
+            }
             """);
 
         // Act & Assert
-        await VerifyCS.VerifyAnalyzerAsync(source, [("umbraco-property-editors.json", metadata)]);
+        await VerifyCS.VerifyAnalyzerAsync(source);
     }
 
     [Theory]

@@ -10,11 +10,11 @@ namespace Shorthand.UmbracoCodeFirst.Analyzers.Tests;
 public class GeneratedConsumerAnalyzerTests {
     [Theory]
     [InlineData("ConfigurationJson = \"{\\\"multiple\\\":false}\"", "string?", true)]
-    [InlineData("ConfigurationJson = \"{\\\"multiple\\\":false}\"", "Umbraco.Cms.Core.Models.MediaWithCrops?", false)]
-    [InlineData("ConfigurationJson = \"{\\\"multiple\\\":false}\"", "System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.MediaWithCrops>", true)]
+    [InlineData("ConfigurationJson = \"{\\\"multiple\\\":false}\"", "Umbraco.Cms.Core.Models.MediaWithCrops?", true)]
+    [InlineData("ConfigurationJson = \"{\\\"multiple\\\":false}\"", "System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.MediaWithCrops>", false)]
     [InlineData("typeof(MediaConfiguration)", "Umbraco.Cms.Core.Models.MediaWithCrops?", true)]
     [InlineData("typeof(MediaConfiguration)", "System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.MediaWithCrops>", false)]
-    [InlineData("ConfigurationJson = \"{}\"", "Umbraco.Cms.Core.Models.MediaWithCrops?", false)]
+    [InlineData("ConfigurationJson = \"{}\"", "Umbraco.Cms.Core.Models.MediaWithCrops?", true)]
     [InlineData("ConfigurationJson = \"{}\"", "System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.MediaWithCrops>", false)]
     public async Task GeneratorAndAnalyzers_UseGeneratedAliasAndPartialPropertyAsync(
         string configuration, string propertyType, bool incompatible) {

@@ -156,7 +156,7 @@ limits and a raw `validationLimit`, fails the Data Type.
 | `EnableLocalFocalPoint` | `bool?` | both | Allow a focal point per picked item. |
 | `Crops` | `List<CodeFirstMediaPickerCrop>?` | both | Local crops: `CodeFirstMediaPickerCrop(string Alias, int Width, int Height)`. |
 | `IgnoreUserStartNodes` | `bool?` | both | Ignore the user's media start nodes. |
-| `Multiple` | `bool?` | `MediaPicker` | Allow several items. The property type must then be an enumerable ([UCF109](../analyzers/ucf109.md)). |
+| `Multiple` | `bool?` | `MediaPicker` | Allow several items. Umbraco 19 marks the setting obsolete; the picker returns `IEnumerable<MediaWithCrops>` either way ([UCF109](../analyzers/ucf109.md)). |
 | `ValidationLimit` | `CodeFirstMediaPickerValidationLimit?` | `MediaPicker` | `CodeFirstMediaPickerValidationLimit(int? Min = null, int? Max = null)`. |
 
 ```csharp snippet="Reference/Models/PickerDataTypes.cs#media-picker" title="Models/PickerDataTypes.cs"

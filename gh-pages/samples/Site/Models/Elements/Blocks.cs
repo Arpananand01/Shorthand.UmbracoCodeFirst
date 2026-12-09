@@ -2,6 +2,7 @@ using MySite.Models.DataTypes;
 using Shorthand.UmbracoCodeFirst;
 using Shorthand.UmbracoCodeFirst.Attributes;
 using Umbraco.Cms.Core.Models;
+using Umbraco.Cms.Core.PropertyEditors.ValueConverters;
 
 namespace MySite.Models.Elements;
 
@@ -35,7 +36,7 @@ public partial class QuoteBlock {
 [UCFFolderPath("Elements")]
 public partial class BlockSettings {
     [UCFProperty("Background", AccentColorDataType.Alias)]
-    public partial string? Background { get; }
+    public partial ColorPickerValueConverter.PickedColor? Background { get; }
 }
 // </snippet:block-settings>
 
