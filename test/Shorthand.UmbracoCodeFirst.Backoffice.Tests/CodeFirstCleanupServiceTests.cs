@@ -651,6 +651,198 @@ public class CodeFirstCleanupServiceTests {
             .Then(A.CallTo(() => contentTypeService.DeleteAsync(A<Guid>._, A<Guid>._)).MustHaveHappenedOnceExactly());
     }
 
+    [Fact]
+    public void Key_PropertyOfDocumentType_CombinesKindParentAndAlias() {
+        // Arrange
+        CodeFirstCleanupItem item = new("Property", "manualProperty", "Manual property", "heroBlock");
+
+        // Act
+        var key = item.Key;
+
+        // Assert
+        key.ShouldBe("Property::heroBlock:manualProperty");
+    }
+
+    [Fact]
+    public async Task ApplyAsync_WithSelectedKeys_RemovesOnlyTheSelectedItems_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var contentType = CreateContentType(
+            "heroBlock",
+            "Hero Block",
+            "shorthand.umbraco-codefirst:heroBlock");
+        AddProperty(contentType, "heading", "Heading", "content");
+        AddProperty(contentType, "removeMe", "Remove me", "content");
+        AddProperty(contentType, "keepMe", "Keep me", "content");
+        var persistedContentType = AsContentType(contentType);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
+        A.CallTo(() => contentTypeService.Get("heroBlock")).Returns(persistedContentType);
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(
+                CodeFirstDefinitionKind.DocumentType,
+                "heroBlock",
+                "Hero Block",
+                null,
+                [new("heading", "Heading", "text", GroupAlias: "content")])]);
+        var preview = await service.PreviewAsync();
+        var selected = preview.Items.Single(item => item.Alias == "removeMe");
+
+        // Act
+        var result = await service.ApplyAsync([selected.Key]);
+
+        // Assert
+        preview.Items.Count.ShouldBe(2);
+        result.Removed.ShouldBe([selected]);
+        result.Failed.ShouldBeEmpty();
+        result.Skipped.ShouldBeEmpty();
+        A.CallTo(() => persistedContentType.RemovePropertyType("removeMe")).MustHaveHappenedOnceExactly();
+        A.CallTo(() => persistedContentType.RemovePropertyType("keepMe")).MustNotHaveHappened();
+        contentType.PropertyTypes.ShouldContain(property => property.Alias == "keepMe");
+    }
+
+    [Fact]
+    public async Task ApplyAsync_SelectedItemIsNoLongerObsolete_SkipsItWithoutRemovingIt_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var contentType = CreateContentType(
+            "heroBlock",
+            "Hero Block",
+            "shorthand.umbraco-codefirst:heroBlock");
+        AddProperty(contentType, "heading", "Heading", "content");
+        var persistedContentType = AsContentType(contentType);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
+        A.CallTo(() => contentTypeService.Get("heroBlock")).Returns(persistedContentType);
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(
+                CodeFirstDefinitionKind.DocumentType,
+                "heroBlock",
+                "Hero Block",
+                null,
+                [new("heading", "Heading", "text", GroupAlias: "content")])]);
+        var declaredKey = new CodeFirstCleanupItem("Property", "heading", "Heading", "heroBlock").Key;
+
+        // Act
+        var result = await service.ApplyAsync([declaredKey]);
+
+        // Assert
+        result.RemovedCount.ShouldBe(0);
+        result.Removed.ShouldBeEmpty();
+        var skipped = result.Skipped.ShouldHaveSingleItem();
+        skipped.Key.ShouldBe(declaredKey);
+        skipped.Item.ShouldBeNull();
+        A.CallTo(() => persistedContentType.RemovePropertyType(A<string>._)).MustNotHaveHappened();
+        A.CallTo(() => contentTypeService.UpdateAsync(A<IContentType>._, A<Guid>._)).MustNotHaveHappened();
+    }
+
+    [Fact]
+    public async Task ApplyAsync_GroupSelectedWithoutItsProperties_SkipsTheGroupAndKeepsItsProperties_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var contentType = CreateContentType(
+            "productPage",
+            "Product Page",
+            "shorthand.umbraco-codefirst:productPage");
+        AddProperty(contentType, "manualProperty", "Manual property", "manualGroup");
+        var persistedContentType = AsContentType(contentType);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
+        A.CallTo(() => contentTypeService.Get("productPage")).Returns(persistedContentType);
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(CodeFirstDefinitionKind.DocumentType, "productPage", "Product Page", null, [])]);
+        var preview = await service.PreviewAsync();
+        var group = preview.Items.Single(item => item.Kind == "Group");
+
+        // Act
+        var result = await service.ApplyAsync([group.Key]);
+
+        // Assert
+        preview.Items.ShouldContain(item => item.Kind == "Property" && item.Alias == "manualProperty");
+        result.Removed.ShouldBeEmpty();
+        result.Failed.ShouldBeEmpty();
+        var skipped = result.Skipped.ShouldHaveSingleItem();
+        skipped.Item.ShouldBe(group);
+        skipped.Reason.ShouldContain("still holds properties");
+        A.CallTo(() => persistedContentType.RemovePropertyType(A<string>._)).MustNotHaveHappened();
+        A.CallTo(() => persistedContentType.RemovePropertyGroup(A<string>._)).MustNotHaveHappened();
+        contentType.PropertyTypes.ShouldContain(property => property.Alias == "manualProperty");
+    }
+
+    [Fact]
+    public async Task ApplyAsync_GroupSelectedWithItsProperties_RemovesThePropertiesBeforeTheGroup_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var contentType = CreateContentType(
+            "productPage",
+            "Product Page",
+            "shorthand.umbraco-codefirst:productPage");
+        AddProperty(contentType, "manualProperty", "Manual property", "manualGroup");
+        var persistedContentType = AsContentType(contentType);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
+        A.CallTo(() => contentTypeService.Get("productPage")).Returns(persistedContentType);
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(CodeFirstDefinitionKind.DocumentType, "productPage", "Product Page", null, [])]);
+        var preview = await service.PreviewAsync();
+
+        // Act
+        var result = await service.ApplyAsync(preview.Items.Select(item => item.Key).Reverse());
+
+        // Assert
+        result.Skipped.ShouldBeEmpty();
+        result.Removed.Select(item => item.Kind).ShouldBe(["Property", "Group"]);
+        A.CallTo(() => persistedContentType.RemovePropertyType("manualProperty"))
+            .MustHaveHappenedOnceExactly()
+            .Then(A.CallTo(() => persistedContentType.RemovePropertyGroup("manualGroup"))
+                .MustHaveHappenedOnceExactly());
+    }
+
+    [Fact]
+    public async Task ApplyAsync_EmptySelection_RemovesNothing_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var contentType = CreateContentType(
+            "productPage",
+            "Product Page",
+            "shorthand.umbraco-codefirst:productPage");
+        AddProperty(contentType, "manualProperty", "Manual property", "manualGroup");
+        var persistedContentType = AsContentType(contentType);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
+        A.CallTo(() => contentTypeService.Get("productPage")).Returns(persistedContentType);
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(CodeFirstDefinitionKind.DocumentType, "productPage", "Product Page", null, [])]);
+
+        // Act
+        var result = await service.ApplyAsync([]);
+
+        // Assert
+        result.RemovedCount.ShouldBe(0);
+        result.Skipped.ShouldBeEmpty();
+        A.CallTo(() => contentTypeService.UpdateAsync(A<IContentType>._, A<Guid>._)).MustNotHaveHappened();
+    }
+
     private static IContentTypeComposition CreateComposition(string alias, string name) {
         var composition = A.Fake<IContentTypeComposition>();
         A.CallTo(() => composition.Alias).Returns(alias);

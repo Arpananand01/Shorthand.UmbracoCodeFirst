@@ -52,6 +52,37 @@
     <Folder Include="wwwroot\" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <BackofficeClientManifestPath>$(MSBuildProjectDirectory)\wwwroot\App_Plugins\ShorthandUmbracoCodeFirstBackoffice\umbraco-package.json</BackofficeClientManifestPath>
+  </PropertyGroup>
+
+  <!--
+    Umbraco appends the manifest version to the bundle URL as its cache buster (?umb__rnd=<version>), and the
+    entry file name has no content hash, so the built manifest must carry the real package version or browsers
+    keep running an old client after an upgrade. Client\public\umbraco-package.json keeps a 0.0.0 placeholder;
+    Vite copies it into wwwroot and this target stamps the package version into that copy before static web
+    assets are collected. It only runs when StampBackofficeClientManifestVersion=true is passed, which the CI
+    pack step and scripts/test-package-consumer.ps1 do, so local builds leave the manifest at 0.0.0 and the
+    version never changes as a side effect of ordinary development. The client is built separately
+    (npm run build), so a missing manifest is skipped.
+  -->
+  <Target Name="StampBackofficeClientManifestVersion"
+          BeforeTargets="ResolveProjectStaticWebAssets;ResolveStaticWebAssetsInputs"
+          Condition="'$(StampBackofficeClientManifestVersion)' == 'true' And Exists('$(BackofficeClientManifestPath)')">
+    <PropertyGroup>
+      <_BackofficeClientManifest>$([System.IO.File]::ReadAllText('$(BackofficeClientManifestPath)'))</_BackofficeClientManifest>
+      <_BackofficeClientStampedManifest>$([System.Text.RegularExpressions.Regex]::Replace('$(_BackofficeClientManifest)', '("version"\s*:\s*")[^"]*(")', '${1}$(PackageVersion)${2}'))</_BackofficeClientStampedManifest>
+    </PropertyGroup>
+
+    <Error Condition="'$(_BackofficeClientStampedManifest)' == '$(_BackofficeClientManifest)' And !$(_BackofficeClientManifest.Contains('&quot;$(PackageVersion)&quot;'))"
+           Text="Could not stamp the package version into $(BackofficeClientManifestPath); it has no &quot;version&quot; property." />
+
+    <WriteLinesToFile File="$(BackofficeClientManifestPath)"
+                      Lines="$([MSBuild]::Escape($(_BackofficeClientStampedManifest.TrimEnd())))"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+  </Target>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Shorthand.UmbracoCodeFirst.Backoffice.Tests" />
     <InternalsVisibleTo Include="Shorthand.UmbracoCodeFirst.Umbraco.Tests" />

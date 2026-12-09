@@ -9,8 +9,29 @@ New-Item -ItemType Directory -Force -Path $feed | Out-Null
 try {
     foreach ($name in $packages) {
         $project = Join-Path $root "src\$name\$name.csproj"
-        dotnet pack $project --configuration Release --no-restore --output $feed "-p:PackageVersion=$version"
+        dotnet pack $project --configuration Release --no-restore --output $feed "-p:PackageVersion=$version" '-p:StampBackofficeClientManifestVersion=true'
         if ($LASTEXITCODE -ne 0) { throw "Packing $name failed with exit code $LASTEXITCODE." }
+    }
+
+    # Umbraco uses the manifest version as the cache buster for the backoffice bundle, so the packed
+    # umbraco-package.json must carry the package version. The client is only packed when it has been built.
+    $clientManifestPath = 'staticwebassets/App_Plugins/ShorthandUmbracoCodeFirstBackoffice/umbraco-package.json'
+    $builtClientManifest = Join-Path $root 'src\Shorthand.UmbracoCodeFirst.Backoffice\wwwroot\App_Plugins\ShorthandUmbracoCodeFirstBackoffice\umbraco-package.json'
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $archive = [System.IO.Compression.ZipFile]::OpenRead((Join-Path $feed "Shorthand.UmbracoCodeFirst.Backoffice.$version.nupkg"))
+    try {
+        $entry = $archive.GetEntry($clientManifestPath)
+        if ($null -eq $entry) {
+            if (Test-Path -LiteralPath $builtClientManifest) { throw "The built backoffice client manifest was not packed." }
+        } else {
+            $reader = New-Object System.IO.StreamReader($entry.Open())
+            try { $clientManifest = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+            if ($clientManifest.version -ne $version) {
+                throw "The packed backoffice client manifest has version '$($clientManifest.version)' instead of '$version'."
+            }
+        }
+    } finally {
+        $archive.Dispose()
     }
 
     dotnet restore $fixture --configfile (Join-Path (Split-Path $fixture -Parent) 'nuget.config') "-p:CodeFirstPackageVersion=$version"

@@ -110,10 +110,12 @@ export type StatusResponse = {
 };
 
 export type CleanupItem = {
+  key: string;
   kind: string;
   alias: string;
   name: string;
-  parentAlias?: string;
+  parentAlias?: string | null;
+  parentKind?: string | null;
 };
 
 export type CleanupResponse = {
@@ -124,4 +126,5 @@ export type CleanupResult = {
   removedCount: number;
   removed: CleanupItem[];
   failed: { item: CleanupItem; message: string }[];
+  skipped: { key: string; item: CleanupItem | null; reason: string }[];
 };

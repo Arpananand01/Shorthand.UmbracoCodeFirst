@@ -31,6 +31,16 @@ vi.mock("@umbraco-cms/backoffice/modal", () => ({
   umbOpenModal: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock("../api/sdk.gen.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../api/sdk.gen.js")>()),
+  getShorthandumbracocodefirstbackofficeCleanupPreview: vi.fn(),
+  postShorthandumbracocodefirstbackofficeCleanup: vi.fn(),
+}));
+
+import {
+  getShorthandumbracocodefirstbackofficeCleanupPreview,
+  postShorthandumbracocodefirstbackofficeCleanup,
+} from "../api/sdk.gen.js";
 import CodeFirstView from "./code-first-view";
 
 function renderStatus(status: string, message?: string): string {
@@ -299,8 +309,8 @@ describe("expanded definition details", () => {
     };
     view.cleanup = {
       items: [
-        { kind: "DocumentType", name: "Article", alias: "article" },
-        { kind: "CustomKind", name: "Other", alias: "other" },
+        { key: "DocumentType:::article", kind: "DocumentType", name: "Article", alias: "article" },
+        { key: "CustomKind:::other", kind: "CustomKind", name: "Other", alias: "other" },
       ],
     };
 
@@ -839,5 +849,157 @@ describe("definition tabs", () => {
     // Assert
     expect(output).toContain("codeFirst_noDefinitions");
     expect(output).not.toContain("uui-tab-group");
+  });
+});
+
+describe("cleanup selection", () => {
+  type CleanupView = {
+    selectedCleanupKeys: ReadonlySet<string>;
+    loadStatus: () => Promise<void>;
+    openCleanup: () => Promise<void>;
+    applyCleanup: () => Promise<void>;
+    toggleCleanupItem: (key: string) => void;
+    toggleAllCleanupItems: () => void;
+    renderCleanup: () => string;
+  };
+
+  const items = [
+    { key: "Property::page:manualProperty", kind: "Property", name: "Manual property", alias: "manualProperty", parentAlias: "page" },
+    { key: "Property::page:oldProperty", kind: "Property", name: "Old property", alias: "oldProperty", parentAlias: "page" },
+    { key: "DocumentType:::oldPage", kind: "DocumentType", name: "Old page", alias: "oldPage" },
+  ];
+
+  async function openView(): Promise<CleanupView> {
+    vi.mocked(getShorthandumbracocodefirstbackofficeCleanupPreview).mockResolvedValue({
+      data: { items },
+      response: { ok: true, status: 200 },
+    } as never);
+    const view = new CodeFirstView() as unknown as CleanupView;
+    view.loadStatus = vi.fn().mockResolvedValue(undefined);
+    await view.openCleanup();
+    return view;
+  }
+
+  function checkboxFor(output: string, key: string): string {
+    return output.split(`data-key=${key}`)[1].split("</uui-checkbox>")[0];
+  }
+
+  it("openCleanup_PreviewLoaded_SelectsEveryItem", async () => {
+    // Act
+    const view = await openView();
+    const output = view.renderCleanup();
+
+    // Assert
+    expect([...view.selectedCleanupKeys]).toEqual(items.map((item) => item.key));
+    for (const item of items) {
+      expect(checkboxFor(output, item.key)).toContain("?checked=true");
+    }
+  });
+
+  it("toggleCleanupItem_SelectedItem_UnchecksOnlyThatItem", async () => {
+    // Arrange
+    const view = await openView();
+
+    // Act
+    view.toggleCleanupItem("Property::page:manualProperty");
+    const output = view.renderCleanup();
+
+    // Assert
+    expect(view.selectedCleanupKeys.has("Property::page:manualProperty")).toBe(false);
+    expect(view.selectedCleanupKeys.has("Property::page:oldProperty")).toBe(true);
+    expect(checkboxFor(output, "Property::page:manualProperty")).toContain("?checked=false");
+    expect(checkboxFor(output, "Property::page:oldProperty")).toContain("?checked=true");
+  });
+
+  it("toggleCleanupItem_UncheckedItem_ChecksItAgain", async () => {
+    // Arrange
+    const view = await openView();
+    view.toggleCleanupItem("DocumentType:::oldPage");
+
+    // Act
+    view.toggleCleanupItem("DocumentType:::oldPage");
+
+    // Assert
+    expect(view.selectedCleanupKeys.has("DocumentType:::oldPage")).toBe(true);
+  });
+
+  it("toggleAllCleanupItems_AllSelected_ClearsSelectionAndDisablesProceed", async () => {
+    // Arrange
+    const view = await openView();
+
+    // Act
+    view.toggleAllCleanupItems();
+    const output = view.renderCleanup();
+
+    // Assert
+    expect(view.selectedCleanupKeys.size).toBe(0);
+    expect(output.split("codeFirst_cleanupCancel")[1]).toContain("?disabled=true");
+  });
+
+  it("toggleAllCleanupItems_SomeSelected_SelectsEveryItem", async () => {
+    // Arrange
+    const view = await openView();
+    view.toggleCleanupItem("Property::page:oldProperty");
+
+    // Act
+    view.toggleAllCleanupItems();
+
+    // Assert
+    expect([...view.selectedCleanupKeys].sort()).toEqual(items.map((item) => item.key).sort());
+  });
+
+  it("applyCleanup_SomeItemsUnchecked_SendsOnlyTheSelectedKeys", async () => {
+    // Arrange
+    const view = await openView();
+    view.toggleCleanupItem("Property::page:manualProperty");
+    vi.mocked(postShorthandumbracocodefirstbackofficeCleanup).mockClear();
+    vi.mocked(postShorthandumbracocodefirstbackofficeCleanup).mockResolvedValue({
+      data: { removedCount: 2, removed: [], failed: [], skipped: [] },
+      response: { ok: true, status: 200 },
+    } as never);
+
+    // Act
+    await view.applyCleanup();
+
+    // Assert
+    expect(postShorthandumbracocodefirstbackofficeCleanup).toHaveBeenCalledOnce();
+    expect(vi.mocked(postShorthandumbracocodefirstbackofficeCleanup).mock.calls[0][0]?.body).toEqual({
+      keys: ["Property::page:oldProperty", "DocumentType:::oldPage"],
+    });
+  });
+
+  it("applyCleanup_NothingSelected_DoesNotCallTheApi", async () => {
+    // Arrange
+    const view = await openView();
+    view.toggleAllCleanupItems();
+    vi.mocked(postShorthandumbracocodefirstbackofficeCleanup).mockClear();
+
+    // Act
+    await view.applyCleanup();
+
+    // Assert
+    expect(postShorthandumbracocodefirstbackofficeCleanup).not.toHaveBeenCalled();
+  });
+
+  it("renderCleanup_ResultWithSkippedItems_ListsTheirReasons", async () => {
+    // Arrange
+    const view = await openView() as CleanupView & { cleanupResult: unknown };
+    view.cleanupResult = {
+      removedCount: 0,
+      removed: [],
+      failed: [],
+      skipped: [
+        { key: "Group::page:manual", item: { ...items[0], kind: "Group", name: "Manual" }, reason: "Still holds properties." },
+        { key: "Property::page:gone", item: null, reason: "No longer obsolete." },
+      ],
+    };
+
+    // Act
+    const output = view.renderCleanup();
+
+    // Assert
+    expect(output).toContain("codeFirst_cleanupSkipped");
+    expect(output).toContain("Manual: Still holds properties.");
+    expect(output).toContain("Property::page:gone: No longer obsolete.");
   });
 });

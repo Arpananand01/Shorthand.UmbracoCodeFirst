@@ -51,7 +51,8 @@ document in the repository.
 ## Known behaviours
 
 - **Ownership is per type, not per property.** A property, tab or group added in the backoffice to a
-  code-first type is kept by synchronization but listed as obsolete by cleanup.
+  code-first type is kept by synchronization but listed as obsolete by cleanup, selected like every other
+  item; uncheck it in the preview to keep it.
 - **Declared settings are reset on every start.** Changes in the backoffice to anything a declaration
   controls (names, descriptions, icons, folders, allowed children and templates, property settings) are
   overwritten by the next synchronization. See

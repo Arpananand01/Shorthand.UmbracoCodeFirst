@@ -77,10 +77,10 @@ Make permanent changes in code; use the backoffice to look, or for settings Code
 
 :::warning
 A property, tab or group added in the backoffice to a code-first type is kept by synchronization, but
-it is not declared, so the cleanup action lists it as obsolete and deletes it, with its content. Code
-First records ownership per type, not per property, and the cleanup removes everything in the preview
-at once. If you add properties to code-first types by hand, don't use the cleanup action; declare
-them in code instead.
+it is not declared, so the cleanup action lists it as obsolete. Code First records ownership per type,
+not per property, so it cannot tell a hand-added property from one that was removed from code. Every
+item in the preview starts out selected: uncheck hand-added properties, tabs and groups before you
+proceed, or they are deleted with their content. Declaring them in code keeps them out of the preview.
 :::
 
 ## Removed and renamed declarations
@@ -110,11 +110,16 @@ of synchronization; you start it from the [Code First page](backoffice.md) (or t
 1. Open **Settings > Advanced > Code First** and select **Clean up obsolete items**.
 2. The page calls the preview endpoint, which compares Umbraco with the registry without changing
    anything, and lists each candidate with its kind, name, alias and parent.
-3. Select **Cancel** to leave everything as it is, or **Proceed with cleanup**.
-4. The apply endpoint computes the candidates again on the server, so it removes what is obsolete at
-   that moment rather than trusting the list in the browser.
-5. The result shows how many items were removed and lists each failure with its message. The status
-   tables are refreshed.
+3. Every candidate has a checkbox and starts out selected. Uncheck what you want to keep; the header
+   checkbox selects all or none.
+4. Select **Cancel** to leave everything as it is, or **Proceed with cleanup** to remove the selected
+   items. The button is disabled when nothing is selected.
+5. The page sends the keys of the selected items. The apply endpoint computes the candidates again on
+   the server and only removes selected items that are still among them, so it never trusts the browser
+   to say what is obsolete. A selected item that is no longer obsolete, for example because it has been
+   declared in code since the preview, is skipped.
+6. The result shows how many items were removed, lists each failure with its message and each skipped
+   item with the reason. The status tables are refreshed.
 
 Cleanup is not reversible.
 
@@ -132,7 +137,8 @@ Cleanup is not reversible.
 Compositions, properties, groups and tabs are removed first, then types, Data Types and Webhooks, so a
 composition type is no longer in use when its own deletion is attempted. Within that, items are
 processed by parent alias and alias. Each removal is attempted on its own: a failure is reported and
-the rest continue. Umbraco can refuse a deletion, for example when something still references the
+the rest continue. A selected group or tab that still holds properties when its turn comes, because
+some of its properties were not selected, is skipped rather than removed with them. Umbraco can refuse a deletion, for example when something still references the
 item; its reason is shown as the failure message.
 
 :::danger
@@ -146,7 +152,9 @@ Migrate content you want to keep before you confirm.
 - Definitions without an ownership record: anything created in the backoffice or by other tools.
 - Compositions that were never declared in code, and properties, groups and tabs that come from a
   composition.
-- Groups and tabs that still contain declared properties or nested groups.
+- Items you did not select in the preview.
+- Groups and tabs that still contain declared properties, properties you did not select, or nested
+  groups.
 - Templates and their views, and Languages. Delete these in the backoffice when they are no longer
   needed.
 - Anything still declared in code.

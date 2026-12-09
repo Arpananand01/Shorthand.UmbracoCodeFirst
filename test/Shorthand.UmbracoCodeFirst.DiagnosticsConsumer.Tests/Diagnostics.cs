@@ -23,9 +23,9 @@ public partial class Page {
 #if BAD109
     public partial string? Image { get; }
 #else
-    public partial Umbraco.Cms.Core.Models.MediaWithCrops? Image { get; }
+    public partial System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.MediaWithCrops>? Image { get; }
 #endif
 
     [UCFProperty("Built-in image", DataTypeKey = "ad9f0cf2-bda2-45d5-9ea1-a63cfc873fd3")]
-    public partial Umbraco.Cms.Core.Models.MediaWithCrops? BuiltInImage { get; }
+    public partial System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.MediaWithCrops>? BuiltInImage { get; }
 }

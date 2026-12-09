@@ -72,13 +72,16 @@ Quote block now has an **Attribution** property, and the old **Author** property
 with its content, because removing it from code does not remove it from Umbraco.
 
 To remove it, select **Clean up obsolete items** on the Code First page. A preview lists every
-candidate with its kind, name, alias and parent.
+candidate with its kind, name, alias and parent, each with a checkbox. Every item starts out selected;
+uncheck the ones you want to keep, or use the checkbox in the header to select all or none. The text
+above the list says how many of the items will be removed.
 
-![The cleanup preview listing the Quote block's old Author property](/img/screenshots/code-first-cleanup.png)
+![The cleanup preview listing the Quote block's old Author property, selected for removal](/img/screenshots/code-first-cleanup.png)
 
-Select **Cancel** to leave everything as it is, or **Proceed with cleanup** to delete the listed
-items. The result says how many were removed and lists anything Umbraco refused to delete, for
-example a Data Type that is still in use.
+Select **Cancel** to leave everything as it is, or **Proceed with cleanup** to delete the selected
+items; the button is disabled when nothing is selected. The result says how many were removed, lists
+anything Umbraco refused to delete, for example a Data Type that is still in use, and lists selected
+items that were left in place with the reason, such as a group whose properties you kept.
 
 The cleanup only considers definitions Code First owns:
 
@@ -91,7 +94,7 @@ The cleanup only considers definitions Code First owns:
 
 Types and Data Types created in the backoffice, properties that come from a composition, Templates and
 Languages are never candidates. The preview and the cleanup both work from the current code, so nothing is
-deleted that the preview did not show. See [Ownership and cleanup](../how-it-works/ownership-and-cleanup.md).
+deleted that the preview did not show, and a selected item that is no longer obsolete is left alone. See [Ownership and cleanup](../how-it-works/ownership-and-cleanup.md).
 
 :::danger
 Cleanup deletes content. Removing a property or composition deletes the values stored in it on every
@@ -100,9 +103,10 @@ content.
 :::
 
 :::warning
-The cleanup removes everything in the preview; you can't pick individual items. If you have added
-properties, tabs or groups by hand to a code-first type, the cleanup deletes them along with their
-content. Don't run the cleanup on such a site, or declare those properties in code first.
+Properties, tabs and groups added by hand in the backoffice to a code-first type are not declared in
+code, so they appear in the preview too, selected like everything else. Uncheck them before you
+proceed, or they are deleted along with their content. A group or tab is only removed when its
+properties are removed with it, so unchecking the properties is enough to keep the group they are in.
 :::
 
 ## Help in the IDE

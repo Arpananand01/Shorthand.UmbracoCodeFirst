@@ -40,6 +40,7 @@ public class PropertyEditorCatalogTests {
     [InlineData("string", typeof(string))]
     [InlineData("System.Collections.Generic.IEnumerable<string>", typeof(IEnumerable<string>))]
     [InlineData("System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<int>>", typeof(Dictionary<string, List<int>>))]
+    [InlineData("System.Environment.SpecialFolder", typeof(Environment.SpecialFolder))]
     public void Resolve_KnownTypeName_ReturnsType(string name, Type expected) {
         // Arrange
         var assemblies = LoadReferencedAssemblies();
@@ -115,9 +116,20 @@ public class PropertyEditorCatalogTests {
         return result;
     }
 
-    private static Type? FindType(string fullName, IReadOnlyList<Assembly> assemblies) =>
-        Type.GetType(fullName)
-        ?? assemblies.Select(assembly => assembly.GetType(fullName)).FirstOrDefault(type => type is not null);
+    // Catalog names are C# names, so a nested type is written Outer.Inner where its runtime name is Outer+Inner.
+    private static Type? FindType(string fullName, IReadOnlyList<Assembly> assemblies) {
+        var name = fullName;
+        while(true) {
+            var type = Type.GetType(name)
+                ?? assemblies.Select(assembly => assembly.GetType(name)).FirstOrDefault(type => type is not null);
+            var separator = name.LastIndexOf(".", StringComparison.Ordinal);
+            if(type is not null || separator < 0) {
+                return type;
+            }
+
+            name = $"{name[..separator]}+{name[(separator + 1)..]}";
+        }
+    }
 
     // The Umbraco assemblies are copied next to the tests; loading them by name keeps the check independent of
     // which ones a test happened to touch first.

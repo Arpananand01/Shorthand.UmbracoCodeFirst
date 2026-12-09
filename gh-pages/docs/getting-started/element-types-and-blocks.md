@@ -28,14 +28,16 @@ only works with the `WordCount` extension enabled.
 ```
 
 The site uses `MediaPickerSingle`, which picks one media item and returns `MediaWithCrops`.
-`MediaPicker` returns `IEnumerable<MediaWithCrops>` when its configuration sets `Multiple = true`, and
-`MediaWithCrops` otherwise. The crop is requested by its alias in the views, so keep
+`MediaPicker` always returns a list, `IEnumerable<MediaWithCrops>`, in Umbraco 19, even when it allows
+only one item. The crop is requested by its alias in the views, so keep
 crop aliases stable. `AcceptedMediaTypeKeys` limits the picker to some Media Types.
 
 ```csharp snippet="Site/Models/DataTypes/EditorDataTypes.cs#accent-color-data-type" title="Models/DataTypes/EditorDataTypes.cs"
 ```
 
-Colors may be written with or without `#`; Umbraco stores them without it.
+Colors may be written with or without `#`; Umbraco stores them without it. A color picker property is a
+`ColorPickerValueConverter.PickedColor` (namespace `Umbraco.Cms.Core.PropertyEditors.ValueConverters`)
+with the selected `Color` and its `Label`.
 [UCF132](../analyzers/ucf132.md) checks constant colors and duplicates.
 
 ## Element Types

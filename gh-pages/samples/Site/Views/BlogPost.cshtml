@@ -23,7 +23,7 @@
         foreach(var block in Model.Body) {
             // Umbraco stores color picker values without the leading #.
             var background = (block.Settings as BlockSettings)?.Background;
-            <section style="@(background is null ? null : $"background: #{background}")">
+            <section style="@(background is null ? null : $"background: #{background.Color}")">
                 @await Html.PartialAsync("~/Views/Partials/Block.cshtml", block.Content)
             </section>
         }

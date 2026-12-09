@@ -257,9 +257,9 @@ jobs:
 
     - name: Pack projects
       run: |
-        dotnet pack src/Shorthand.UmbracoCodeFirst/Shorthand.UmbracoCodeFirst.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
+        dotnet pack src/Shorthand.UmbracoCodeFirst/Shorthand.UmbracoCodeFirst.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }} -p:StampBackofficeClientManifestVersion=true
         dotnet pack src/Shorthand.UmbracoCodeFirst.Core/Shorthand.UmbracoCodeFirst.Core.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
-        dotnet pack src/Shorthand.UmbracoCodeFirst.Backoffice/Shorthand.UmbracoCodeFirst.Backoffice.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
+        dotnet pack src/Shorthand.UmbracoCodeFirst.Backoffice/Shorthand.UmbracoCodeFirst.Backoffice.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }} -p:StampBackofficeClientManifestVersion=true
         dotnet pack src/Shorthand.UmbracoCodeFirst.SourceGenerators/Shorthand.UmbracoCodeFirst.SourceGenerators.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
         dotnet pack src/Shorthand.UmbracoCodeFirst.Analyzers/Shorthand.UmbracoCodeFirst.Analyzers.csproj --configuration Release --output artifacts --version-suffix alpha-${{ github.run_number }}
 

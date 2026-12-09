@@ -7,7 +7,7 @@ namespace Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Elements;
 public partial class CodeBlock {
     [UCFProperty("Language",
         UmbracoBlogCodingLanguageDataType.Alias)]
-    public partial string Language { get; }
+    public partial IEnumerable<string> Language { get; }
 
     [UCFProperty("Code",
         UmbracoBlogCodeEditorDataType.Alias,

@@ -23,7 +23,8 @@ Every editor is a nested static class with:
 
 `UCFDataType(name, typeof(UmbracoEditors.X))` reads `Alias` and `UiAlias` from the class. Return types below
 are shortened (`IPublishedContent` is `Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent`, and so
-on).
+on). They are the types Umbraco 19's value converters return, which is also what ModelsBuilder generates.
+Editors without a value converter (`Collection` and `UserPicker`) return the raw value as `object`.
 
 | Class | `Alias` | `UiAlias` | Return type |
 | ----- | ------- | --------- | ----------- |
@@ -32,9 +33,9 @@ on).
 | `Boolean` | `Umbraco.TrueFalse` | `Umb.PropertyEditorUi.Toggle` | `bool` |
 | `CheckBoxList` | `Umbraco.CheckBoxList` | `Umb.PropertyEditorUi.CheckBoxList` | `IEnumerable<string>` |
 | `CodeEditor` | `Umbraco.Plain.String` | `Umb.PropertyEditorUi.CodeEditor` | `string` |
-| `Collection` | `Umbraco.ListView` | `Umb.PropertyEditorUi.Collection` | `IEnumerable<IPublishedContent>` |
-| `ColorPicker` | `Umbraco.ColorPicker` | `Umb.PropertyEditorUi.ColorPicker` | `string` |
-| `ContentPicker` (obsolete) | `Umbraco.MultiNodeTreePicker` | `Umb.PropertyEditorUi.ContentPicker` | `IPublishedContent` |
+| `Collection` | `Umbraco.ListView` | `Umb.PropertyEditorUi.Collection` | `object` |
+| `ColorPicker` | `Umbraco.ColorPicker` | `Umb.PropertyEditorUi.ColorPicker` | `ColorPickerValueConverter.PickedColor` |
+| `ContentPicker` (obsolete) | `Umbraco.MultiNodeTreePicker` | `Umb.PropertyEditorUi.ContentPicker` | `IEnumerable<IPublishedContent>`, or `IPublishedContent` when `MaxNumber` is 1 |
 | `DateOnly` | `Umbraco.DateOnly` | `Umb.PropertyEditorUi.DateOnlyPicker` | `System.DateOnly` |
 | `DateTime` | `Umbraco.DateTime` | `Umb.PropertyEditorUi.DatePicker` | `System.DateTime` |
 | `DateTimeUnspecified` | `Umbraco.DateTimeUnspecified` | `Umb.PropertyEditorUi.DateTimePicker` | `System.DateTime` |
@@ -42,18 +43,18 @@ on).
 | `Decimal` | `Umbraco.Decimal` | `Umb.PropertyEditorUi.Decimal` | `decimal` |
 | `DocumentPicker` | `Umbraco.ContentPicker` | `Umb.PropertyEditorUi.DocumentPicker` | `IPublishedContent` |
 | `DocumentPickerMultiple` | `Umbraco.DocumentPicker.Multiple` | `Umb.PropertyEditorUi.DocumentPicker.Multiple` | `IEnumerable<IPublishedContent>` |
-| `Dropdown` | `Umbraco.DropDown.Flexible` | `Umb.PropertyEditorUi.Dropdown` | `string` |
+| `Dropdown` | `Umbraco.DropDown.Flexible` | `Umb.PropertyEditorUi.Dropdown` | `IEnumerable<string>` |
 | `DropdownSingle` | `Umbraco.DropDown.Single` | `Umb.PropertyEditorUi.Dropdown.Single` | `string` |
 | `ElementPicker` | `Umbraco.ElementPicker` | `Umb.PropertyEditorUi.ElementPicker` | `IEnumerable<IPublishedElement>` |
 | `EmailAddress` | `Umbraco.EmailAddress` | `Umb.PropertyEditorUi.EmailAddress` | `string` |
-| `EntityDataPicker` | `Umbraco.EntityDataPicker` | `Umb.PropertyEditorUi.EntityDataPicker` | `object` |
+| `EntityDataPicker` | `Umbraco.EntityDataPicker` | `Umb.PropertyEditorUi.EntityDataPicker` | `EntityDataPickerValue` |
 | `EyeDropperColorPicker` | `Umbraco.ColorPicker.EyeDropper` | `Umb.PropertyEditorUi.EyeDropper` | `string` |
 | `FileUpload` | `Umbraco.UploadField` | `Umb.PropertyEditorUi.UploadField` | `string` |
 | `ImageCropper` | `Umbraco.ImageCropper` | `Umb.PropertyEditorUi.ImageCropper` | `ImageCropperValue` |
 | `Integer` | `Umbraco.Integer` | `Umb.PropertyEditorUi.Integer` | `int` |
 | `Label` | `Umbraco.Label` | `Umb.PropertyEditorUi.Label` | `string` |
 | `MarkdownEditor` | `Umbraco.MarkdownEditor` | `Umb.PropertyEditorUi.MarkdownEditor` | `IHtmlEncodedString` |
-| `MediaPicker` | `Umbraco.MediaPicker3` | `Umb.PropertyEditorUi.MediaPicker` | `MediaWithCrops` |
+| `MediaPicker` | `Umbraco.MediaPicker3` | `Umb.PropertyEditorUi.MediaPicker` | `IEnumerable<MediaWithCrops>` |
 | `MediaPickerSingle` | `Umbraco.MediaPicker.Single` | `Umb.PropertyEditorUi.MediaPicker.Single` | `MediaWithCrops` |
 | `MemberGroupPicker` | `Umbraco.MemberGroupPicker` | `Umb.PropertyEditorUi.MemberGroupPicker` | `string` |
 | `MemberPicker` | `Umbraco.MemberPicker` | `Umb.PropertyEditorUi.MemberPicker` | `IPublishedContent` |
@@ -70,7 +71,7 @@ on).
 | `TextBox` | `Umbraco.TextBox` | `Umb.PropertyEditorUi.TextBox` | `string` |
 | `TimeOnly` | `Umbraco.TimeOnly` | `Umb.PropertyEditorUi.TimeOnlyPicker` | `System.TimeOnly` |
 | `UrlPickerSingle` | `Umbraco.UrlPicker.Single` | `Umb.PropertyEditorUi.UrlPicker.Single` | `Link` |
-| `UserPicker` | `Umbraco.UserPicker` | `Umb.PropertyEditorUi.UserPicker` | `IPublishedContent` |
+| `UserPicker` | `Umbraco.UserPicker` | `Umb.PropertyEditorUi.UserPicker` | `object` |
 | `Numeric` | `Umbraco.Integer` | `Umb.PropertyEditorUi.Integer` | `int` |
 
 - `Numeric` is another name for `Integer`: it has the same constants and `Definition`, and no
@@ -78,6 +79,10 @@ on).
 - `ContentPicker` (the `Umbraco.MultiNodeTreePicker` editor) is marked `[Obsolete]`: Umbraco 19 deprecates
   it and Umbraco 22 removes it. Use `DocumentPicker`, `DocumentPickerMultiple`, `MemberPicker` or
   `MediaPicker` instead.
+- `MediaPicker` always returns a list in Umbraco 19, even when its `Multiple` setting is `false` or it allows
+  only one item. Use `MediaPickerSingle` for a property that holds a single `MediaWithCrops`.
+- `Dropdown` always returns a list in Umbraco 19, whatever its `Multiple` setting. Use `DropdownSingle` for a
+  single `string`.
 
 For editors that are not in the catalog, such as editors from packages, use the string constructor
 `UCFDataType(name, editorAlias, editorUiAlias)` with `ConfigurationJson`.
@@ -218,17 +223,17 @@ deliberately loose:
   example `HtmlEncodedString` for `IHtmlEncodedString`, or a generated model for `IPublishedContent`), or a
   base type or interface of it, such as `IEnumerable<BlockListItem>` for `BlockListModel` or `object`.
   Base types are only recognized when the Umbraco type is referenced by your project.
-- `ContentPicker` (`Umbraco.MultiNodeTreePicker`) and `UserPicker` accept any type: the picker's
-  value type depends on its configuration, and the user picker has no value converter.
-- `MediaPicker` (`Umbraco.MediaPicker3`) depends on multiplicity: a single picker expects `MediaWithCrops`
-  or `IPublishedContent`, a multiple one an enumerable of those. Multiplicity is read from
-  `"multiple"` in `ConfigurationJson`, or from a class deriving directly from
-  `UmbracoEditors.MediaPicker.Configuration` whose parameterless constructor contains nothing but
-  `Multiple = true;` or `Multiple = false;`. Umbraco's built-in media picker Data Types referenced by
-  `DataTypeKey` are recognized too. When the multiplicity cannot be read, both shapes are accepted. That
-  is the case for `GalleryImagesConfiguration` (see [Media pickers](block-editors.md#media-pickers)): its
-  constructor sets other settings besides `Multiple`, so the `Images` property below would also pass the
-  check as a single `MediaWithCrops`.
+- `ContentPicker` (`Umbraco.MultiNodeTreePicker`) depends on its maximum number of items: with `MaxNumber`
+  set to 1 it expects `IPublishedContent`, otherwise `IEnumerable<IPublishedContent>`, as Umbraco does.
+  `MaxNumber` is read from `"validationLimit": { "max": ... }` in `ConfigurationJson`, or from the
+  configuration class when its parameterless constructor (and those of its base classes up to
+  `UmbracoEditors.ContentPicker.Configuration`) assigns `MaxNumber` a literal such as `MaxNumber = 1;`. A
+  Data Type without a configuration, or one that never sets `MaxNumber`, is a multiple picker. When the
+  value cannot be read at compile time, for example because it comes from a variable or an `if`, both
+  shapes are accepted.
+- `MediaPicker` (`Umbraco.MediaPicker3`) always expects an enumerable such as `IEnumerable<MediaWithCrops>`:
+  Umbraco 19 returns a list whatever the configuration. Umbraco's built-in media picker Data Types
+  referenced by `DataTypeKey` are checked too.
 
 ```csharp snippet="Reference/Models/PickerDataTypes.cs#picker-usage" title="Models/PickerDataTypes.cs"
 ```

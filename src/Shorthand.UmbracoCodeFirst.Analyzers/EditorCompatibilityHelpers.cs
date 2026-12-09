@@ -3,21 +3,11 @@ using Microsoft.CodeAnalysis;
 namespace Shorthand.UmbracoCodeFirst.Analyzers;
 
 internal static class EditorCompatibilityHelpers {
-    // Editors whose Umbraco value type depends on their configuration (for example a single or multiple
-    // Multi Node Tree Picker), or that have no value converter, so any property type is accepted.
-    private static readonly HashSet<string> _configurationDependentEditors = new(StringComparer.Ordinal) {
-        "Umbraco.MultiNodeTreePicker",
-        "Umbraco.UserPicker",
-    };
-
     private static readonly SymbolDisplayFormat _typeNameFormat = SymbolDisplayFormat.FullyQualifiedFormat
         .WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.Omitted);
 
-    public static bool IsCompatible(Compilation compilation, ITypeSymbol type, string editorAlias, string returnType) {
-        if(_configurationDependentEditors.Contains(editorAlias) && returnType.StartsWith("Umbraco.", StringComparison.Ordinal)) {
-            return true;
-        }
-
+    // Editors without a value converter return "object", which accepts any property type.
+    public static bool IsCompatible(Compilation compilation, ITypeSymbol type, string returnType) {
         var actual = type is INamedTypeSymbol { IsGenericType: true } named
             && named.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T
                 ? named.TypeArguments[0]
@@ -62,8 +52,26 @@ internal static class EditorCompatibilityHelpers {
     // A base type or interface of the editor's type, such as IEnumerable<BlockListItem> for BlockListModel, also
     // holds the value. This needs the editor's type, so it only applies when the compilation references it.
     private static bool IsAssignableFrom(Compilation compilation, ITypeSymbol type, string returnType) =>
-        compilation.GetTypeByMetadataName(returnType) is { } editorType
+        GetTypeByName(compilation, returnType) is { } editorType
         && compilation.ClassifyCommonConversion(editorType, type) is { IsIdentity: true } or { IsImplicit: true, IsReference: true };
+
+    // Catalog types use C# names, so a nested type such as ColorPickerValueConverter.PickedColor is written with a dot
+    // where its metadata name has a '+'.
+    private static INamedTypeSymbol? GetTypeByName(Compilation compilation, string name) {
+        var metadataName = name;
+        while(true) {
+            if(compilation.GetTypeByMetadataName(metadataName) is { } type) {
+                return type;
+            }
+
+            var separator = metadataName.LastIndexOf('.');
+            if(separator < 0) {
+                return null;
+            }
+
+            metadataName = metadataName.Substring(0, separator) + "+" + metadataName.Substring(separator + 1);
+        }
+    }
 
     // Used for IEnumerable<Umbraco.*> return types: Umbraco element types are not always resolvable in the
     // consuming compilation, so only the enumerable shape is checked.
