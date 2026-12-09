@@ -74,8 +74,10 @@ Make permanent changes in code; use the backoffice to look, or for settings Code
 
 :::warning
 A property, tab or group added in the backoffice to a code-first type is kept by synchronization, but
-it is not declared, so the cleanup action lists it as obsolete. Code First records ownership per type,
-not per property. Review the preview before you confirm.
+it is not declared, so the cleanup action lists it as obsolete and deletes it, with its content. Code
+First records ownership per type, not per property, and the cleanup removes everything in the preview
+at once. If you add properties to code-first types by hand, don't use the cleanup action; declare
+them in code instead.
 :::
 
 ## Removed and renamed declarations

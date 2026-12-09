@@ -72,19 +72,26 @@ example a Data Type that is still in use.
 The cleanup only considers definitions Code First owns:
 
 - Data Types, Document Types, Element Types, Media Types and Member Types that are no longer declared;
-- properties of owned types that are no longer declared, and tabs and groups left empty by that;
+- properties, tabs and groups on owned types that are not declared in code, including any added to
+  them by hand in the backoffice;
 - compositions that Code First added and that are no longer declared (removing a composition deletes
   the content stored in its properties);
 - Webhooks whose declaration was removed.
 
-Anything created in the backoffice, properties that come from a composition, Templates and Languages
-are never candidates. The preview and the cleanup both work from the current code, so nothing is
+Types and Data Types created in the backoffice, properties that come from a composition, Templates and
+Languages are never candidates. The preview and the cleanup both work from the current code, so nothing is
 deleted that the preview did not show. See [Ownership and cleanup](../how-it-works/ownership-and-cleanup.md).
 
 :::danger
 Cleanup deletes content. Removing a property or composition deletes the values stored in it on every
 item. Read the preview carefully and back up the database before you proceed on a site with real
 content.
+:::
+
+:::warning
+The cleanup removes everything in the preview; you can't pick individual items. If you have added
+properties, tabs or groups by hand to a code-first type, the cleanup deletes them along with their
+content. Don't run the cleanup on such a site, or declare those properties in code first.
 :::
 
 ## Help in the IDE
