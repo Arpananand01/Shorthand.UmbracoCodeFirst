@@ -104,6 +104,7 @@ export default {
     kindComposition: "Komposition",
     kindLanguage: "Språk",
     kindWebhook: "Webhook",
+    kindTemplate: "Mall",
     parent: "Överordnad",
     settings: "Inställningar",
     icon: "Ikon",
@@ -122,6 +123,15 @@ export default {
     defaultTemplate: "Standardmall",
     allowedTemplates: "Tillåtna mallar",
     allowedChildren: "Tillåtna underordnade typer",
+    dashboardLabel: "Code First",
+    dashboardHeadline: "Code First-synkronisering",
+    dashboardOpen: "Öppna Code First",
+    dashboardSynchronized: "Code First synkroniserade {0} definitioner ({1}).",
+    dashboardNoReport:
+      "Code First har inte synkroniserat ännu. Synkroniseringen körs när Umbraco startar, om den inte är avstängd.",
+    dashboardProblems: "Den senaste Code First-synkroniseringen ({0}) behöver åtgärdas.",
+    dashboardSynchronizationError: "Synkroniseringsfel",
+    dashboardMessage: "Meddelande",
     compositions: "Kompositioner",
   },
 };

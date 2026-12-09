@@ -104,6 +104,7 @@ export default {
     kindComposition: "Composition",
     kindLanguage: "Language",
     kindWebhook: "Webhook",
+    kindTemplate: "Template",
     parent: "Parent",
     settings: "Settings",
     icon: "Icon",
@@ -123,5 +124,14 @@ export default {
     allowedTemplates: "Allowed templates",
     allowedChildren: "Allowed children",
     compositions: "Compositions",
+    dashboardLabel: "Code First",
+    dashboardHeadline: "Code First synchronization",
+    dashboardOpen: "Open Code First",
+    dashboardSynchronized: "Code First synchronized {0} definitions ({1}).",
+    dashboardNoReport:
+      "Code First has not synchronized yet. Synchronization runs when Umbraco starts, unless it is turned off.",
+    dashboardProblems: "The last Code First synchronization ({0}) needs attention.",
+    dashboardSynchronizationError: "Synchronization error",
+    dashboardMessage: "Message",
   },
 };
