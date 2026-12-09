@@ -341,8 +341,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                         <uui-table-head-cell class="cleanup-select">
                           <uui-checkbox
                             class="cleanup-select-all"
-                            label=${this.localize.term("codeFirst_cleanupSelectAll")}
-                            hide-label
+                            aria-label=${this.localize.term("codeFirst_cleanupSelectAll")}
                             ?checked=${allSelected}
                             .indeterminate=${selectedCount > 0 && !allSelected}
                             @change=${this.toggleAllCleanupItems}
@@ -368,8 +367,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                               <uui-checkbox
                                 class="cleanup-select-item"
                                 data-key=${item.key}
-                                label=${this.localize.term("codeFirst_cleanupSelectItem", item.name)}
-                                hide-label
+                                aria-label=${this.localize.term("codeFirst_cleanupSelectItem", item.name)}
                                 ?checked=${this.selectedCleanupKeys.has(item.key)}
                                 @change=${() => this.toggleCleanupItem(item.key)}
                               ></uui-checkbox>

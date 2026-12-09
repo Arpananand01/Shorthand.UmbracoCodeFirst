@@ -76,7 +76,7 @@ candidate with its kind, name, alias and parent, each with a checkbox. Every ite
 uncheck the ones you want to keep, or use the checkbox in the header to select all or none. The text
 above the list says how many of the items will be removed.
 
-![The cleanup preview listing the Quote block's old Author property](/img/screenshots/code-first-cleanup.png)
+![The cleanup preview listing the Quote block's old Author property, selected for removal](/img/screenshots/code-first-cleanup.png)
 
 Select **Cancel** to leave everything as it is, or **Proceed with cleanup** to delete the selected
 items; the button is disabled when nothing is selected. The result says how many were removed, lists
