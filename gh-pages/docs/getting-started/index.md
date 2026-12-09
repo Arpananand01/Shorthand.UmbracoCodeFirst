@@ -6,6 +6,11 @@ slug: /getting-started
 
 # Getting started
 
+:::warning[Experimental]
+Shorthand.UmbracoCodeFirst is an experiment, and the code is not production-ready. Expect breaking
+changes, and expect that development may stop. Try it on sites where that is acceptable.
+:::
+
 This guide builds one small Umbraco 19 site from an empty project, step by step, and uses every
 feature of Shorthand.UmbracoCodeFirst on the way. Each page adds something the site needs next,
 shows the code, and explains what appears in the backoffice when you run the site.
