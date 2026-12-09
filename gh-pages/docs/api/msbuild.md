@@ -11,7 +11,7 @@ project's Razor settings. Set the properties below in the project file.
 
 | Property | Default | Effect |
 | -------- | ------- | ------ |
-| `UmbracoCodeFirstViewsDirectory` | `$(MSBuildProjectDirectory)\Views` | The directory scanned for Template views. |
+| `UmbracoCodeFirstViewsDirectory` | empty, which means `$(MSBuildProjectDirectory)\Views` | The directory scanned for Template views. |
 | `UmbracoCodeFirstViewsTargetDirectory` | `Views` | Where the views are placed in the build and publish output. |
 | `UmbracoCodeFirstGenerateTemplates` | (enabled) | Set to `false` to stop scanning views and generating Templates. |
 
@@ -19,7 +19,8 @@ project's Razor settings. Set the properties below in the project file.
 
 Every `.cshtml` file below this directory is passed to the generator, which turns views with a
 `@attribute [UCFTemplate(...)]` directive into Templates. Template aliases are the file paths relative to
-this directory. The value may be relative to the project directory or absolute.
+this directory. The property is empty by default, and the build then falls back to
+`$(MSBuildProjectDirectory)\Views`. A value may be relative to the project directory or absolute.
 
 ```xml title="MyProject.csproj"
 <PropertyGroup>
@@ -101,6 +102,8 @@ To inspect what the generator produces, write the generated files to disk:
 
 The files appear under `GeneratedSources/Shorthand.UmbracoCodeFirst.SourceGenerators/...`: the registry
 (`CodeFirstRegistry.g.cs`), one `*.PublishedModel.g.cs` per Document and Element Type, `*.DataType.g.cs`,
-`*.Language.g.cs`, `*.PropertyAliases.g.cs` and `UmbracoTemplates.g.cs`. In the IDE you can also expand
+`*.Language.g.cs`, `*.PropertyAliases.g.cs` and `UmbracoTemplates.g.cs`. Debug builds also get
+`CodeFirstSourceCatalog.g.cs`, the catalog of generated sources the backoffice dashboard shows; it is not
+generated in other configurations. In the IDE you can also expand
 **Dependencies > Analyzers > Shorthand.UmbracoCodeFirst.SourceGenerators**. In development the backoffice
 dashboard shows the sources of each definition too.

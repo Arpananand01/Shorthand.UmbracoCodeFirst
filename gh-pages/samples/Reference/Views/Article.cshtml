@@ -2,7 +2,7 @@
 @attribute [UCFTemplate("Article")]
 @inherits UmbracoViewPage<MyProject.Models.ArticlePage>
 @{
-    Layout = "Shared/Layout.cshtml";
+    Layout = "Layout.cshtml";
 }
 <h1>@Model.Title</h1>
 <p>Swedish title: @Model.GetTitle("sv-SE")</p>

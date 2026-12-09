@@ -38,8 +38,9 @@ the backoffice name first: `[UCFDocument("Article Page")]`, `[UCFProperty("Title
 `[UCFTab("Content")]`. The generator and the analyzers rely on this position.
 
 **An explicit alias is only ever the named `Alias` property.** No attribute takes the alias as a
-constructor argument. When `Alias` is left out, it is derived from the name: the name is split into
-words at spaces, punctuation and case changes, the first word is lowercased and the rest are
+constructor argument. `UCFTemplate` has no `Alias` at all: a Template's alias comes from the view's
+file path (see [UCFTemplate](ucf-template.md)). When `Alias` is left out, it is derived from the
+name: the name is split into words at spaces, punctuation and case changes, the first word is lowercased and the rest are
 capitalized. `"Product Page"` becomes `productPage`, `"SEO Title"` becomes `seoTitle`. The explicit
 `Alias` always wins. See [Aliases and naming](../../how-it-works/aliases-and-naming.md).
 
@@ -55,12 +56,13 @@ reuse it: the generator reads the base constructor arguments (from a primary con
 argument at the use site wins over the body, which wins over the constructor arguments.
 `UCFMemberProperty` is the built-in example of a derived `UCFProperty`.
 
-**`UCFLanguage` is the exception.** Its first argument is the ISO culture code, not a display name,
-and it has no `Alias`: a Language is identified by its ISO code.
+**`UCFLanguage` and `UCFTemplate` are the exceptions.** The first argument of `UCFLanguage` is the
+ISO culture code, not a display name, and it has no `Alias`: a Language is identified by its ISO code.
+`UCFTemplate` takes a display name but has no `Alias`: its alias is derived from the file path.
 
 **Declarations must be `partial`.** Classes that carry a type, Data Type or Language attribute get
 generated members (`Alias`, `ModelTypeAlias`, `PropertyAliases`, `IsoCode`), so they must be
-`partial`; a non-partial class fails to compile, and a class nested in a non-partial class gets
-[UCF118](../../analyzers/ucf118.md). On Document and Element Types the properties are `partial` too:
-the generator implements them as published model properties and reports
+`partial`; a non-partial class fails to compile. A Media or Member Type with properties that is
+nested in a non-partial class, or is file-local, gets [UCF118](../../analyzers/ucf118.md). On
+Document and Element Types the properties are `partial` too: the generator implements them as published model properties and reports
 [UCF001](../../analyzers/ucf001.md) for a property type it cannot generate.

@@ -51,10 +51,12 @@ When several instances share a database and start at the same time, each would s
   synchronization is blocked with an error instead of the two versions overwriting each other. Drain old
   instances before deploying new definitions. An instance that stopped without shutting down can leave a
   stale registration that has to be removed by hand.
-- Synchronization cannot run inside an existing Umbraco scope.
 
 When coordination fails, the [`SynchronizationReport`](registry-and-metadata.md#synchronization-results)
 marks every item as failed and sets its `Error`.
+
+Whether or not coordination is enabled, synchronization cannot run inside an existing Umbraco scope:
+starting it from code that has an open scope throws an `InvalidOperationException`.
 
 ## TemplateViewsDirectory
 
@@ -72,8 +74,9 @@ folder), set `TemplateViewsDirectory` to that directory, relative to the content
 }
 ```
 
-The directory must be inside the content root and must exist (unless it is `Views`); otherwise startup
-fails with an `InvalidOperationException`. The compile-time side is the
+The value must be a relative path to a subdirectory of the content root. An absolute path, a path that
+leads outside the content root, or the content root itself (`.`) is rejected, and the directory must exist
+(unless it is `Views`); otherwise startup fails with an `InvalidOperationException`. The compile-time side is the
 [`UmbracoCodeFirstViewsDirectory`](msbuild.md) MSBuild property.
 
 ## Webhooks

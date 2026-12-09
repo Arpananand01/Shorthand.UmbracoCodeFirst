@@ -71,7 +71,11 @@ Namespace `Shorthand.UmbracoCodeFirst.Backoffice.Contracts`.
 | `ICodeFirstGeneratedSourceService` | `string? GetId(int definitionIndex)`, `IReadOnlyList<CodeFirstGeneratedSource>? GetSources(string id)` | Serves the generated sources shown in the dashboard. |
 | `ICodeFirstOwnershipStore` | `CodeFirstDocumentTypeOwnership? Get(string alias, Guid documentTypeKey)`, `void Set(string alias, Guid documentTypeKey, IEnumerable<string> compositionAliases)` | Records which content types (and which of their compositions) code first created. |
 
-The cleanup types:
+The contracts live in `Backoffice.Contracts`, but the types they use do not: `CodeFirstDocumentTypeOwnership`
+is in `Shorthand.UmbracoCodeFirst.Backoffice.Synchronization` and the cleanup types below are in
+`Shorthand.UmbracoCodeFirst.Backoffice.Cleanup`.
+
+The cleanup types (namespace `Shorthand.UmbracoCodeFirst.Backoffice.Cleanup`):
 
 - `CodeFirstCleanupResponse(IReadOnlyList<CodeFirstCleanupItem> Items)`: the preview.
 - `CodeFirstCleanupItem(string Kind, string Alias, string Name, string? ParentAlias = null, string? ParentKind = null)`.
@@ -94,10 +98,10 @@ a signed-in backoffice user (`BackOfficeAccess` policy).
 | Method | Path | Returns |
 | ------ | ---- | ------- |
 | `GET` | `ping` | A plain string, to check that the API is reachable. |
-| `GET` | `status` | `CodeFirstStatusResponse`: definition counts per kind, the counts and items of the last synchronization report, links to each definition in the backoffice, and generated source ids. |
+| `GET` | `status` | `CodeFirstStatusResponse` (namespace `Shorthand.UmbracoCodeFirst.Backoffice.Models`): the definition count per kind; one list per kind (`DataTypes`, `DocumentTypes`, `ElementTypes`, `MediaTypes`, `MemberTypes`, `Templates`, `Languages`, `Webhooks`, and all of them together in `Definitions`) with each definition's settings, properties, backoffice link and generated source id, merged with its status and message from the last report; the report's created, updated, unchanged, skipped and failed counts; `CompletedAt` and `HasReport` (`false` until the first synchronization has finished); `SynchronizationError`, the last report's `Error`; and the package `Version`. |
 | `GET` | `generated-source/{id}` | The generated sources of one definition. Requires access to the Settings section; `404` when not found. Sources are only available in the Development environment for projects built in `Debug`. |
 | `GET` | `cleanup-preview` | `CodeFirstCleanupResponse`. |
-| `GET` | `reconciliation-preview` | `CodeFirstReconciliationPreview(SynchronizationReport Synchronization, CodeFirstCleanupResponse Cleanup)`: the last report and the cleanup preview together. |
+| `GET` | `reconciliation-preview` | `CodeFirstReconciliationPreview(SynchronizationReport Synchronization, CodeFirstCleanupResponse Cleanup)` (namespace `Shorthand.UmbracoCodeFirst.Backoffice.Reconciliation`): the last report and the cleanup preview together. |
 | `POST` | `cleanup` | Runs the cleanup and returns `CodeFirstCleanupResult`. |
 
 The OpenAPI document is at `/umbraco/openapi/shorthandumbracocodefirstbackoffice.json`. The API is meant for

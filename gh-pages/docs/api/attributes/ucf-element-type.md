@@ -36,7 +36,7 @@ public UCFElementTypeAttribute(string name)
 | -------- | ---- | ------- | ----------- |
 | `Name` | `string` | – | The display name, from the constructor. |
 | `Alias` | `string?` | derived from `Name` | The Element Type alias. |
-| `Icon` | `string?` | `null` | The backoffice icon. |
+| `Icon` | `string?` | `null` | The backoffice icon. `null` clears an icon set in the backoffice. |
 | `Variations` | `string?` | `null` | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. `null` leaves it unchanged. |
 | `AllowInLibrary` | `bool` | `false` | Whether the Element Type can be used for elements created in the element library. |
 

@@ -58,10 +58,10 @@ other alias is a property alias. `IsSystem` tells them apart.
 
 ## Behaviour
 
-- **Compile time.** [UCF115](../../analyzers/ucf115.md) reports a type that does not derive from
-  `CodeFirstCollectionConfiguration`. [UCF114](../../analyzers/ucf114.md) reports an abstract type, a
-  missing public parameterless constructor, or the attribute on a type that is not a Document or Media
-  Type.
+- **Compile time.** A type that does not derive from `CodeFirstCollectionConfiguration` gets both
+  [UCF115](../../analyzers/ucf115.md) (from the analyzer) and [UCF114](../../analyzers/ucf114.md) (from
+  the source generator). UCF114 also reports an abstract type, a missing public parameterless
+  constructor, or the attribute on a type that is not a Document or Media Type.
 - **Runtime validation.** The generated registry calls `CodeFirstCollectionConfiguration.FromType`, which
   creates the class and returns `CodeFirstCollectionSettings` (the JSON, the layouts, the page size and an
   `Error`). It requires at least one layout, a positive page size, `asc` or `desc`, a non-blank

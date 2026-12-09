@@ -36,7 +36,7 @@ public UCFMemberAttribute(string name)
 | -------- | ---- | ------- | ----------- |
 | `Name` | `string` | – | The display name, from the constructor. |
 | `Alias` | `string?` | derived from `Name` | The Member Type alias. |
-| `Icon` | `string?` | `null` | The backoffice icon, for example `UmbracoIcons.User`. |
+| `Icon` | `string?` | `null` | The backoffice icon, for example `UmbracoIcons.User`. `null` clears an icon set in the backoffice. |
 | `Variations` | `string?` | `null` | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. `null` leaves it unchanged. |
 
 ## Behaviour

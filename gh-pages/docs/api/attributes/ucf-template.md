@@ -46,13 +46,13 @@ public UCFTemplateAttribute(string name)
   HTML comments are ignored. Views without the directive are not Templates.
 - **Alias.** The alias comes from the file path, not the name: the path relative to the views directory
   without the extension, with folders joined by `_`. `Views/Article.cshtml` is `Article` and
-  `Views/Shared/Layout.cshtml` is `Shared_Layout`. Each path segment must start with a letter and contain
+  `Views/Blog/Post.cshtml` is `Blog_Post`. Each path segment must start with a letter and contain
   only letters, digits and underscores, and the alias can be at most 100 characters.
 - **Constants.** `UmbracoTemplates` (namespace `Shorthand.UmbracoCodeFirst`) gets a constant per view,
-  with nested static classes for folders: `UmbracoTemplates.Article`, `UmbracoTemplates.Shared.Layout`.
+  with nested static classes for folders: `UmbracoTemplates.Article`, `UmbracoTemplates.Blog.Post`.
 - **Synchronization.** Templates synchronize after Languages and before Data Types. The Template's content
-  is the view file; it is updated when the file's hash changes. The master Template is taken from the
-  view's `Layout` assignment. An existing Template with the same alias that code first did not create is
+  is the view file; the Template is updated when the file's hash or the Template name changes. The master
+  Template is taken from the view's `Layout` assignment. An existing Template with the same alias that code first did not create is
   skipped.
 - **Turning it off.** Set the MSBuild property `UmbracoCodeFirstGenerateTemplates` to `false` in projects
   that should not declare Templates.
@@ -69,7 +69,7 @@ public UCFTemplateAttribute(string name)
 ```cshtml snippet="Reference/Views/Article.cshtml#template" title="Views/Article.cshtml"
 ```
 
-```cshtml snippet="Reference/Views/Shared/Layout.cshtml#nested-template" title="Views/Shared/Layout.cshtml"
+```cshtml snippet="Reference/Views/Layout.cshtml#layout" title="Views/Layout.cshtml"
 ```
 
 The generated constants:
@@ -79,9 +79,6 @@ namespace Shorthand.UmbracoCodeFirst;
 
 public static class UmbracoTemplates {
     public const string Article = "Article";
-
-    public static class Shared {
-        public const string Layout = "Shared_Layout";
-    }
+    public const string Layout = "Layout";
 }
 ```

@@ -37,7 +37,7 @@ public UCFDocumentAttribute(string name)
 | -------- | ---- | ------- | ----------- |
 | `Name` | `string` | – | The display name, from the constructor. |
 | `Alias` | `string?` | derived from `Name` | The Document Type alias. |
-| `Icon` | `string?` | `null` | The backoffice icon, for example `UmbracoIcons.Article`. |
+| `Icon` | `string?` | `null` | The backoffice icon, for example `UmbracoIcons.Article`. `null` clears an icon set in the backoffice. |
 | `Variations` | `string?` | `null` | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. `null` leaves it unchanged. |
 | `AllowAsRoot` | `bool` | `false` | Whether content of this type can be created at the root of the content tree. |
 | `AllowedTemplateAliases` | `string[]` | `[]` | Aliases of the Templates the Document Type may use. Use the generated [`UmbracoTemplates`](../generated-constants.md#umbracotemplates) constants. |
@@ -51,7 +51,8 @@ public UCFDocumentAttribute(string name)
   [Generated constants](../generated-constants.md#published-models).
 - **Templates.** Synchronization sets the allowed Templates and the default Template on every run. A
   Template alias that does not exist in Umbraco fails the Document Type. A default Template outside the
-  allowed list is [UCF119](../../analyzers/ucf119.md).
+  allowed list is [UCF119](../../analyzers/ucf119.md). Removing `DefaultTemplateAlias` later does not clear
+  the default Template: the one already set in Umbraco stays as it is.
 - **Allowed children.** Synchronized on every run, in the declared order. Use string constants or another
   generated model's `ModelTypeAlias` in an array creation expression
   (`new[] { ArticleComment.ModelTypeAlias }`); an expression the generator cannot resolve is

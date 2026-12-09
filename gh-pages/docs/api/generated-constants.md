@@ -12,7 +12,8 @@ generated from Umbraco's own lists when the package is built.
 | Constant | Namespace | Generated from |
 | -------- | --------- | -------------- |
 | `<DataType>.Alias` | yours | each [`UCFDataType`](attributes/ucf-data-type.md) class |
-| `<Model>.ModelTypeAlias`, `<Model>.PropertyAliases` | yours | each Document, Element, Media and Member Type |
+| `<Model>.ModelTypeAlias` | yours | each Document and Element Type (in its published model) |
+| `<Model>.PropertyAliases` | yours | each Document, Element, Media and Member Type that has properties |
 | `<Language>.IsoCode` | yours | each [`UCFLanguage`](attributes/ucf-language.md) class |
 | `UmbracoTemplates` | `Shorthand.UmbracoCodeFirst` | [`UCFTemplate`](attributes/ucf-template.md) views in your project |
 | `UmbracoIcons` | `Shorthand.UmbracoCodeFirst` | Umbraco's icon list (package) |
@@ -34,8 +35,9 @@ public partial class TextDataType {
 
 ## Property aliases
 
-Every content type gets a nested `PropertyAliases` class with one constant per property, named after the C#
-property and holding the Umbraco alias. Document and Element Types include properties from compositions.
+Every content type with at least one property gets a nested `PropertyAliases` class with one constant per
+property, named after the C# property and holding the Umbraco alias; a type without properties gets no
+`PropertyAliases` class. Document and Element Types include properties from compositions.
 Media and Member Types, which have no published model, get only this class, in a `<Type>.PropertyAliases.g.cs`
 file:
 
@@ -47,8 +49,8 @@ partial class DocumentFile {
 }
 ```
 
-A class that already declares a member named `PropertyAliases` is [UCF116](../analyzers/ucf116.md); a class
-nested in a non-partial class is [UCF118](../analyzers/ucf118.md). The generator cannot read its own
+A class that already declares a member named `PropertyAliases` is [UCF116](../analyzers/ucf116.md); a Media
+or Member Type nested in a non-partial class is [UCF118](../analyzers/ucf118.md). The generator cannot read its own
 `PropertyAliases` constants, so they cannot be used in code-first attribute arguments of the same project
 ([UCF117](../analyzers/ucf117.md)); use them in your code instead.
 
@@ -104,11 +106,11 @@ public partial class ArticlePage : PublishedContentModel {
   `IPublishedElement` constructor and `PublishedItemType.Element`).
 - Each `partial` property gets an implementation that reads the value with `Value<T>`. The XML summary is the
   property name, or `Name: description` with [`UCFDescription`](attributes/ucf-description.md).
-- Properties whose `Variations` include culture or segment also get a `Get<Name>(culture, segment,
+- Properties whose `Variations` include culture or segment also get a `Get<Property>(culture, segment,
   fallback)` method; these are the culture accessors. Pass a Language's generated `IsoCode`:
   `page.GetTitle(Swedish.IsoCode)`.
 - A composed type gets an interface `I<Name>` with its properties and a static
-  `Get<Name>(I<Name> that, IPublishedValueFallback publishedValueFallback, ...)` per property; composing models
+  `Get<Property>(I<Name> that, IPublishedValueFallback publishedValueFallback, ...)` per property; composing models
   implement the interface and get the composed properties. See [`UCFComposite`](attributes/ucf-composite.md).
 - Properties of a type the generator cannot express are [UCF001](../analyzers/ucf001.md).
 
@@ -136,13 +138,14 @@ namespace Shorthand.UmbracoCodeFirst;
 public static class UmbracoTemplates {
     public const string Article = "Article";
 
-    public static class Shared {
-        public const string Layout = "Shared_Layout";
+    public static class Blog {
+        public const string Post = "Blog_Post";
     }
 }
 ```
 
-Root-level constant names start with an uppercase letter. A member that would have the same name as its
+Constant and nested class names start with an uppercase letter at every level (`blog/post.cshtml`
+gives `UmbracoTemplates.Blog.Post`). A member that would have the same name as its
 enclosing class gets a `Template` prefix (a view named `UmbracoTemplates.cshtml` becomes
 `TemplateUmbracoTemplates`). Two views that would produce the same constant are
 [UCF122](../analyzers/ucf122.md).

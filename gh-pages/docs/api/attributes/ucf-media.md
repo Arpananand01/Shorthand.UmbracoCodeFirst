@@ -36,7 +36,7 @@ public UCFMediaAttribute(string name)
 | -------- | ---- | ------- | ----------- |
 | `Name` | `string` | – | The display name, from the constructor. |
 | `Alias` | `string?` | derived from `Name` | The Media Type alias. |
-| `Icon` | `string?` | `null` | The backoffice icon. |
+| `Icon` | `string?` | `null` | The backoffice icon. `null` clears an icon set in the backoffice. |
 | `Variations` | `string?` | `null` | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. `null` leaves it unchanged. |
 | `AllowAsRoot` | `bool` | `false` | Whether media of this type can be created at the root of the media tree. |
 | `AllowedChildAliases` | `string[]` | `[]` | Aliases of the Media Types allowed as children, in display order. |

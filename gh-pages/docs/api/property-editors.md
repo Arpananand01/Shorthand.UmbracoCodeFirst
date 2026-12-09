@@ -97,7 +97,9 @@ alias for a typo ([UCF108](../analyzers/ucf108.md)).
 
 Some settings live at a nested path in Umbraco's configuration. The generated properties carry a
 `CodeFirstConfigurationKeyAttribute` with that path, so `Min` on `UmbracoEditors.Integer.Configuration` is
-written to `validationRange.min`. Setting two properties that map to the same path throws.
+written to `validationRange.min`. A keyed property cannot be combined with the same key in raw JSON: setting
+`MaxItems` on a `BlockList` configuration (written to `validationLimit.max`) and also a `ValidationLimit`
+JSON object that contains `max` throws when the configuration is read.
 
 ```csharp snippet="Reference/Models/ScalarDataTypes.cs#range-keys" title="Models/ScalarDataTypes.cs"
 ```
@@ -127,7 +129,7 @@ to `1`). Editors with richer configuration use a more specific base class with t
 | `CodeEditor` | `Language`, `Height`, `LineNumbers`, `Minimap`, `WordWrap` |
 | `Collection` | `PageSize`, `OrderBy`, `OrderDirection` |
 | `ColorPicker` | `Items`, `UseLabel` |
-| `ContentPicker` (obsolete) |  |
+| `ContentPicker` (obsolete) | `MinNumber`, `MaxNumber`, `IgnoreUserStartNodes`, `Filter`, `StartNode` |
 | `DateOnly` | `Format` |
 | `DateTime` | `Format` |
 | `DateTimeUnspecified` | `Format` |
@@ -193,7 +195,7 @@ for raw JSON; prefer the typed settings of the base classes. List settings use t
 | Editors outside the catalog | Not available | Works with any editor |
 
 Both are merged into the existing Data Type configuration: the keys you set are overwritten, others are
-left as they are. When both are given, `ConfigurationType` wins. A third form, a static class with only
+left as they are. When both are given, `ConfigurationType` wins. A third form, a class with only
 public constants, is described on the [`UCFDataType`](attributes/ucf-data-type.md#behaviour) page.
 
 ```csharp snippet="Reference/Models/TextDataTypes.cs#configuration-json" title="Models/TextDataTypes.cs"
@@ -216,8 +218,13 @@ deliberately loose:
   example a generated Element Type model instead of `IPublishedElement`).
 - `MediaPicker` (`Umbraco.MediaPicker3`) depends on multiplicity: a single picker expects `MediaWithCrops`
   or `IPublishedContent`, a multiple one an enumerable of those. Multiplicity is read from
-  `"multiple"` in `ConfigurationJson`, or from a configuration class whose constructor assigns a literal to
-  `Multiple`. Umbraco's built-in media picker Data Types referenced by `DataTypeKey` are recognized too.
+  `"multiple"` in `ConfigurationJson`, or from a class deriving directly from
+  `UmbracoEditors.MediaPicker.Configuration` whose parameterless constructor contains nothing but
+  `Multiple = true;` or `Multiple = false;`. Umbraco's built-in media picker Data Types referenced by
+  `DataTypeKey` are recognized too. When the multiplicity cannot be read, both shapes are accepted. That
+  is the case for `GalleryImagesConfiguration` (see [Media pickers](block-editors.md#media-pickers)): its
+  constructor sets other settings besides `Multiple`, so the `Images` property below would also pass the
+  check as a single `MediaWithCrops`.
 
 ```csharp snippet="Reference/Models/PickerDataTypes.cs#picker-usage" title="Models/PickerDataTypes.cs"
 ```

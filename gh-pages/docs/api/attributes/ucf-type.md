@@ -36,7 +36,7 @@ protected UCFTypeAttribute(string name)
 | -------- | ---- | ------- | ----------- |
 | `Name` | `string` | – | The display name, from the constructor. |
 | `Alias` | `string?` | derived from `Name` | The Umbraco alias. Set it only to override the derived alias. |
-| `Icon` | `string?` | `null` | The backoffice icon, such as `UmbracoIcons.Document` (`"icon-document"`). `null` leaves Umbraco's icon. |
+| `Icon` | `string?` | `null` | The backoffice icon, such as `UmbracoIcons.Document` (`"icon-document"`). `null` means no icon: synchronization clears an icon set in the backoffice. |
 | `Variations` | `string?` | `null` | How the type varies: `Invariant`, `Culture`, `Segment`, `CultureAndSegment`, or a comma-separated combination such as `"Culture, Segment"`. `null` leaves the existing setting unchanged. |
 
 ## Behaviour
@@ -46,7 +46,8 @@ protected UCFTypeAttribute(string name)
   aliases and Data Type aliases share one scope when checked for duplicates
   ([UCF101](../../analyzers/ucf101.md)).
 - **Icon.** Use the generated [`UmbracoIcons`](../generated-constants.md#umbracoicons) constants to avoid
-  typos. A custom icon string is passed to Umbraco as is.
+  typos. A custom icon string is passed to Umbraco as is. The icon is code-first owned like the other
+  type settings: leaving `Icon` unset clears an icon chosen in the backoffice on every synchronization.
 - **Variations.** Parsed case-insensitively; `Nothing` is accepted as a synonym for `Invariant`. An
   invalid value is [UCF126](../../analyzers/ucf126.md). A property can only vary in ways its type allows
   ([UCF127](../../analyzers/ucf127.md)). Because `null` means "leave as is", you can let editors set

@@ -57,8 +57,9 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
      `CodeFirstEditorConfigurationDefinition`). It is created at runtime with its parameterless
      constructor and serialized to camelCase JSON, leaving out `null` properties. This is the typed and
      recommended form; see [Property editors and configuration](../property-editors.md).
-  2. A static class with public constants (string, bool or numeric), serialized to camelCase JSON at
-     compile time, or a single `const string Json`. Optional `EditorId` and `SchemaVersion` constants
+  2. Any class with public `const` fields (string, bool or numeric); it does not have to be static.
+     The constants are serialized to camelCase JSON at compile time, or a single `const string Json`
+     is used as is. Optional `EditorId` and `SchemaVersion` constants
      override the editor id and schema version. A class with no usable constants is
      [UCF111](../../analyzers/ucf111.md); a constant of another type is
      [UCF112](../../analyzers/ucf112.md).
@@ -67,8 +68,10 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
   at its last value in Umbraco.
 - **Editor changes.** Changing the editor updates the Data Type. An editor that is not installed fails
   the item.
-- **Ownership.** A new Data Type is created with the given name (Umbraco's `" (1)"` suffix on a name
-  clash is tolerated). An existing Data Type without the ownership key is skipped.
+- **Ownership.** A Data Type is found only by the ownership key in its configuration, never by name. A
+  Data Type created in the backoffice has no such key, so it is never matched or adopted: code first
+  creates its own Data Type next to it, and Umbraco may add a `" (1)"` suffix to the new one's name
+  when the names clash.
 - **Ordering.** Data Types synchronize before content types. Block editors that reference Element Types
   are created first as placeholders and configured after the Element Types exist.
 - **Compatibility.** The analyzers compare each property's CLR type with the editor's documented return

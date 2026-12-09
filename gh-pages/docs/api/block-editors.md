@@ -35,7 +35,10 @@ settings next to the editor's own (`UseLiveEditing`, `GridColumns`, `CreateLabel
 `CodeFirstBlockValidationRange` has nullable `Min` and `Max`; `CodeFirstRichTextDimensions` has nullable
 `Width` and `Height`. These typed settings are not serialized directly; they are collected into
 `CodeFirstEditorConfiguration.TypedSettings` and written when the Data Type is applied. Setting a typed
-setting and its raw JSON counterpart (for example `BlockTypes` and `Blocks`) fails the Data Type.
+setting and its raw JSON counterpart (for example `BlockTypes` and `Blocks`) fails the Data Type. This
+includes the keyed `MinItems` and `MaxItems` of the Block List and Block Grid: they are written to
+`validationLimit`, so combining either of them with the typed `ValidationRange` fails with "Data type
+'...' specifies both typed and raw 'validationLimit' configuration". Use one or the other.
 
 ### CodeFirstBlockType
 
@@ -73,9 +76,10 @@ must resolve to exactly one Element Type that code first owns; otherwise the Dat
   `MinAllowed` and `MaxAllowed`.
 
 Umbraco identifies groups and areas by key. When `Key` is not set, `CodeFirstBlockReferences.CreateKey`
-derives a stable key from the Data Type alias and the group or area alias (a SHA-256 hash turned into a
-GUID), so the key stays the same across environments and runs. Aliases and keys must be unique within the
-Data Type. `CodeFirstBlockReferences` also has `GetAlias` and `GetReferences`, which synchronization uses to
+derives a stable key (a SHA-256 hash turned into a GUID) from the Data Type alias and the group alias, or,
+for an area, from the Data Type alias, the alias of the block's content Element Type and the area alias.
+The key therefore stays the same across environments and runs. Group aliases and keys must be unique
+within the Data Type, area aliases and keys within their block. `CodeFirstBlockReferences` also has `GetAlias` and `GetReferences`, which synchronization uses to
 find the Element Types a configuration depends on.
 
 ### Ordering
@@ -121,6 +125,12 @@ version the package targets. Modify the defaults in the constructor, or replace 
 
 ```csharp snippet="Reference/Models/BlockEditors.cs#rich-text" title="Models/BlockEditors.cs"
 ```
+
+:::note
+The base class always sets `ToolbarRows`, so a raw `Toolbar` JSON value conflicts with it and fails the
+Data Type ("specifies both typed and raw 'toolbar' configuration"). To use raw `Toolbar` JSON, set
+`ToolbarRows = null` in the constructor first.
+:::
 
 ## Element picker
 
