@@ -249,12 +249,11 @@ public class CodeFirstCleanupServiceTests {
             "productPage",
             "Product Page",
             "shorthand.umbraco-codefirst:productPage");
-        AddProperty(contentType, "composed", "Composed", "shared");
+        contentType.AddPropertyGroup("shared", "Shared");
         AddProperty(contentType, "obsolete", "Obsolete", "obsolete");
-        var persistedContentType = AsContentType(
-            contentType,
-            contentType.PropertyTypes.Where(property => property.Alias == "composed"),
-            contentType.PropertyGroups.Where(group => group.Alias == "shared"));
+        var composition = CreateContentType("seo", "SEO", null);
+        AddProperty(composition, "composed", "Composed", "shared");
+        var persistedContentType = AsContentType(contentType, [composition]);
         A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
         var service = CreateService(
             dataTypeService,
@@ -277,7 +276,49 @@ public class CodeFirstCleanupServiceTests {
     }
 
     [Fact]
-    public async Task ApplyAsync_WhenObsoletePropertyAndGroupExist_RemovesBoth_Async() {
+    public async Task ApplyAsync_WhenOwnedElementTypeHasUndeclaredProperty_ListsAndRemovesIt_Async() {
+        // Arrange
+        var dataTypeService = A.Fake<IDataTypeService>();
+        var contentTypeService = A.Fake<IContentTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([]));
+        var contentType = CreateContentType(
+            "heroBlock",
+            "Hero Block",
+            "shorthand.umbraco-codefirst:heroBlock");
+        contentType.IsElement = true;
+        AddProperty(contentType, "heading", "Heading", "content");
+        AddProperty(contentType, "manualProperty", "Manual property", "content");
+        var persistedContentType = AsContentType(contentType);
+        A.CallTo(() => contentTypeService.GetAll()).Returns([persistedContentType]);
+        A.CallTo(() => contentTypeService.Get("heroBlock")).Returns(persistedContentType);
+        var service = CreateService(
+            dataTypeService,
+            contentTypeService,
+            [new(
+                CodeFirstDefinitionKind.DocumentType,
+                "heroBlock",
+                "Hero Block",
+                null,
+                [new("heading", "Heading", "text", GroupAlias: "content")])]);
+
+        // Act
+        var preview = await service.PreviewAsync();
+        var result = await service.ApplyAsync();
+
+        // Assert
+        CodeFirstCleanupItem expected = new("Property", "manualProperty", "Manual property", "heroBlock");
+        preview.Items.ShouldBe([expected]);
+        result.Failed.ShouldBeEmpty();
+        result.Removed.ShouldBe([expected]);
+        A.CallTo(() => persistedContentType.RemovePropertyType("manualProperty"))
+            .MustHaveHappenedOnceExactly();
+        A.CallTo(() => contentTypeService.UpdateAsync(persistedContentType, A<Guid>._))
+            .MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public async Task ApplyAsync_WhenObsoletePropertyAndGroupExist_RemovesPropertyBeforeItsGroup_Async() {
         // Arrange
         var dataTypeService = A.Fake<IDataTypeService>();
         var contentTypeService = A.Fake<IContentTypeService>();
@@ -305,14 +346,17 @@ public class CodeFirstCleanupServiceTests {
         result.Removed.ShouldBe([
             new("Property", "obsolete", "Obsolete", "productPage"),
             new("Group", "obsoleteGroup", "Obsolete group", "productPage"),
+            new("Group", "obsoletePropertyGroup", "obsoletePropertyGroup", "productPage"),
         ]);
-        result.RemovedCount.ShouldBe(2);
+        result.RemovedCount.ShouldBe(3);
         A.CallTo(() => persistedContentType.RemovePropertyType("obsolete"))
-            .MustHaveHappenedOnceExactly();
+            .MustHaveHappenedOnceExactly()
+            .Then(A.CallTo(() => persistedContentType.RemovePropertyGroup("obsoletePropertyGroup"))
+                .MustHaveHappenedOnceExactly());
         A.CallTo(() => persistedContentType.RemovePropertyGroup("obsoleteGroup"))
             .MustHaveHappenedOnceExactly();
         A.CallTo(() => contentTypeService.UpdateAsync(persistedContentType, A<Guid>._))
-            .MustHaveHappenedTwiceExactly();
+            .MustHaveHappened(3, Times.Exactly);
     }
 
     [Fact]
@@ -452,7 +496,8 @@ public class CodeFirstCleanupServiceTests {
 
         // Assert
         result.RemovedCount.ShouldBe(0);
-        result.Failed.Count.ShouldBe(2);
+        result.Failed.Select(failure => failure.Item.Alias)
+            .ShouldBe(["obsolete", "obsoleteGroup", "obsoleteProperty"]);
         result.Failed.Select(failure => failure.Message)
             .ShouldAllBe(message => message == "update failed");
     }
@@ -678,18 +723,32 @@ public class CodeFirstCleanupServiceTests {
 
     private static IContentType AsContentType(
         ContentType contentType,
-        IEnumerable<IPropertyType>? compositionPropertyTypes = null,
-        IEnumerable<PropertyGroup>? compositionPropertyGroups = null) {
+        IEnumerable<IContentTypeComposition>? compositions = null) {
         var persistedContentType = A.Fake<IContentType>();
         A.CallTo(() => persistedContentType.Alias).Returns(contentType.Alias);
         A.CallTo(() => persistedContentType.Name).Returns(contentType.Name);
         A.CallTo(() => persistedContentType.Description).Returns(contentType.Description);
+        A.CallTo(() => persistedContentType.IsElement).Returns(contentType.IsElement);
         A.CallTo(() => persistedContentType.PropertyTypes).Returns(contentType.PropertyTypes);
-        A.CallTo(() => persistedContentType.CompositionPropertyTypes)
-            .Returns(compositionPropertyTypes ?? []);
         A.CallTo(() => persistedContentType.PropertyGroups).Returns(contentType.PropertyGroups);
+        A.CallTo(() => persistedContentType.ContentTypeComposition).Returns(compositions?.ToList() ?? []);
+        A.CallTo(() => persistedContentType.RemovePropertyType(A<string>._))
+            .Invokes((string alias) => contentType.RemovePropertyType(alias));
+        A.CallTo(() => persistedContentType.RemovePropertyGroup(A<string>._))
+            .Invokes((string alias) => contentType.RemovePropertyGroup(alias));
+
+        // Like ContentTypeCompositionBase, the composition collections hold the members inherited from
+        // the compositions and the type's own members.
+        A.CallTo(() => persistedContentType.CompositionPropertyTypes)
+            .ReturnsLazily(() => persistedContentType.ContentTypeComposition
+                .SelectMany(composition => composition.CompositionPropertyTypes)
+                .Union(persistedContentType.PropertyTypes)
+                .ToList());
         A.CallTo(() => persistedContentType.CompositionPropertyGroups)
-            .Returns(compositionPropertyGroups ?? []);
+            .ReturnsLazily(() => persistedContentType.ContentTypeComposition
+                .SelectMany(composition => composition.CompositionPropertyGroups)
+                .Union(persistedContentType.PropertyGroups)
+                .ToList());
         return persistedContentType;
     }
 

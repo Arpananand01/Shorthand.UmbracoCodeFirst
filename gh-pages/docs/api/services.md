@@ -85,7 +85,8 @@ The cleanup types (namespace `Shorthand.UmbracoCodeFirst.Backoffice.Cleanup`):
   IReadOnlyList<CodeFirstCleanupFailure> Failed)` and `CodeFirstCleanupFailure(CodeFirstCleanupItem Item,
   string Message)`.
 
-Cleanup removes compositions, properties, groups and tabs first, then whole types, Data Types and Webhooks.
+Cleanup removes compositions and properties first, then groups and tabs (so a group that held only obsolete
+properties is empty by then), then whole types, Data Types and Webhooks.
 It deletes content values, so the backoffice always shows the preview first. See
 [Ownership and cleanup](../how-it-works/ownership-and-cleanup.md).
 

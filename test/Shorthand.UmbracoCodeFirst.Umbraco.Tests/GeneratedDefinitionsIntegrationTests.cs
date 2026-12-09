@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Shorthand.UmbracoCodeFirst.Backoffice.Contracts;
+using Shorthand.UmbracoCodeFirst.Backoffice.Cleanup;
 using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 using Shorthand.UmbracoCodeFirst.Contracts;
 using Shorthand.UmbracoCodeFirst.Generated;
@@ -1297,7 +1297,7 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     }
 
     [Fact]
-    public async Task SynchronizeAsync_PreservesManualPropertiesAndGroupsOnOwnedType_Async() {
+    public async Task SynchronizeAsync_ManualPropertyAndGroupOnOwnedType_PreservesThemAndListsThemForCleanup_Async() {
         // Arrange
         if(!fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
@@ -1334,9 +1334,14 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
             .Name
             .ShouldBe("Manual property");
 
-        var cleanup = scope.ServiceProvider.GetRequiredService<ICodeFirstCleanupService>();
+        var cleanup = ActivatorUtilities.CreateInstance<CodeFirstCleanupService>(
+            scope.ServiceProvider,
+            new IntegrationTestDefinitionRegistry());
         var cleanupPreview = await cleanup.PreviewAsync();
-        cleanupPreview.Items.ShouldNotContain(item => item.Alias == "manualProperty");
+        cleanupPreview.Items.ShouldContain(
+            new CodeFirstCleanupItem("Property", "manualProperty", "Manual property", "integrationRichDocument"));
+        cleanupPreview.Items.ShouldContain(
+            new CodeFirstCleanupItem("Group", "manual", "Manual", "integrationRichDocument"));
     }
 
     private static async Task SynchronizeTestDefinitionsAsync(IServiceProvider services) {
