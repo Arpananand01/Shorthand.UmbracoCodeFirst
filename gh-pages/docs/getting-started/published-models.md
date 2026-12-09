@@ -51,7 +51,8 @@ A template declares its model with `@inherits UmbracoViewPage<BlogPost>` and rea
 full Blog Post view is on the [Templates](templates.md) page.
 
 Blocks are rendered by checking the type of the block's content. This partial view renders any of
-the content blocks:
+the content blocks. The rich text of a content block is an `IHtmlEncodedString`, so `@content.Text`
+writes its HTML as it is, without `Html.Raw`:
 
 ```cshtml snippet="Site/Views/Partials/Block.cshtml#block-partial" title="Views/Partials/Block.cshtml"
 ```

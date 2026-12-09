@@ -55,6 +55,15 @@ not deploy Debug builds if the source is sensitive.
 
 The report on the page is kept in memory: restarting the site synchronizes again and replaces it.
 
+## The Code First dashboard
+
+The **Content** section's start page also has a **Code First** dashboard, which opens first for users
+who have access to the Settings section. It says how many definitions were synchronized and when.
+When something was skipped or failed, it lists those definitions with their messages instead, so a
+problem after a deploy is visible without opening Settings. **Open Code First** goes to the full page.
+
+![The Code First dashboard on the Content start page after a successful synchronization](/img/screenshots/content-code-first-dashboard.png)
+
 ## Clean up obsolete definitions
 
 Synchronization never deletes anything. Rename the Quote block's Author property to see what that
@@ -65,6 +74,8 @@ with its content, because removing it from code does not remove it from Umbraco.
 To remove it, select **Clean up obsolete items** on the Code First page. A preview lists every
 candidate with its kind, name, alias and parent.
 
+![The cleanup preview listing the Quote block's old Author property](/img/screenshots/code-first-cleanup.png)
+
 Select **Cancel** to leave everything as it is, or **Proceed with cleanup** to delete the listed
 items. The result says how many were removed and lists anything Umbraco refused to delete, for
 example a Data Type that is still in use.
@@ -72,19 +83,26 @@ example a Data Type that is still in use.
 The cleanup only considers definitions Code First owns:
 
 - Data Types, Document Types, Element Types, Media Types and Member Types that are no longer declared;
-- properties of owned types that are no longer declared, and tabs and groups left empty by that;
+- properties, tabs and groups on owned types that are not declared in code, including any added to
+  them by hand in the backoffice;
 - compositions that Code First added and that are no longer declared (removing a composition deletes
   the content stored in its properties);
 - Webhooks whose declaration was removed.
 
-Anything created in the backoffice, properties that come from a composition, Templates and Languages
-are never candidates. The preview and the cleanup both work from the current code, so nothing is
+Types and Data Types created in the backoffice, properties that come from a composition, Templates and
+Languages are never candidates. The preview and the cleanup both work from the current code, so nothing is
 deleted that the preview did not show. See [Ownership and cleanup](../how-it-works/ownership-and-cleanup.md).
 
 :::danger
 Cleanup deletes content. Removing a property or composition deletes the values stored in it on every
 item. Read the preview carefully and back up the database before you proceed on a site with real
 content.
+:::
+
+:::warning
+The cleanup removes everything in the preview; you can't pick individual items. If you have added
+properties, tabs or groups by hand to a code-first type, the cleanup deletes them along with their
+content. Don't run the cleanup on such a site, or declare those properties in code first.
 :::
 
 ## Help in the IDE

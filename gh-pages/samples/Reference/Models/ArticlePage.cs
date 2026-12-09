@@ -10,7 +10,7 @@ namespace MyProject.Models;
     AllowAsRoot = true,
     AllowedTemplateAliases = [UmbracoTemplates.Article],
     DefaultTemplateAlias = UmbracoTemplates.Article,
-    AllowedChildAliases = new[] { ArticleComment.ModelTypeAlias },
+    AllowedChildAliases = [ArticleComment.ModelTypeAlias],
     Variations = "Culture")]
 [UCFDescription("A news article with comments below it.")]
 [UCFFolderPath("Pages/News")]

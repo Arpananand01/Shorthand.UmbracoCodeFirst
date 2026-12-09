@@ -60,7 +60,9 @@ compositions, a Webhook needs the types it filters on. The synchronizer therefor
 order:
 
 1. **Languages**, each after its fallback language, otherwise by ISO code.
-2. **Templates**, by alias.
+2. **Templates**, each after its master template (the view's `Layout`, also when it is a path to a
+   view in a folder), otherwise by alias. Umbraco refuses to save a Template whose master template
+   does not exist yet.
 3. **Data Types**, by alias.
 4. **Document, Element, Media and Member Types**, depth first: before a type, its compositions and its
    allowed child types are applied, so both exist when the type references them. Ties are broken by
@@ -93,8 +95,8 @@ Every definition in the registry gets exactly one result:
 | `Failed` | An error occurred. The message is the exception message. Other definitions still run. |
 
 `Updated` is only reported when a value actually changed; a definition is not saved just because
-synchronization ran. A Language that existed without being owned and is adopted in this run is also
-reported as `Updated` or `Unchanged`, depending on whether anything was saved; it is owned from then on. What "owned" means is described in [Ownership and cleanup](ownership-and-cleanup.md).
+synchronization ran. A Language that existed without being owned is adopted, and reported as `Updated`
+or `Unchanged` depending on whether its settings already matched; it is owned from then on. What "owned" means is described in [Ownership and cleanup](ownership-and-cleanup.md).
 
 ## What is applied
 
@@ -109,7 +111,7 @@ not "reset it".
 | Found by | ISO code. |
 | Created with | ISO code, name (the declared name, or the culture's English name), default, mandatory, fallback. |
 | Updated | Mandatory and fallback. The name only when one is declared. `IsDefault = true` makes it the default; a declaration without it never unsets the default. |
-| Existing, not owned | Adopted only when its mandatory and fallback settings (and name, if declared) already match; otherwise `Skipped`. |
+| Existing, not owned | Adopted: the declared settings are applied as for an owned Language, and it is owned from then on. |
 | Never | Deleted. |
 
 ### Templates
@@ -124,8 +126,13 @@ not "reset it".
 
 The physical view is the source: synchronization reads it, it does not create one. Deploy the `.cshtml`
 files even when views are precompiled. Umbraco sets a Template's master template from the view's
-`Layout`. For root-level views, Umbraco's template service may write the file back outside production
-mode (it can add a UTF-8 byte order mark); nested views are never written.
+`Layout` every time the Template is saved, but only understands a file name. For a path such as
+`"~/Views/Shared/Layout.cshtml"`, Code First supplies the alias (`Shared_Layout`) it resolved when the
+view was built, found by the view's content. When the content was edited in the backoffice, the path
+is resolved again from the views folder, and is only used when it names a code-first Template; see
+[`UCFTemplate`](../api/attributes/ucf-template.md#behaviour). Synchronization never writes the view back: the file keeps its exact bytes, including its
+encoding and final newline. Only an edit of a Template's content in the backoffice writes the view,
+and only when the content differs.
 
 ### Data Types
 
@@ -134,13 +141,21 @@ mode (it can add a UTF-8 byte order mark); nested views are never written.
 | Found by | The ownership marker in the Data Type's configuration, not by name. |
 | Created with | Name, folder, editor, editor UI and configuration. |
 | Updated | Name, folder, editor UI alias, editor and the declared configuration keys. |
-| Existing, not owned | Never matched, because lookup uses the ownership marker. A manual Data Type with the same name stays separate. |
+| Existing, not owned | Never matched, because lookup uses the ownership marker. When a manual Data Type already has the declared name, the declaration is `Skipped` and nothing is created. |
 
 - **Configuration is merged, not replaced.** Each declared key is compared with the stored value and
   written when it differs. Keys you do not declare keep their stored values, including ones set in the
   backoffice.
-- **Names.** If Umbraco had to create the Data Type as `Cooking Time (1)` because a manual Data Type is
-  already called `Cooking Time`, that name is accepted and not renamed on every run.
+- **Name clashes.** A Data Type is only created when no manual Data Type has the same name (compared
+  case-insensitively). Otherwise it is `Skipped` with "A Data Type named 'Cooking Time' that is not
+  owned by Code First already exists. Rename the declaration or delete the manual Data Type.", and
+  every type that uses it fails with a message that points at the clash. Umbraco's built-in Data
+  Types, such as `Textstring` or `Textarea`, do not count: a declaration with one of their names is
+  created next to it as `Textarea (1)`. Pick a distinct name to avoid the near-duplicate;
+  [UCF134](../analyzers/ucf134.md) reports these names at compile time.
+- **Suffixed names.** A code-first Data Type that Umbraco created as `Cooking Time (1)`, for example
+  next to a built-in one or before name clashes were checked, stays owned: it keeps updating, and the
+  suffixed name is accepted rather than renamed on every run.
 - **Changing the editor** does not convert stored values or change the database storage type. An
   unknown editor alias fails the Data Type without applying any change.
 
@@ -227,6 +242,7 @@ Typical messages:
 - `The data type 'cookingTime' references unknown editor 'My.Editor'.`
 - `The DocumentType 'recipe' property 'recipeTitle' references unknown data type 'recipeShortText'.`
   (usually because that Data Type failed earlier in the same run)
+- `The DocumentType 'recipe' property 'recipeTitle' references data type 'recipeShortText', which was skipped because a manual Data Type named 'Short text' already exists.`
 - `The DocumentType 'recipe' references unknown composition 'recipeMetadata'. A composition must be of the same kind as the type that uses it.`
 - `Multiple code-first data types have alias 'cookingTime'. Give each data type a unique name or set its Alias explicitly.`
 - Umbraco's own validation results, such as `Could not update the document type 'recipe': InvalidAlias.`

@@ -141,8 +141,9 @@ participating instances. See [`UCFTemplate`](attributes.md#ucftemplate--razor-vi
 ## Data Types
 
 1. Look for an owned Data Type with the alias. If it exists, update name, editor and editor UI aliases and merge
-   `ConfigurationJson` (only saved if something changed; configuration merging currently always
-   counts as a change when configuration JSON is present).
+   `ConfigurationJson`. Each declared configuration key is compared with the stored value as JSON
+   (`JsonNode.DeepEquals`), so the Data Type is only saved when a name, editor or configuration value
+   actually changed. Keys that are not declared are left as they are.
 2. Otherwise resolve the editor (`EditorAlias`) from Umbraco's property editors and create the Data
    Type with the ownership marker. An unknown editor fails the definition.
 
@@ -166,8 +167,8 @@ See [Block editors](property-editors.md#block-editors) for authoring and key sta
 ## Languages
 
 Languages declared with `UCFLanguage` are applied before everything else, each after its fallback
-language. An existing language with the same ISO code is adopted only when its settings already
-match the declaration, otherwise it is skipped; the default is only ever moved, never unset;
+language. An existing language with the same ISO code is adopted and the declared settings are
+applied to it; the default is only ever moved, never unset;
 languages are never deleted. See [Languages and variations](languages.md).
 
 ## Webhooks

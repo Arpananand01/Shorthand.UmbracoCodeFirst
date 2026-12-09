@@ -12,8 +12,9 @@ internal interface ICodeFirstLanguageDefinitionStore {
 
 /// <summary>
 /// Creates and updates code-first languages. A language created by code-first is owned and kept in sync.
-/// A language that already exists with the same ISO code, such as the installer's <c>en-US</c>, is adopted
-/// only when its settings already match the declaration; otherwise it is left unchanged and skipped.
+/// A language that already exists with the same ISO code, such as the installer's <c>en-US</c> or one added
+/// in the backoffice, is adopted: the declared settings are applied to it and it is owned from then on. Its
+/// name only changes when the declaration gives one.
 /// Languages are never deleted, and an existing default is never unset: declaring another language as the
 /// default moves the default instead.
 /// </summary>
@@ -49,10 +50,6 @@ internal sealed class CodeFirstLanguageDefinitionStore(
         }
 
         var owned = string.Equals(keyValueService.GetValue(ownershipKey), OwnershipValue(existing), StringComparison.Ordinal);
-        if(!owned && !CanAdopt(existing, settings, explicitName)) {
-            return SynchronizationStatus.Skipped;
-        }
-
         var changed = false;
 
         // Without an explicit name the name is only chosen on creation: the culture's English name comes from
@@ -110,13 +107,6 @@ internal sealed class CodeFirstLanguageDefinitionStore(
     }
 
     internal static string OwnershipKey(string isoCode) => OwnershipKeyPrefix + isoCode.ToLowerInvariant();
-
-    // A language nobody declared in code is only taken over when nothing about it would change apart from
-    // becoming the default, so a language set up by hand keeps its name, fallback and mandatory setting.
-    private static bool CanAdopt(ILanguage existing, CodeFirstLanguageSettings settings, string? explicitName) =>
-        existing.IsMandatory == settings.IsMandatory
-        && string.Equals(existing.FallbackIsoCode, settings.FallbackIsoCode, StringComparison.OrdinalIgnoreCase)
-        && (explicitName is null || string.Equals(existing.CultureName, explicitName, StringComparison.Ordinal));
 
     private static string? GetExplicitName(CodeFirstDefinition definition) =>
         string.IsNullOrWhiteSpace(definition.Name)

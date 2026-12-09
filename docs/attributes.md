@@ -32,7 +32,7 @@ Declares a Document Type. Media and Member Types use `UCFMedia` and `UCFMember`.
 | `AllowAsRoot` | named | Allowed at content root. |
 | `DefaultTemplateAlias` | named | Default template alias; must be included in `AllowedTemplateAliases` ([UCF119](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf119)). |
 | `AllowedTemplateAliases` | named | Aliases of templates allowed for this document type. |
-| `AllowedChildAliases` | named | Metadata only – *not yet synchronized*. |
+| `AllowedChildAliases` | named | Allowed child Document Type aliases. Synchronized; content types are ordered so that children are created first. |
 | `Variations` | named | `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination; unset leaves Umbraco's setting unchanged. See [Languages and variations](languages.md). |
 
 Not inherited; one per class.
@@ -89,9 +89,9 @@ enclosing class, its identifier is prefixed with `Template`: for example,
 `StartPage/StartPage.cshtml` exposes `UmbracoTemplates.StartPage.TemplateStartPage`.
 Identifier and hierarchy collisions report UCF122.
 
-To keep code-first models in a project referenced by the Umbraco site, install/reference both
-`Shorthand.UmbracoCodeFirst` and `Shorthand.UmbracoCodeFirst.SourceGenerators` in the models
-project, and set its Views directory:
+To keep code-first models in a project referenced by the Umbraco site, install
+`Shorthand.UmbracoCodeFirst` in the models project (it brings the generator and analyzers with it),
+and set its Views directory:
 
 ```xml
 <PropertyGroup>
@@ -99,7 +99,6 @@ project, and set its Views directory:
 </PropertyGroup>
 <ItemGroup>
   <PackageReference Include="Shorthand.UmbracoCodeFirst" />
-  <PackageReference Include="Shorthand.UmbracoCodeFirst.SourceGenerators" />
 </ItemGroup>
 ```
 
@@ -134,10 +133,11 @@ Reference the models project from the site and disable template generation in th
 ```
 
 Keep all code-first definitions in the models project. The runtime selects one registry, rather
-than merging registries across projects; UCF124 reports a competing registry in this arrangement.
+than merging registries across projects; UCF124 reports a project that has definitions or template
+views of its own and references a project with a generated registry.
 The package supplies the build targets automatically. When using project references to the
-package source rather than NuGet, replace the package references with project references and
-import the build targets in each consuming project, adjusting paths for your solution:
+package source rather than NuGet, replace the package reference with project references (project
+references do not bring the generator along, so reference it as an analyzer) and import the build targets in each consuming project, adjusting paths for your solution:
 
 ```xml
 <Import Project="..\Shorthand.UmbracoCodeFirst\buildTransitive\Shorthand.UmbracoCodeFirst.targets" />
@@ -421,8 +421,8 @@ display name.
 | `IsMandatory` | named | Require content in this language before publishing. |
 | `FallbackLanguage` | named | Another `UCFLanguage` class to fall back to. |
 
-An existing language with the same ISO code is adopted when its settings already match, and
-skipped otherwise. Languages are never deleted. See
+An existing language with the same ISO code is adopted and the declared settings are applied to
+it. Languages are never deleted. See
 [Languages and variations](languages.md).
 
 ## `UCFWebhook` – class

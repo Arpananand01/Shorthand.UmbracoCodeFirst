@@ -2,7 +2,8 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|------
-UCF129 | CodeFirst | Warning | Member property outside member type
-UCF130 | CodeFirst | Warning | Mandatory message without mandatory property
+UCF129 | CodeFirst | Warning | Member property requires a member type
+UCF130 | CodeFirst | Warning | Mandatory message requires a mandatory property
 UCF131 | CodeFirst | Warning | Invalid history cleanup
 UCF132 | CodeFirst | Warning | Invalid color picker color
+UCF134 | CodeFirst | Info | Data Type name is used by a built-in Umbraco Data Type

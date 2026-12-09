@@ -35,12 +35,11 @@ How languages are synchronized:
   language is applied before the languages that fall back to it.
 - A language created by code-first is owned by it and kept in step with the code: an explicit
   `Name`, `IsMandatory` and `FallbackLanguage`.
-- A language that already exists with the same ISO code is **adopted** only when its settings
-  already match the declaration: the same `IsMandatory` and fallback, and the same name when `Name`
-  is set. This is how you take over the `en-US` language the Umbraco installer creates: declare it
-  as above. There is no implicit `en-US` class. A language that was set up differently by hand is
-  left unchanged and reported as skipped; change the declaration to match it, or change the
-  language in the backoffice, to adopt it.
+- A language that already exists with the same ISO code is **adopted**: the declared `IsMandatory`
+  and fallback are applied to it, and it is owned from then on. Its name only changes when `Name` is
+  set. This is how you take over the `en-US` language the Umbraco installer creates: declare it as
+  above. There is no implicit `en-US` class. A language set up differently by hand has its settings
+  overwritten by the declaration.
 - `IsDefault = true` moves the default to that language. Synchronization never takes the default
   away from a language, so `IsDefault = false` (or leaving it out) keeps whatever the backoffice
   has.

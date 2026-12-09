@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Shorthand.UmbracoCodeFirst.Backoffice.Contracts;
+using Shorthand.UmbracoCodeFirst.Backoffice.Cleanup;
 using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 using Shorthand.UmbracoCodeFirst.Contracts;
 using Shorthand.UmbracoCodeFirst.Generated;
@@ -1252,6 +1252,39 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     }
 
     [Fact]
+    public async Task ApplyAsync_OwnedTypeWithoutDeclaredIcon_ClearsIconSetInBackoffice_Async() {
+        // Arrange
+        if(!fixture.IsEnabled) {
+            throw SkipException.ForSkip("Umbraco integration tests are disabled.");
+        }
+
+        using var scope = fixture.Services.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<ICodeFirstDefinitionStore>();
+        var contentTypeService = scope.ServiceProvider.GetRequiredService<IContentTypeService>();
+        var token = TestContext.Current.CancellationToken;
+        var definition = new CodeFirstDefinition(
+            CodeFirstDefinitionKind.DocumentType,
+            "integrationIconlessPage",
+            "Iconless Page",
+            null,
+            [],
+            Settings: new CodeFirstTypeSettings(Icon: "icon-document"));
+        (await store.ApplyAsync(definition, token)).Status.ShouldBe(SynchronizationStatus.Created);
+        var manual = contentTypeService.Get(definition.Alias).ShouldNotBeNull();
+        manual.Icon = "icon-bug";
+        (await contentTypeService.UpdateAsync(manual, Constants.Security.SuperUserKey)).Success.ShouldBeTrue();
+
+        // Act
+        var result = await store.ApplyAsync(
+            definition with { Settings = new CodeFirstTypeSettings() },
+            token);
+
+        // Assert
+        result.Status.ShouldBe(SynchronizationStatus.Updated);
+        contentTypeService.Get(definition.Alias).ShouldNotBeNull().Icon.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task SynchronizeAsync_PreservesUnownedContentTypeWithConflictingAlias_Async() {
         // Arrange
         if(!fixture.IsEnabled) {
@@ -1297,7 +1330,7 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     }
 
     [Fact]
-    public async Task SynchronizeAsync_PreservesManualPropertiesAndGroupsOnOwnedType_Async() {
+    public async Task SynchronizeAsync_ManualPropertyAndGroupOnOwnedType_PreservesThemAndListsThemForCleanup_Async() {
         // Arrange
         if(!fixture.IsEnabled) {
             throw SkipException.ForSkip("Umbraco integration tests are disabled.");
@@ -1334,9 +1367,14 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
             .Name
             .ShouldBe("Manual property");
 
-        var cleanup = scope.ServiceProvider.GetRequiredService<ICodeFirstCleanupService>();
+        var cleanup = ActivatorUtilities.CreateInstance<CodeFirstCleanupService>(
+            scope.ServiceProvider,
+            new IntegrationTestDefinitionRegistry());
         var cleanupPreview = await cleanup.PreviewAsync();
-        cleanupPreview.Items.ShouldNotContain(item => item.Alias == "manualProperty");
+        cleanupPreview.Items.ShouldContain(
+            new CodeFirstCleanupItem("Property", "manualProperty", "Manual property", "integrationRichDocument"));
+        cleanupPreview.Items.ShouldContain(
+            new CodeFirstCleanupItem("Group", "manual", "Manual", "integrationRichDocument"));
     }
 
     private static async Task SynchronizeTestDefinitionsAsync(IServiceProvider services) {

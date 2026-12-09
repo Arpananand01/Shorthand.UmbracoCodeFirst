@@ -4,6 +4,12 @@ vi.mock("@umbraco-cms/backoffice/help", () => ({ UMB_HELP_MENU_ALIAS: "Umb.Menu.
 vi.mock("@umbraco-cms/backoffice/workspace", () => ({
   UMB_WORKSPACE_CONDITION_ALIAS: "Umb.Condition.WorkspaceAlias",
 }));
+vi.mock("@umbraco-cms/backoffice/content", () => ({ UMB_CONTENT_SECTION_ALIAS: "Umb.Section.Content" }));
+vi.mock("@umbraco-cms/backoffice/section", () => ({
+  UMB_SECTION_ALIAS_CONDITION_ALIAS: "Umb.Condition.SectionAlias",
+  UMB_SECTION_USER_PERMISSION_CONDITION_ALIAS: "Umb.Condition.SectionUserPermission",
+}));
+vi.mock("@umbraco-cms/backoffice/settings", () => ({ UMB_SETTINGS_SECTION_ALIAS: "Umb.Section.Settings" }));
 
 import { manifests } from "./manifest.js";
 
@@ -45,5 +51,29 @@ describe("Swedish localization", () => {
     const localization = await load();
     expect(localization.default.codeFirst.menuLabel).toBe("Code First");
     expect(localization.default.codeFirst.dataTypesHeadline).toBe("Datatyper");
+  });
+});
+
+describe("Code First dashboard", () => {
+  it("is shown on the Content section to users with access to Settings, before Umbraco News", () => {
+    // Arrange
+    const dashboard = manifests.find(
+      (manifest) => manifest.alias === "Shorthand.UmbracoCodeFirst.Dashboard",
+    );
+
+    // Act & Assert
+    expect(dashboard).toMatchObject({
+      type: "dashboard",
+      weight: 30,
+      meta: {
+        label: "#codeFirst_dashboardLabel",
+        pathname: "code-first",
+      },
+      conditions: [
+        { alias: "Umb.Condition.SectionAlias", match: "Umb.Section.Content" },
+        { alias: "Umb.Condition.SectionUserPermission", match: "Umb.Section.Settings" },
+      ],
+    });
+    expect(dashboard).toHaveProperty("element");
   });
 });

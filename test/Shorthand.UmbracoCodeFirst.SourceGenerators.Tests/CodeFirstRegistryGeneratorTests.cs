@@ -1516,8 +1516,55 @@ public class CodeFirstRegistryGeneratorTests {
         registry.ShouldContain("""AllowedChildAliases: ["firstArticle", "literalChild", "customAlias", "constantChild", "externalModel", "Constants"]""");
     }
 
+    [Fact]
+    public void GenerateRegistry_AllowedChildren_CollectionExpression_ResolvesGeneratedAliasesAndConstants() {
+        // Arrange
+        const string source = """
+            namespace Shorthand.UmbracoCodeFirst.Attributes
+            {
+                public sealed class UCFDocumentAttribute : global::System.Attribute
+                {
+                    public UCFDocumentAttribute(string name) { }
+                    public string? Alias { get; set; }
+                    public string[] AllowedChildAliases { get; set; } = [];
+                }
+            }
+            namespace Example
+            {
+                public static class Constants { public const string Child = "constantChild"; }
+
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("Article")]
+                public partial class Article;
+
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("Folder", Alias = "customFolder")]
+                public partial class Folder;
+
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument(
+                    "Landing",
+                    AllowedChildAliases = [Article.ModelTypeAlias, "literalChild", (Folder.ModelTypeAlias), Constants.Child])]
+                public partial class Landing;
+            }
+            """;
+        var compilation = CSharpCompilation.Create(
+            "GeneratorTests",
+            [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)],
+            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(new CodeFirstRegistryGenerator().AsSourceGenerator());
+
+        // Act
+        var result = driver.RunGenerators(compilation, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+        var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
+
+        // Assert
+        result.Diagnostics.ShouldBeEmpty();
+        registry.ShouldContain("""AllowedChildAliases: ["article", "literalChild", "customFolder", "constantChild"]""");
+    }
+
     [Theory]
     [InlineData("new string[] { }", "AllowedChildAliases: []")]
+    [InlineData("[]", "AllowedChildAliases: []")]
+    [InlineData("[\"literal\", Constants.Child]", "AllowedChildAliases: [\"literal\", \"constantChild\"]")]
     [InlineData("new[] { \"literal\", Constants.Child }", "AllowedChildAliases: [\"literal\", \"constantChild\"]")]
     [InlineData("null", "AllowedChildAliases: []")]
     public void GenerateRegistry_AllowedChildren_ResolvedArrays_PreserveValues(string expression, string expected) {
@@ -1596,5 +1643,52 @@ public class CodeFirstRegistryGeneratorTests {
         diagnostic.Location.SourceTree.ShouldNotBeNull();
         diagnostic.Location.SourceTree.GetText(TestContext.Current.CancellationToken)
             .ToString(diagnostic.Location.SourceSpan).ShouldBe(expression);
+    }
+
+    [Theory]
+    [InlineData("Missing.ModelTypeAlias")]
+    [InlineData("Article.ModelTypeAlias + \"suffix\"")]
+    [InlineData("..Constants.Children")]
+    public void GenerateRegistry_AllowedChildren_UnresolvedCollectionExpressionElement_ReportsError(string element) {
+        // Arrange
+        var source = $$"""
+            namespace Shorthand.UmbracoCodeFirst.Attributes
+            {
+                public sealed class UCFDocumentAttribute(string name) : global::System.Attribute
+                {
+                    public string[] AllowedChildAliases { get; set; } = [];
+                }
+            }
+            namespace Example
+            {
+                public static class Constants { public static readonly string[] Children = ["child"]; }
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("Article")]
+                public partial class Article;
+                [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument(
+                    "Landing",
+                    AllowedChildAliases = ["valid", Article.ModelTypeAlias, {{element}}])]
+                public partial class Landing;
+            }
+            """;
+        var compilation = CSharpCompilation.Create(
+            "GeneratorTests",
+            [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)],
+            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(new CodeFirstRegistryGenerator().AsSourceGenerator());
+
+        // Act
+        var result = driver.RunGenerators(compilation, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+        var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
+
+        // Assert
+        var diagnostic = result.Diagnostics.ShouldHaveSingleItem();
+        diagnostic.Id.ShouldBe("UCF113");
+        diagnostic.Severity.ShouldBe(DiagnosticSeverity.Error);
+        diagnostic.GetMessage().ShouldContain(element);
+        diagnostic.Location.SourceTree.ShouldNotBeNull();
+        diagnostic.Location.SourceTree.GetText(TestContext.Current.CancellationToken)
+            .ToString(diagnostic.Location.SourceSpan).ShouldBe(element);
+        registry.ShouldContain("""AllowedChildAliases: ["valid", "article"]""");
     }
 }

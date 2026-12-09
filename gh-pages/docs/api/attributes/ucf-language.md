@@ -49,9 +49,8 @@ public UCFLanguageAttribute(string isoCode)
 - **Ordering.** Languages synchronize first, fallback targets before the Languages that use them, so
   Templates and content types can rely on them.
 - **Creating and adopting.** A missing Language is created. A Language with the same ISO code that code
-  first did not create (such as the installer's `en-US`) is adopted only when its mandatory flag, fallback
-  and explicit name already match; otherwise it is skipped. Use the backoffice to align it first, or
-  declare the values it already has.
+  first did not create (such as the installer's `en-US`, or one added in the backoffice) is adopted: the
+  declared mandatory flag and fallback are applied to it, and it is owned from then on.
 - **Name.** Without `Name`, an adopted or created Language keeps the name it has, and is never renamed
   later. An explicit `Name` is kept in sync.
 - **Default.** `IsDefault = true` makes the Language the default. A Language is never made non-default by

@@ -106,6 +106,7 @@ export type StatusResponse = {
   languages?: StatusItem[];
   webhookCount?: number;
   webhooks?: StatusItem[];
+  definitions?: StatusItem[];
 };
 
 export type CleanupItem = {

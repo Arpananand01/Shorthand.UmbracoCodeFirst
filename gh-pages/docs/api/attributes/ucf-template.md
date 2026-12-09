@@ -51,9 +51,17 @@ public UCFTemplateAttribute(string name)
 - **Constants.** `UmbracoTemplates` (namespace `Shorthand.UmbracoCodeFirst`) gets a constant per view,
   with nested static classes for folders: `UmbracoTemplates.Article`, `UmbracoTemplates.Blog.Post`.
 - **Synchronization.** Templates synchronize after Languages and before Data Types. The Template's content
-  is the view file; the Template is updated when the file's hash or the Template name changes. The master
-  Template is taken from the view's `Layout` assignment. An existing Template with the same alias that code first did not create is
-  skipped.
+  is the view file; the Template is updated when the file's hash or the Template name changes. An
+  existing Template with the same alias that code first did not create is skipped.
+- **Master Template.** The master Template is taken from the view's `Layout` assignment. A file name
+  without a folder (`"Layout.cshtml"` or `"Layout"`) is the alias. A path is resolved the way Razor
+  resolves it: `~/` and `/` from the application root, anything else from the folder of the view.
+  The result, relative to the views directory, gives the alias the same way as for a view:
+  `"~/Views/Shared/SectionLayout.cshtml"` and, from a root view, `"Shared/SectionLayout.cshtml"` both
+  give `Shared_SectionLayout`, and `"../Layout.cshtml"` from `Views/Shared` gives `Layout`. A path
+  outside the views directory gives no master Template. Umbraco cannot read paths, so Code First
+  resolves them for it when the Template is saved; after an edit of the content in the backoffice, a
+  relative path is resolved from the views directory instead of the view's folder.
 - **Turning it off.** Set the MSBuild property `UmbracoCodeFirstGenerateTemplates` to `false` in projects
   that should not declare Templates.
 
@@ -72,6 +80,15 @@ public UCFTemplateAttribute(string name)
 ```cshtml snippet="Reference/Views/Layout.cshtml#layout" title="Views/Layout.cshtml"
 ```
 
+A master Template in a folder, which itself uses `Layout`, and a view that uses it with an
+app-relative path:
+
+```cshtml snippet="Reference/Views/Shared/SectionLayout.cshtml#section-layout" title="Views/Shared/SectionLayout.cshtml"
+```
+
+```cshtml snippet="Reference/Views/Guide.cshtml#guide" title="Views/Guide.cshtml"
+```
+
 The generated constants:
 
 ```csharp title="UmbracoTemplates.g.cs"
@@ -79,6 +96,14 @@ namespace Shorthand.UmbracoCodeFirst;
 
 public static class UmbracoTemplates {
     public const string Article = "Article";
+    public const string Guide = "Guide";
     public const string Layout = "Layout";
+
+    public static class Shared {
+        public const string SectionLayout = "Shared_SectionLayout";
+    }
 }
 ```
+
+In the backoffice, **Site Layout** is the master Template of **Article** and **Section Layout**, and
+**Section Layout** is the master Template of **Guide**.

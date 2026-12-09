@@ -276,6 +276,115 @@ public class TemplateIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     }
 
     [Fact]
+    public async Task Templates_ChildSortsBeforeItsLayout_CreatesBothInOneSynchronization_Async() {
+        // Arrange
+        if(!fixture.IsEnabled) {
+            throw SkipException.ForSkip("Umbraco integration tests are disabled.");
+        }
+
+        using var scope = fixture.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var views = services.GetRequiredService<FileSystems>().MvcViewsFileSystem.ShouldNotBeNull();
+        var templates = services.GetRequiredService<ITemplateService>();
+        var suffix = Guid.NewGuid().ToString("N");
+        var childAlias = "ucfAChild" + suffix;
+        var layoutAlias = "ucfZLayout" + suffix;
+        var childPath = childAlias + ".cshtml";
+        var layoutPath = layoutAlias + ".cshtml";
+        using(var stream = new MemoryStream(Encoding.UTF8.GetBytes(
+            $"@attribute [Shorthand.UmbracoCodeFirst.Attributes.UCFTemplate(\"Child\")]\n@{{ Layout = \"{layoutAlias}.cshtml\"; }}\n<h1>Child</h1>"))) {
+            views.AddFile(childPath, stream, false);
+        }
+
+        using(var stream = new MemoryStream(Encoding.UTF8.GetBytes(
+            "@attribute [Shorthand.UmbracoCodeFirst.Attributes.UCFTemplate(\"Layout\")]\n@RenderBody()"))) {
+            views.AddFile(layoutPath, stream, false);
+        }
+
+        try {
+            var registry = new TestRegistry([
+                new(CodeFirstDefinitionKind.Template, childAlias, "Child", null, [], TemplateViewPath: childPath,
+                    TemplateLayoutAlias: layoutAlias),
+                new(CodeFirstDefinitionKind.Template, layoutAlias, "Layout", null, [], TemplateViewPath: layoutPath),
+            ]);
+            var synchronizer = new CodeFirstSynchronizer(
+                registry, services.GetRequiredService<ICodeFirstDefinitionStore>(), new SynchronizationReportStore(),
+                TimeProvider.System, NullLogger<CodeFirstSynchronizer>.Instance);
+
+            // Act
+            var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+            // Assert
+            report.FailedCount.ShouldBe(0);
+            report.Items.Select(item => item.Alias).ShouldBe([layoutAlias, childAlias]);
+            report.Items.ShouldAllBe(item => item.Status == SynchronizationStatus.Created);
+            (await templates.GetAsync(layoutAlias)).ShouldNotBeNull();
+            (await templates.GetAsync(childAlias)).ShouldNotBeNull().LayoutTemplateAlias.ShouldBe(layoutAlias);
+        } finally {
+            views.DeleteFile(childPath);
+            views.DeleteFile(layoutPath);
+        }
+    }
+
+    [Fact]
+    public async Task Templates_RootView_IsNeverRewrittenOnCreateOrUpdate_Async() {
+        // Arrange
+        if(!fixture.IsEnabled) {
+            throw SkipException.ForSkip("Umbraco integration tests are disabled.");
+        }
+
+        using var scope = fixture.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var views = services.GetRequiredService<FileSystems>().MvcViewsFileSystem.ShouldNotBeNull();
+        var templates = services.GetRequiredService<ITemplateService>();
+        var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
+        var alias = "ucfRoot" + Guid.NewGuid().ToString("N");
+        var path = alias + ".cshtml";
+        const string content = "@attribute [Shorthand.UmbracoCodeFirst.Attributes.UCFTemplate(\"Root\")]\n<h1>Root</h1>\n";
+        var originalBytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(content);
+        using(var stream = new MemoryStream(originalBytes)) {
+            views.AddFile(path, stream, false);
+        }
+
+        async Task<byte[]> ReadBytesAsync() {
+            using var stream = views.OpenFile(path);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer, TestContext.Current.CancellationToken);
+            return buffer.ToArray();
+        }
+
+        try {
+            var registry = new TestRegistry([
+                new(CodeFirstDefinitionKind.Template, alias, "Root", null, [], TemplateViewPath: path),
+            ]);
+            var synchronizer = new CodeFirstSynchronizer(
+                registry, store, new SynchronizationReportStore(), TimeProvider.System,
+                NullLogger<CodeFirstSynchronizer>.Instance);
+
+            // Act
+            var first = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+            var afterFirst = await ReadBytesAsync();
+            var second = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+            var afterSecond = await ReadBytesAsync();
+            var renamed = await store.ApplyAsync(
+                new CodeFirstDefinition(CodeFirstDefinitionKind.Template, alias, "Renamed", null, [], TemplateViewPath: path),
+                TestContext.Current.CancellationToken);
+            var afterRename = await ReadBytesAsync();
+
+            // Assert
+            first.Items.Single().Status.ShouldBe(SynchronizationStatus.Created);
+            second.Items.Single().Status.ShouldBe(SynchronizationStatus.Unchanged);
+            renamed.Status.ShouldBe(SynchronizationStatus.Updated);
+            (await templates.GetAsync(alias)).ShouldNotBeNull().Name.ShouldBe("Renamed");
+            afterFirst.ShouldBe(originalBytes);
+            afterSecond.ShouldBe(originalBytes);
+            afterRename.ShouldBe(originalBytes);
+        } finally {
+            views.DeleteFile(path);
+        }
+    }
+
+    [Fact]
     public async Task Templates_MissingView_FailsWithoutCreatingTemplate_Async() {
         // Arrange
         if(!fixture.IsEnabled) {
@@ -293,6 +402,136 @@ public class TemplateIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
                 TestContext.Current.CancellationToken));
         exception.Message.ShouldContain("does not exist");
         (await templates.GetAsync(alias)).ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("", "Shared/{0}.cshtml", true)]
+    [InlineData("", "~/Views/Shared/{0}.cshtml", true)]
+    [InlineData("Features/", "~/Views/Shared/{0}.cshtml", true)]
+    [InlineData("Features/", "../Shared/{0}.cshtml", false)]
+    public async Task Templates_LayoutPathToNestedMaster_ResolvesLayoutOnCreateUpdateAndBackofficeSave_Async(
+            string childFolder,
+            string layoutFormat,
+            bool resolvesAfterBackofficeEdit) {
+        // Arrange
+        if(!fixture.IsEnabled) {
+            throw SkipException.ForSkip("Umbraco integration tests are disabled.");
+        }
+
+        using var scope = fixture.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var views = services.GetRequiredService<FileSystems>().MvcViewsFileSystem.ShouldNotBeNull();
+        var templates = services.GetRequiredService<ITemplateService>();
+        var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
+        var suffix = Guid.NewGuid().ToString("N");
+        var layoutLeaf = "ucfLayout" + suffix;
+        var layoutAlias = "Shared_" + layoutLeaf;
+        var layoutPath = "Shared/" + layoutLeaf + ".cshtml";
+        var childLeaf = "ucfChild" + suffix;
+        var childAlias = childFolder.Replace('/', '_') + childLeaf;
+        var childPath = childFolder + childLeaf + ".cshtml";
+        var childContent = $"@{{ Layout = \"{string.Format(System.Globalization.CultureInfo.InvariantCulture, layoutFormat, layoutLeaf)}\"; }}\n<h1>Child</h1>";
+        using(var stream = new MemoryStream(Encoding.UTF8.GetBytes("@RenderBody()"))) {
+            views.AddFile(layoutPath, stream, false);
+        }
+
+        using(var stream = new MemoryStream(Encoding.UTF8.GetBytes(childContent))) {
+            views.AddFile(childPath, stream, false);
+        }
+
+        try {
+            var layoutDefinition = new CodeFirstDefinition(CodeFirstDefinitionKind.Template, layoutAlias, "Layout", null, [],
+                TemplateViewPath: layoutPath);
+            var childDefinition = new CodeFirstDefinition(CodeFirstDefinitionKind.Template, childAlias, "Child", null, [],
+                TemplateViewPath: childPath, TemplateLayoutAlias: layoutAlias);
+
+            // Act
+            var layoutCreated = await store.ApplyAsync(layoutDefinition, TestContext.Current.CancellationToken);
+            var childCreated = await store.ApplyAsync(childDefinition, TestContext.Current.CancellationToken);
+            var afterCreate = (await templates.GetAsync(childAlias)).ShouldNotBeNull().LayoutTemplateAlias;
+            using(var stream = new MemoryStream(Encoding.UTF8.GetBytes(childContent + "\n<p>Changed</p>"))) {
+                views.AddFile(childPath, stream, true);
+            }
+
+            // Umbraco reads a root view from disk, so the rename makes sure the store saves it.
+            var childUpdated = await store.ApplyAsync(childDefinition with { Name = "Renamed child" },
+                TestContext.Current.CancellationToken);
+            var afterStoreUpdate = (await templates.GetAsync(childAlias)).ShouldNotBeNull().LayoutTemplateAlias;
+            var renamed = (await templates.GetAsync(childAlias)).ShouldNotBeNull();
+            renamed.Name = "Renamed in the backoffice";
+            var renameResult = await templates.UpdateAsync(renamed, Constants.Security.SuperUserKey);
+            var afterBackofficeRename = (await templates.GetAsync(childAlias)).ShouldNotBeNull().LayoutTemplateAlias;
+            var edited = (await templates.GetAsync(childAlias)).ShouldNotBeNull();
+            edited.Content += "\n<p>Edited in the backoffice</p>";
+            var editResult = await templates.UpdateAsync(edited, Constants.Security.SuperUserKey);
+            var afterBackofficeEdit = (await templates.GetAsync(childAlias)).ShouldNotBeNull().LayoutTemplateAlias;
+
+            // Assert
+            layoutCreated.Status.ShouldBe(SynchronizationStatus.Created);
+            childCreated.Status.ShouldBe(SynchronizationStatus.Created);
+            afterCreate.ShouldBe(layoutAlias);
+            childUpdated.Status.ShouldBe(SynchronizationStatus.Updated);
+            afterStoreUpdate.ShouldBe(layoutAlias);
+            renameResult.Success.ShouldBeTrue();
+            afterBackofficeRename.ShouldBe(layoutAlias);
+            editResult.Success.ShouldBeTrue();
+            afterBackofficeEdit.ShouldBe(resolvesAfterBackofficeEdit ? layoutAlias : null);
+        } finally {
+            views.DeleteFile(childPath);
+            views.DeleteFile(layoutPath);
+        }
+    }
+
+    [Fact]
+    public async Task Templates_ChildSortsBeforeItsNestedLayout_CreatesBothInOneSynchronization_Async() {
+        // Arrange
+        if(!fixture.IsEnabled) {
+            throw SkipException.ForSkip("Umbraco integration tests are disabled.");
+        }
+
+        using var scope = fixture.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var views = services.GetRequiredService<FileSystems>().MvcViewsFileSystem.ShouldNotBeNull();
+        var templates = services.GetRequiredService<ITemplateService>();
+        var suffix = Guid.NewGuid().ToString("N");
+        var childAlias = "AUcfChild" + suffix;
+        var layoutLeaf = "ucfLayout" + suffix;
+        var layoutAlias = "Shared_" + layoutLeaf;
+        var childPath = childAlias + ".cshtml";
+        var layoutPath = "Shared/" + layoutLeaf + ".cshtml";
+        using(var stream = new MemoryStream(Encoding.UTF8.GetBytes(
+            $"@attribute [Shorthand.UmbracoCodeFirst.Attributes.UCFTemplate(\"Child\")]\n@{{ Layout = \"~/Views/{layoutPath}\"; }}\n<h1>Child</h1>"))) {
+            views.AddFile(childPath, stream, false);
+        }
+
+        using(var stream = new MemoryStream(Encoding.UTF8.GetBytes(
+            "@attribute [Shorthand.UmbracoCodeFirst.Attributes.UCFTemplate(\"Layout\")]\n@RenderBody()"))) {
+            views.AddFile(layoutPath, stream, false);
+        }
+
+        try {
+            var registry = new TestRegistry([
+                new(CodeFirstDefinitionKind.Template, childAlias, "Child", null, [], TemplateViewPath: childPath,
+                    TemplateLayoutAlias: layoutAlias),
+                new(CodeFirstDefinitionKind.Template, layoutAlias, "Layout", null, [], TemplateViewPath: layoutPath),
+            ]);
+            var synchronizer = new CodeFirstSynchronizer(
+                registry, services.GetRequiredService<ICodeFirstDefinitionStore>(), new SynchronizationReportStore(),
+                TimeProvider.System, NullLogger<CodeFirstSynchronizer>.Instance);
+
+            // Act
+            var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+            // Assert
+            report.FailedCount.ShouldBe(0);
+            report.Items.Select(item => item.Alias).ShouldBe([layoutAlias, childAlias]);
+            report.Items.ShouldAllBe(item => item.Status == SynchronizationStatus.Created);
+            (await templates.GetAsync(layoutAlias)).ShouldNotBeNull();
+            (await templates.GetAsync(childAlias)).ShouldNotBeNull().LayoutTemplateAlias.ShouldBe(layoutAlias);
+        } finally {
+            views.DeleteFile(childPath);
+            views.DeleteFile(layoutPath);
+        }
     }
 
     private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions) : ICodeFirstDefinitionRegistry {

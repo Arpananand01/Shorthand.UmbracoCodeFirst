@@ -29,7 +29,9 @@ internal static class CodeFirstAttributeParser {
             symbol,
             isProperty
                 ? AliasScope.ContainingType
-                : AliasScope.Global,
+                : attributeName == "UCFDataTypeAttribute"
+                    ? AliasScope.DataType
+                    : AliasScope.Global,
             attribute.ApplicationSyntaxReference?.GetSyntax().GetLocation()
                 ?? symbol.Locations.FirstOrDefault(),
             CodeFirstAnalyzerHelpers.IsValidAlias(alias));

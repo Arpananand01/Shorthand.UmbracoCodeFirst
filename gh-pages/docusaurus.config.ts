@@ -78,6 +78,12 @@ const config: Config = {
 
   themeConfig: {
     image: 'img/social-card.png',
+    announcementBar: {
+      id: 'experimental',
+      content:
+        'Shorthand.UmbracoCodeFirst is an experiment, not a production-ready library. It may change a lot or stop being developed. <a href="https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst#readme">Read more</a>',
+      isCloseable: false,
+    },
     colorMode: {
       respectPrefersColorScheme: true,
     },

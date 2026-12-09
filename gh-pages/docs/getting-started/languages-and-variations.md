@@ -28,8 +28,8 @@ The generator adds an `IsoCode` constant, so code uses `Swedish.IsoCode` instead
 `"sv-SE"`.
 
 The Umbraco installer already created **English (United States)** (`en-US`). Declaring `en-US` takes
-it over instead of creating a second one, as long as its settings already match the declaration.
-That is why `English` does not set `IsMandatory`: the installer's language is not mandatory.
+it over instead of creating a second one, and the declared settings are applied to it. `English`
+does not set `IsMandatory`, so the installer's language stays optional.
 
 ## Vary content by culture
 
@@ -84,10 +84,9 @@ for example `example.com` for English and `example.com/sv` for Swedish.
 - **Changing variation on existing content** is a change to the stored data. Umbraco moves values
   between the invariant and culture-specific slots when you switch, so try it on a copy of the
   database first.
-- **Languages are adopted only when they match.** An existing Language whose mandatory setting or
-  fallback (or name, when `Name` is set) differs from the declaration is reported as **Skipped** and
-  left unchanged. Change the
-  declaration or the Language to match, and the next synchronization takes it over.
+- **Existing Languages are adopted.** A Language that already exists with the declared ISO code, for
+  example one added in the backoffice, is taken over: its mandatory setting and fallback are replaced
+  by the declared ones. Its name only changes when `Name` is set.
 - **The default is only ever moved.** `IsDefault = true` makes the Language the default. Leaving it
   out never takes the default away from a Language.
 - **Languages are never deleted**, not even by the cleanup action, and Languages that are not

@@ -28,9 +28,12 @@ public sealed class InvalidAliasCodeFixProvider : CodeFixProvider {
             return;
         }
 
-        var literalExpression = node as LiteralExpressionSyntax
-            ?? node.FirstAncestorOrSelf<LiteralExpressionSyntax>();
-        if(literalExpression?.Token.Value is not string invalidAlias) {
+        // UCF100 is reported on the whole attribute, so find the literal of its named Alias argument.
+        var attribute = node.FirstAncestorOrSelf<AttributeSyntax>();
+        var aliasArgument = attribute?.ArgumentList?.Arguments.FirstOrDefault(static argument =>
+            argument.NameEquals?.Name.Identifier.ValueText == "Alias");
+        if(aliasArgument?.Expression is not LiteralExpressionSyntax literalExpression
+            || literalExpression.Token.Value is not string invalidAlias) {
             return;
         }
 

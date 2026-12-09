@@ -4,7 +4,6 @@ import { css, html, customElement, state } from "@umbraco-cms/backoffice/externa
 import logoUrl from "../../../../../resources/logo.svg";
 import {
   getShorthandumbracocodefirstbackofficeCleanupPreview,
-  getShorthandumbracocodefirstbackofficeStatus,
   postShorthandumbracocodefirstbackofficeCleanup,
 } from "../api/sdk.gen.js";
 import type {
@@ -21,35 +20,18 @@ import {
   isInteractiveInteraction,
   sortDefinitions,
 } from "./code-first-view.helpers.js";
+import {
+  kindLocalizationKeys,
+  loadCodeFirstStatus,
+  statusLocalizationKeys,
+} from "./code-first-status.js";
 import { GENERATED_SOURCE_MODAL } from "./generated-source-modal.token.js";
-
-const statusLocalizationKeys: Record<string, string> = {
-  created: "codeFirst_statusCreated",
-  updated: "codeFirst_statusUpdated",
-  unchanged: "codeFirst_statusUnchanged",
-  skipped: "codeFirst_statusSkipped",
-  failed: "codeFirst_statusFailed",
-  pending: "codeFirst_statusPending",
-};
 
 type DefinitionTab = {
   id: string;
   labelKey: string;
   items: StatusItem[];
   render: () => unknown;
-};
-
-const kindLocalizationKeys: Record<string, string> = {
-  DataType: "codeFirst_kindDataType",
-  DocumentType: "codeFirst_kindDocumentType",
-  MediaType: "codeFirst_kindMediaType",
-  MemberType: "codeFirst_kindMemberType",
-  Property: "codeFirst_kindProperty",
-  Group: "codeFirst_kindGroup",
-  Tab: "codeFirst_kindTab",
-  Composition: "codeFirst_kindComposition",
-  Language: "codeFirst_kindLanguage",
-  Webhook: "codeFirst_kindWebhook",
 };
 
 @customElement("shorthand-code-first-view")
@@ -860,23 +842,11 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
   }
 
   private async loadStatus(): Promise<void> {
-    try {
-      const result = await getShorthandumbracocodefirstbackofficeStatus({ throwOnError: false });
-
-      const data = result.data as StatusResponse | undefined;
-      const responseStatus = result.response?.status ?? 0;
-      if (!result.response?.ok || !data) {
-        throw new Error(
-          this.localize.term("codeFirst_statusRequestFailed", responseStatus),
-        );
-      }
-
-      this.status = data;
-    } catch (error) {
-      this.error =
-        error instanceof Error
-          ? error.message
-          : this.localize.term("codeFirst_statusRequestFailedGeneric");
+    const result = await loadCodeFirstStatus(this.localize);
+    if (result.status) {
+      this.status = result.status;
+    } else {
+      this.error = result.error;
     }
   }
 

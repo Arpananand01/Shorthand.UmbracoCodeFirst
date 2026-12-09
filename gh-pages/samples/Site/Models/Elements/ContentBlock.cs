@@ -2,6 +2,7 @@
 using MySite.Models.DataTypes;
 using Shorthand.UmbracoCodeFirst;
 using Shorthand.UmbracoCodeFirst.Attributes;
+using Umbraco.Cms.Core.Strings;
 
 namespace MySite.Models.Elements;
 
@@ -10,6 +11,6 @@ namespace MySite.Models.Elements;
 [UCFDescription("A block of formatted text.")]
 public partial class ContentBlock {
     [UCFProperty("Text", RichTextDataType.Alias, Mandatory = true, LabelOnTop = true)]
-    public partial string? Text { get; }
+    public partial IHtmlEncodedString? Text { get; }
 }
 // </snippet:content-block>

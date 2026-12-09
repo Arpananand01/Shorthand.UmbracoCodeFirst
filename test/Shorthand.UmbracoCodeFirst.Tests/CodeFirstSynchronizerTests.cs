@@ -107,6 +107,50 @@ public class CodeFirstSynchronizerTests {
     }
 
     [Fact]
+    public async Task SynchronizeAsync_TemplateSortsBeforeItsLayout_AppliesLayoutFirst_Async() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Template, "zebra", "Zebra", null, []),
+            new(CodeFirstDefinitionKind.Template, "article", "Article", null, [], TemplateLayoutAlias: "Master"),
+            new(CodeFirstDefinitionKind.Template, "master", "Master", null, [], TemplateLayoutAlias: "root"),
+            new(CodeFirstDefinitionKind.Template, "root", "Root", null, []),
+            new(CodeFirstDefinitionKind.Template, "blog", "Blog", null, [], TemplateLayoutAlias: "missing"),
+        ]);
+        var store = new BlockRecordingStore();
+        var synchronizer = new CodeFirstSynchronizer(
+            registry, store, new SynchronizationReportStore(), TimeProvider.System,
+            NullLogger<CodeFirstSynchronizer>.Instance);
+
+        // Act
+        var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        report.FailedCount.ShouldBe(0);
+        report.Items.Select(item => item.Alias).ShouldBe(["root", "master", "article", "blog", "zebra"]);
+    }
+
+    [Fact]
+    public async Task SynchronizeAsync_TemplateLayoutCycle_AppliesEachTemplateOnce_Async() {
+        // Arrange
+        var registry = new TestRegistry([
+            new(CodeFirstDefinitionKind.Template, "first", "First", null, [], TemplateLayoutAlias: "second"),
+            new(CodeFirstDefinitionKind.Template, "second", "Second", null, [], TemplateLayoutAlias: "first"),
+            new(CodeFirstDefinitionKind.Template, "self", "Self", null, [], TemplateLayoutAlias: "self"),
+        ]);
+        var store = new BlockRecordingStore();
+        var synchronizer = new CodeFirstSynchronizer(
+            registry, store, new SynchronizationReportStore(), TimeProvider.System,
+            NullLogger<CodeFirstSynchronizer>.Instance);
+
+        // Act
+        var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+        // Assert
+        report.Items.Select(item => item.Alias).ShouldBe(["second", "first", "self"]);
+        store.Calls.Count.ShouldBe(3);
+    }
+
+    [Fact]
     public async Task SynchronizeAsync_DuplicateLanguageIsoCodes_FailsLanguagesButNotOtherKinds_Async() {
         // Arrange
         var registry = new TestRegistry([

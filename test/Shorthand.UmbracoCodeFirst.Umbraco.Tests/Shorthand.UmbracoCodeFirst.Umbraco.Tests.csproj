@@ -10,6 +10,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The analyzers' copy of the built-in Data Type names, checked against a fresh install. -->
+    <Compile Include="..\..\src\Shared\UmbracoBuiltInDataTypeNames.cs" Link="UmbracoBuiltInDataTypeNames.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Content Include="..\..\src\Shorthand.UmbracoCodeFirst.Umbraco\Views\**\*.cshtml"
              Link="Views\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

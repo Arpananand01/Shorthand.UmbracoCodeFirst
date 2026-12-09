@@ -35,6 +35,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
     private const string _ownershipKey = "shorthand.umbraco-codefirst";
     private const string _collectionOwnershipKey = "shorthand.umbraco-codefirst.collection";
     private readonly ConcurrentDictionary<string, IDataType> _ownedDataTypes = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, string> _nameConflictDataTypes = new(StringComparer.Ordinal);
 
     public async Task<SynchronizationResult> PrepareBlockDataTypeAsync(
             CodeFirstDefinition definition,
@@ -45,7 +46,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         }
 
         logger.LogDebug("Creating placeholder for block data type {DefinitionAlias}", definition.Alias);
-        return ToResult(await ApplyDataTypeAsync(definition with { EditorConfiguration = null, ConfigurationJson = null }));
+        return await ApplyDataTypeAsync(definition with { EditorConfiguration = null, ConfigurationJson = null });
     }
 
     public async Task<SynchronizationResult> ApplyAsync(
@@ -70,30 +71,31 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 return webhookResult;
             }
 
-            var status = definition.Kind switch {
+            var result = definition.Kind switch {
                 CodeFirstDefinitionKind.DataType => await ApplyDataTypeAsync(definition),
-                CodeFirstDefinitionKind.DocumentType => await ApplyDocumentTypeAsync(definition),
-                CodeFirstDefinitionKind.MediaType => await ApplyMediaTypeAsync(definition),
-                CodeFirstDefinitionKind.MemberType => await ApplyMemberTypeAsync(definition),
-                CodeFirstDefinitionKind.Template => await templateDefinitionStore.ApplyAsync(definition, cancellationToken),
-                CodeFirstDefinitionKind.Language => await languageDefinitionStore.ApplyAsync(definition, cancellationToken),
+                CodeFirstDefinitionKind.DocumentType => ToResult(await ApplyDocumentTypeAsync(definition)),
+                CodeFirstDefinitionKind.MediaType => ToResult(await ApplyMediaTypeAsync(definition)),
+                CodeFirstDefinitionKind.MemberType => ToResult(await ApplyMemberTypeAsync(definition)),
+                CodeFirstDefinitionKind.Template => ToResult(await templateDefinitionStore.ApplyAsync(definition, cancellationToken)),
+                CodeFirstDefinitionKind.Language => ToResult(await languageDefinitionStore.ApplyAsync(definition, cancellationToken)),
                 _ => throw new InvalidOperationException($"Unsupported definition kind '{definition.Kind}'."),
             };
 
-            if(status == SynchronizationStatus.Skipped) {
+            if(result.Status == SynchronizationStatus.Skipped) {
                 logger.LogWarning(
-                    "Skipped code-first {DefinitionKind} {DefinitionAlias} because the existing definition is not owned by code-first",
+                    "Skipped code-first {DefinitionKind} {DefinitionAlias}: {Reason}",
                     definition.Kind,
-                    definition.Alias);
+                    definition.Alias,
+                    result.Message);
             } else {
                 logger.LogDebug(
                     "Applied code-first {DefinitionKind} {DefinitionAlias}: {Status}",
                     definition.Kind,
                     definition.Alias,
-                    status);
+                    result.Status);
             }
 
-            return ToResult(status);
+            return result;
         } catch(OperationCanceledException) when(cancellationToken.IsCancellationRequested) {
             throw;
         } catch(Exception exception) {
@@ -204,7 +206,7 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         return SynchronizationStatus.Updated;
     }
 
-    private async Task<SynchronizationStatus> ApplyDataTypeAsync(CodeFirstDefinition definition) {
+    private async Task<SynchronizationResult> ApplyDataTypeAsync(CodeFirstDefinition definition) {
         var configurationJson = definition.EditorConfiguration is { } editorConfiguration
             && (editorConfiguration.BlockTypes is not null || editorConfiguration.BlockGroups is not null
                 || editorConfiguration.TypedSettings is not null
@@ -213,10 +215,6 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 : definition.EffectiveConfigurationJson;
         var existing = await FindOwnedDataTypeAsync(definition.Alias);
         if(existing is not null) {
-            if(!IsOwned(existing)) {
-                return SynchronizationStatus.Skipped;
-            }
-
             IDataEditor? replacementEditor = null;
             if(existing.EditorAlias != definition.EditorAlias
                 && (definition.EditorAlias is null || !propertyEditors.TryGet(definition.EditorAlias, out replacementEditor))) {
@@ -268,9 +266,9 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
                 }
 
                 changed |= ApplyConfiguration(existing, configurationJson);
-                return !changed
+                return new(!changed
                     ? SynchronizationStatus.Unchanged
-                    : await UpdateDataTypeAsync(existing, definition);
+                    : await UpdateDataTypeAsync(existing, definition));
             } catch {
                 existing.Name = oldName;
                 existing.ParentId = oldParentId;
@@ -280,6 +278,14 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
 
                 throw;
             }
+        }
+
+        if(await HasNameConflictAsync(definition)) {
+            _nameConflictDataTypes[definition.Alias] = definition.Name;
+            return new(
+                SynchronizationStatus.Skipped,
+                $"A Data Type named '{definition.Name}' that is not owned by Code First already exists. "
+                + "Rename the declaration or delete the manual Data Type.");
         }
 
         if(definition.EditorAlias is null || !propertyEditors.TryGet(definition.EditorAlias, out var editor)) {
@@ -313,8 +319,32 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
         }
 
         _ownedDataTypes[definition.Alias] = result.Result;
+        _nameConflictDataTypes.TryRemove(definition.Alias, out _);
 
-        return SynchronizationStatus.Created;
+        return new(SynchronizationStatus.Created);
+    }
+
+    // A Data Type is found by its ownership marker, so without this check a manual Data Type with the same name
+    // would get a code-first twin that Umbraco names "X (1)". Umbraco's built-in Data Types are the exception:
+    // their names are common, and a declaration reusing one is created next to it as before.
+    private async Task<bool> HasNameConflictAsync(CodeFirstDefinition definition) {
+        var sameName = (await dataTypeService.GetAllAsync())
+            .Where(dataType => !IsOwned(dataType)
+                && string.Equals(dataType.Name, definition.Name, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+        if(sameName.Length == 0) {
+            return false;
+        }
+
+        if(sameName.All(dataType => UmbracoBuiltInDataTypes.IsBuiltIn(dataType.Key))) {
+            logger.LogInformation(
+                "Creating code-first data type {DefinitionAlias} next to Umbraco's built-in data type {DataTypeName}",
+                definition.Alias,
+                definition.Name);
+            return false;
+        }
+
+        return true;
     }
 
     private async Task<SynchronizationStatus> UpdateDataTypeAsync(IDataType dataType, CodeFirstDefinition definition) {
@@ -495,7 +525,13 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             [],
             ConfigurationJson: configuration.ToJsonString(),
             EditorUiAlias: "Umb.PropertyEditorUi.Collection");
-        var status = await ApplyDataTypeAsync(dataTypeDefinition);
+        var dataTypeResult = await ApplyDataTypeAsync(dataTypeDefinition);
+        if(dataTypeResult.Status == SynchronizationStatus.Skipped) {
+            throw new InvalidOperationException(
+                $"The collection Data Type for '{definition.Alias}' was skipped: {dataTypeResult.Message}");
+        }
+
+        var status = dataTypeResult.Status;
         var dataType = await FindOwnedDataTypeAsync(alias)
             ?? throw new InvalidOperationException($"Could not find the collection data type for '{definition.Alias}'.");
         var changed = contentType.ListView != dataType.Key;
@@ -858,6 +894,13 @@ internal sealed class UmbracoCodeFirstDefinitionStore(
             }
 
             if(dataType is null) {
+                if(property.DataTypeKey is null
+                    && _nameConflictDataTypes.TryGetValue(property.DataTypeAlias, out var conflictingName)) {
+                    throw new InvalidOperationException(
+                        $"The {definition.Kind} '{definition.Alias}' property '{property.Alias}' references data type '{property.DataTypeAlias}', "
+                        + $"which was skipped because a manual Data Type named '{conflictingName}' already exists.");
+                }
+
                 throw new InvalidOperationException(
                     $"The {definition.Kind} '{definition.Alias}' property '{property.Alias}' references unknown data type '{property.DataTypeKey ?? property.DataTypeAlias}'.");
             }

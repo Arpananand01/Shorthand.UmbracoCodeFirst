@@ -12,7 +12,7 @@ namespace MySite.Models.Documents;
     Icon = UmbracoIcons.Home,
     AllowAsRoot = true,
     Variations = "Culture",
-    AllowedChildAliases = new[] { BlogIndex.ModelTypeAlias },
+    AllowedChildAliases = [BlogIndex.ModelTypeAlias],
     DefaultTemplateAlias = UmbracoTemplates.StartPage,
     AllowedTemplateAliases = [UmbracoTemplates.StartPage])]
 [UCFComposite(typeof(SeoComposition))]

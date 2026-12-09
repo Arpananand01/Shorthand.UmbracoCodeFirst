@@ -104,15 +104,16 @@ declaration in that models project and let it own the Razor template declaration
 - In the site, set `UmbracoCodeFirstGenerateTemplates` to `false`. The site still compiles its own
   views but does not produce a second registry.
 
-The generator checks this arrangement: if a project that generates code-first output references an
-assembly that already contains both a generated registry and `UmbracoTemplates`, it reports
-[UCF124](../analyzers/ucf124.md) instead of generating a competing registry. See
+The generator checks this arrangement: if a project that has definitions or template views of its own
+references an assembly that already contains a generated registry, it reports
+[UCF124](../analyzers/ucf124.md) instead of generating a competing registry. A project with no
+definitions and no template views generates nothing and is not reported. See
 [MSBuild properties](../api/msbuild.md) for the properties and
 [Templates](../getting-started/templates.md) for the template side.
 
 :::warning
-UCF124 only detects the template-owning arrangement. If two projects both declare definitions
-without templates, both compile, and discovery silently uses only one registry (the one from the
+UCF124 only looks at referenced assemblies. If two projects that do not reference each other both
+declare definitions, both compile, and discovery silently uses only one registry (the one from the
 assembly whose name sorts first). Keep all declarations in one project.
 :::
 

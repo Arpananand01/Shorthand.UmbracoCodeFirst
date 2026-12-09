@@ -113,7 +113,7 @@ Backoffice UI (Settings > Advanced > Code First)
 - `Shorthand.UmbracoCodeFirst.Analyzers` - Compile-time diagnostics (UCF1xx; the generator reports UCF001 and the remaining UCF1xx ids)
 - `Shorthand.UmbracoCodeFirst.Backoffice` - Umbraco persistence, synchronizer, Management API, TypeScript/Lit client
 
-**Synchronization order:** Languages first (fallback targets first), then templates, Data Types, then Document Types (compositions before dependents), then webhooks.
+**Synchronization order:** Languages first (fallback targets first), then templates (masters first), Data Types, then content types (compositions and allowed children before the types that reference them), then webhooks.
 
 **Key invariant:** Synchronization is non-destructive. It creates/updates code-first-owned definitions but never deletes. Manual definitions are preserved. Explicit cleanup is a separate backoffice action with preview.
 

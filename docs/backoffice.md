@@ -7,7 +7,7 @@ Umbraco backoffice at **Settings > Advanced > Code First**
 ## What the page shows
 
 - **Header** – title, description, an overall synchronization status, the time of the last run and
-  metric tiles (generated definitions, created, updated, unchanged, skipped, failed). Failures are
+  metric tiles (generated definitions, a count per kind, then created, updated, skipped and failed). Failures are
   highlighted both here and in the tables.
 - **Data Types table** – name, alias, **Editor** (formatted like Umbraco: `EditorUiAlias |
   EditorAlias`), status, message and row actions.

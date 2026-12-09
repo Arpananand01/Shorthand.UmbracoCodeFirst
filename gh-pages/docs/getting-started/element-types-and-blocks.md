@@ -45,7 +45,8 @@ An Element Type is declared like a Document Type, with `UCFElementType`:
 ```csharp snippet="Site/Models/Elements/ContentBlock.cs#content-block" title="Models/Elements/ContentBlock.cs"
 ```
 
-The rich text property is a `string` holding the HTML. The other elements are short:
+The rich text property is an `IHtmlEncodedString?`, the type Umbraco's rich text editor returns. It holds
+the HTML, and Razor writes it without encoding it again. The other elements are short:
 
 ```csharp snippet="Site/Models/Elements/Blocks.cs#image-block" title="Models/Elements/Blocks.cs"
 ```
@@ -158,11 +159,13 @@ and Quote blocks.
   rename.
 - **Do not mix typed and raw settings.** The configuration classes also have raw JSON properties
   such as `Blocks`; setting both `Blocks` and `BlockTypes` fails synchronization.
-- **Aliases are global.** The Data Type is called "Hero block" because a Data Type named "Hero" would
-  derive the alias `hero`, which the Hero Element Type already uses. [UCF101](../analyzers/ucf101.md)
-  reports such collisions.
-- **Rich text is a `string`.** The analyzer expects the type the editor catalog documents;
-  [UCF109](../analyzers/ucf109.md) warns about other types.
+- **Content type aliases are shared.** Document Types, Element Types, Media Types and Member Types
+  share one set of aliases, so an Element Type cannot reuse a Document Type's alias;
+  [UCF101](../analyzers/ucf101.md) reports such collisions. Data Types have aliases of their own, which
+  is why the Hero Data Type and the Hero Element Type can both use `hero`.
+- **Rich text is an `IHtmlEncodedString`.** The analyzer expects the type the editor catalog documents,
+  which is the type Umbraco's ModelsBuilder would use; [UCF109](../analyzers/ucf109.md) warns about other
+  types, including `string`.
 
 The [Block editor configuration](../api/block-editors.md) reference lists every block, area and
 group option, and [`UCFElementType`](../api/attributes/ucf-element-type.md) the Element Type options.

@@ -5,13 +5,13 @@
 Rule ID | Category | Severity | Notes
 --------|----------|----------|------
 UCF001 | CodeFirst | Error | Unsupported published model property type
-UCF111 | CodeFirst | Error | Invalid data type configuration
-UCF112 | CodeFirst | Error | Unsupported data type configuration setting
+UCF111 | CodeFirst | Error | Invalid Data Type configuration type
+UCF112 | CodeFirst | Error | Unsupported Data Type configuration setting
 UCF113 | CodeFirst | Error | Unresolved allowed child alias
 UCF114 | CodeFirst | Error | Invalid collection configuration
 UCF116 | CodeFirst | Error | Property alias constants conflict
 UCF117 | CodeFirst | Error | Unresolved generated property alias
-UCF118 | CodeFirst | Error | Unsupported property alias container
+UCF118 | CodeFirst | Error | Cannot generate property aliases
 UCF120 | CodeFirst | Error | Invalid template declaration
 UCF121 | CodeFirst | Error | Duplicate template alias
 UCF122 | CodeFirst | Error | Duplicate template constant

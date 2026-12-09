@@ -142,9 +142,14 @@ internal sealed class CodeFirstCleanupService(
         var removed = new List<CodeFirstCleanupItem>();
         var failed = new List<CodeFirstCleanupFailure>();
 
-        // Compositions and members go first so obsolete types are no longer referenced when deleted.
+        // Compositions and members go first so obsolete types are no longer referenced when deleted, and
+        // properties go before groups and tabs so a group holding only obsolete properties is empty by then.
         foreach(var item in preview.Items
-                .OrderBy(item => item.Kind is "Composition" or "Property" or "Group" or "Tab" ? 0 : 1)
+                .OrderBy(item => item.Kind switch {
+                    "Composition" or "Property" => 0,
+                    "Group" or "Tab" => 1,
+                    _ => 2,
+                })
                 .ThenBy(item => item.ParentAlias, StringComparer.Ordinal)
                 .ThenBy(item => item.Alias, StringComparer.Ordinal)) {
             try {
@@ -261,7 +266,7 @@ internal sealed class CodeFirstCleanupService(
 
         if(item.Kind == "Property") {
             if(!parent.PropertyTypes.Any(property => property.Alias == item.Alias)
-                || parent.CompositionPropertyTypes.Any(property => property.Alias == item.Alias)) {
+                || GetInheritedPropertyAliases(parent).Contains(item.Alias)) {
                 return false;
             }
 
@@ -270,7 +275,7 @@ internal sealed class CodeFirstCleanupService(
             var group = parent.PropertyGroups
                 .FirstOrDefault(candidate => candidate.Alias == item.Alias);
             if(group is null
-                || parent.CompositionPropertyGroups.Any(candidate => candidate.Alias == item.Alias)
+                || GetInheritedGroupAliases(parent).Contains(item.Alias)
                 || parent.PropertyGroups.Any(candidate => candidate.GetParentAlias() == item.Alias)
                 || group.PropertyTypes?.Any() == true) {
                 return false;
@@ -302,12 +307,10 @@ internal sealed class CodeFirstCleanupService(
             CodeFirstDefinition definition) {
         var propertiesByAlias = definition.Properties
             .ToDictionary(property => property.Alias, StringComparer.OrdinalIgnoreCase);
-        var compositionPropertyAliases = contentType.CompositionPropertyTypes
-            .Select(property => property.Alias)
-            .ToHashSet(StringComparer.Ordinal);
+        var inheritedPropertyAliases = GetInheritedPropertyAliases(contentType);
 
         foreach(var property in contentType.PropertyTypes
-                    .Where(property => !compositionPropertyAliases.Contains(property.Alias))
+                    .Where(property => !inheritedPropertyAliases.Contains(property.Alias))
                     .Where(property => !propertiesByAlias.TryGetValue(property.Alias, out var desiredProperty)
                         || !string.Equals(
                             property.Alias,
@@ -327,11 +330,9 @@ internal sealed class CodeFirstCleanupService(
             .Concat(definition.EffectiveTabs)
             .Select(group => group.Alias)
             .ToHashSet(StringComparer.Ordinal);
-        var compositionGroupAliases = contentType.CompositionPropertyGroups
-            .Select(group => group.Alias)
-            .ToHashSet(StringComparer.Ordinal);
+        var inheritedGroupAliases = GetInheritedGroupAliases(contentType);
         var obsoletePropertyAliases = contentType.PropertyTypes
-            .Where(property => !compositionPropertyAliases.Contains(property.Alias))
+            .Where(property => !inheritedPropertyAliases.Contains(property.Alias))
             .Where(property => !propertiesByAlias.TryGetValue(property.Alias, out var desiredProperty)
                 || !string.Equals(
                     property.Alias,
@@ -341,7 +342,7 @@ internal sealed class CodeFirstCleanupService(
             .ToHashSet(StringComparer.Ordinal);
 
         foreach(var group in contentType.PropertyGroups
-                    .Where(group => !compositionGroupAliases.Contains(group.Alias))
+                    .Where(group => !inheritedGroupAliases.Contains(group.Alias))
                     .Where(group => !desiredGroupAliases.Contains(group.Alias))
                     .Where(group => !contentType.PropertyGroups.Any(candidate => candidate.GetParentAlias() == group.Alias))
                     .Where(group => group.PropertyTypes is null
@@ -356,6 +357,20 @@ internal sealed class CodeFirstCleanupService(
                     : definition.Kind.ToString()));
         }
     }
+
+    // CompositionPropertyTypes and CompositionPropertyGroups include the type's own members,
+    // so inherited members are read from the compositions instead.
+    private static HashSet<string> GetInheritedPropertyAliases(IContentTypeComposition contentType) =>
+        contentType.ContentTypeComposition
+            .SelectMany(composition => composition.CompositionPropertyTypes)
+            .Select(property => property.Alias)
+            .ToHashSet(StringComparer.Ordinal);
+
+    private static HashSet<string> GetInheritedGroupAliases(IContentTypeComposition contentType) =>
+        contentType.ContentTypeComposition
+            .SelectMany(composition => composition.CompositionPropertyGroups)
+            .Select(group => group.Alias)
+            .ToHashSet(StringComparer.Ordinal);
 
     private void AddObsoleteCompositions(
             ICollection<CodeFirstCleanupItem> items,

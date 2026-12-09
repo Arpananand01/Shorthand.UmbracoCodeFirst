@@ -17,6 +17,7 @@ using Umbraco.Cms.Core.IO;
 using Umbraco.Cms.Core.Notifications;
 using Umbraco.Cms.Core.Persistence.Repositories;
 using Umbraco.Cms.Core.Scoping;
+using Umbraco.Cms.Core.Services;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Composers;
 
@@ -61,6 +62,10 @@ public sealed class ShorthandUmbracoCodeFirstComposer : IComposer {
         Decorate<ITemplateRepository>(builder.Services, (inner, services) =>
             new CodeFirstTemplateRepository(inner, services.GetRequiredService<ICodeFirstTemplatePaths>(),
                 services.GetRequiredService<ICoreScopeProvider>()));
+        builder.Services.AddSingleton<CodeFirstTemplateLayouts>();
+        Decorate<ITemplateContentParserService>(builder.Services, (inner, services) =>
+            new CodeFirstTemplateContentParserService(inner, services.GetRequiredService<CodeFirstTemplateLayouts>(),
+                services.GetRequiredService<IKeyValueService>(), GetTemplateViewsRoot(services)));
         builder.Services.AddSingleton<IConfigureOptions<RazorViewEngineOptions>, ConfigureCodeFirstTemplateViews>();
         builder.Services.AddSingleton<ICodeFirstGeneratedSourceService, CodeFirstGeneratedSourceService>();
         builder.Services.AddSingleton<ISynchronizationReportStore, SynchronizationReportStore>();
@@ -74,6 +79,17 @@ public sealed class ShorthandUmbracoCodeFirstComposer : IComposer {
         builder.Services.AddSingleton<ICodeFirstSynchronizer, SynchronizationCoordinator>();
         builder.Services.AddSingleton<ICodeFirstCleanupService, CodeFirstCleanupService>();
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartingNotification, StartupSynchronizationHandler>();
+    }
+
+    // The app-relative folder of the code-first views, e.g. "Views"; validated when the template paths are created.
+    private static string GetTemplateViewsRoot(IServiceProvider services) {
+        var directory = services.GetRequiredService<IConfiguration>()["Shorthand:UmbracoCodeFirst:TemplateViewsDirectory"];
+        if(string.IsNullOrWhiteSpace(directory)) {
+            return "Views";
+        }
+
+        var contentRoot = services.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
+        return Path.GetRelativePath(contentRoot, Path.GetFullPath(directory, contentRoot)).Replace('\\', '/');
     }
 
     private static void Decorate<T>(IServiceCollection services, Func<T, IServiceProvider, T> decorate) where T : class {

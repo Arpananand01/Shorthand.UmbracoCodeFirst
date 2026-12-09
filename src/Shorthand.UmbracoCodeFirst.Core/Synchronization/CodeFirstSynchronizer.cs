@@ -291,14 +291,14 @@ public sealed class CodeFirstSynchronizer(
     }
 
     private static IReadOnlyList<CodeFirstDefinition> OrderDefinitions(IReadOnlyList<CodeFirstDefinition> definitions) {
-        // Languages first (each after its fallback language), then templates, data types, content types and
-        // webhooks.
+        // Languages first (each after its fallback language), then templates (each after its layout), data types,
+        // content types and webhooks.
         var ordered = OrderLanguages(definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.Language)
             .ToArray());
-        ordered.AddRange(definitions
+        ordered.AddRange(OrderTemplates(definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.Template)
-            .OrderBy(definition => definition.Alias, StringComparer.Ordinal));
+            .ToArray()));
         ordered.AddRange(definitions
             .Where(definition => definition.Kind == CodeFirstDefinitionKind.DataType)
             .OrderBy(definition => definition.Alias, StringComparer.Ordinal)
@@ -370,6 +370,34 @@ public sealed class CodeFirstSynchronizer(
             }
 
             ordered.Add(language);
+        }
+    }
+
+    private static List<CodeFirstDefinition> OrderTemplates(IReadOnlyList<CodeFirstDefinition> templates) {
+        // Umbraco refuses to save a template whose layout does not exist yet, so masters are applied first.
+        var byAlias = templates
+            .GroupBy(template => template.Alias, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+        HashSet<CodeFirstDefinition> visited = new(ReferenceEqualityComparer.Instance);
+        List<CodeFirstDefinition> ordered = [];
+        foreach(var template in templates.OrderBy(template => template.Alias, StringComparer.Ordinal)) {
+            Visit(template);
+        }
+
+        return ordered;
+
+        // A layout cycle cannot be saved by Umbraco either; here it only stops the recursion.
+        void Visit(CodeFirstDefinition template) {
+            if(!visited.Add(template)) {
+                return;
+            }
+
+            if(template.TemplateLayoutAlias is { } layoutAlias
+                && byAlias.TryGetValue(layoutAlias, out var layout)) {
+                Visit(layout);
+            }
+
+            ordered.Add(template);
         }
     }
 

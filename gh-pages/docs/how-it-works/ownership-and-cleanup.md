@@ -41,10 +41,13 @@ A definition without an ownership record is never changed by synchronization:
   reported as `Skipped` and left untouched. Code First does not take them over. To bring one under Code
   First, delete it (after moving any content) or give the declaration another alias.
 - **Data Types** are looked up by their ownership record only, so a manual Data Type is never matched,
-  not even when it has the same name. The code-first Data Type is created next to it.
-- **Languages** are the one kind that can be adopted: an existing language with the declared ISO code is
-  taken over when its mandatory and fallback settings (and its name, if one is declared) already match.
-  Otherwise it is `Skipped`.
+  not even when it has the same name. A declaration whose name is already used by a manual Data Type
+  is `Skipped` instead of creating a duplicate; rename the declaration or delete the manual Data Type.
+  Umbraco's built-in Data Types are the exception: the code-first one is created next to it with a
+  `" (1)"`-style name.
+- **Languages** are the one kind that is adopted: an existing language with the declared ISO code is
+  taken over, and its mandatory and fallback settings (and its name, if one is declared) are replaced
+  by the declared ones.
 - **Webhooks** created in the backoffice are never adopted; the code-first webhook is created as a
   separate webhook.
 
@@ -74,8 +77,10 @@ Make permanent changes in code; use the backoffice to look, or for settings Code
 
 :::warning
 A property, tab or group added in the backoffice to a code-first type is kept by synchronization, but
-it is not declared, so the cleanup action lists it as obsolete. Code First records ownership per type,
-not per property. Review the preview before you confirm.
+it is not declared, so the cleanup action lists it as obsolete and deletes it, with its content. Code
+First records ownership per type, not per property, and the cleanup removes everything in the preview
+at once. If you add properties to code-first types by hand, don't use the cleanup action; declare
+them in code instead.
 :::
 
 ## Removed and renamed declarations

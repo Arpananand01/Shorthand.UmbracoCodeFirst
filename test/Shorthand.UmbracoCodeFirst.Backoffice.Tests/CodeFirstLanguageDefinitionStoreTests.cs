@@ -45,7 +45,7 @@ public class CodeFirstLanguageDefinitionStoreTests {
     }
 
     [Fact]
-    public async Task ApplyAsync_UnownedCustomizedLanguage_SkipsAndLeavesItUnchanged_Async() {
+    public async Task ApplyAsync_UnownedCustomizedLanguage_AdoptsItAndAppliesDeclaredSettings_Async() {
         // Arrange
         var existing = Existing("da-DK", "Dansk", isMandatory: true, fallbackIsoCode: "sv-SE", isDefault: true);
 
@@ -53,11 +53,14 @@ public class CodeFirstLanguageDefinitionStoreTests {
         var status = await CreateStore().ApplyAsync(Language("da-DK"), TestContext.Current.CancellationToken);
 
         // Assert
-        status.ShouldBe(SynchronizationStatus.Skipped);
-        existing.IsMandatory.ShouldBeTrue();
-        existing.FallbackIsoCode.ShouldBe("sv-SE");
-        A.CallTo(() => _languageService.UpdateAsync(A<ILanguage>._, A<Guid>._)).MustNotHaveHappened();
-        _values.ShouldBeEmpty();
+        status.ShouldBe(SynchronizationStatus.Updated);
+        existing.CultureName.ShouldBe("Dansk");
+        existing.IsMandatory.ShouldBeFalse();
+        existing.FallbackIsoCode.ShouldBeNull();
+        existing.IsDefault.ShouldBeTrue();
+        A.CallTo(() => _languageService.UpdateAsync(existing, A<Guid>._)).MustHaveHappenedOnceExactly();
+        _values[CodeFirstLanguageDefinitionStore.OwnershipKey("da-DK")]
+            .ShouldBe(existing.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
     [Fact]

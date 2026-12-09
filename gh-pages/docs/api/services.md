@@ -45,7 +45,7 @@ Namespace `Shorthand.UmbracoCodeFirst.Contracts`, in the `Shorthand.UmbracoCodeF
 `CodeFirstSynchronizer` (namespace `Shorthand.UmbracoCodeFirst.Synchronization`) is the default
 `ICodeFirstSynchronizer` logic: it takes the registry, the definition store, the report store, a
 `TimeProvider` and a logger. It fails duplicate aliases, orders the definitions (Languages with fallbacks
-first, Templates, Data Types, content types with compositions first, Webhooks), applies them one by one,
+first, Templates with master templates first, Data Types, content types with compositions first, Webhooks), applies them one by one,
 then configures the deferred block Data Types, and stores the report. It does not coordinate between
 instances; resolve `ICodeFirstSynchronizer` to get that.
 
@@ -85,7 +85,8 @@ The cleanup types (namespace `Shorthand.UmbracoCodeFirst.Backoffice.Cleanup`):
   IReadOnlyList<CodeFirstCleanupFailure> Failed)` and `CodeFirstCleanupFailure(CodeFirstCleanupItem Item,
   string Message)`.
 
-Cleanup removes compositions, properties, groups and tabs first, then whole types, Data Types and Webhooks.
+Cleanup removes compositions and properties first, then groups and tabs (so a group that held only obsolete
+properties is empty by then), then whole types, Data Types and Webhooks.
 It deletes content values, so the backoffice always shows the preview first. See
 [Ownership and cleanup](../how-it-works/ownership-and-cleanup.md).
 

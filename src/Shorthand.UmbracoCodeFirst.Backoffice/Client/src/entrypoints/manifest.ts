@@ -1,8 +1,12 @@
 import { UMB_HELP_MENU_ALIAS } from "@umbraco-cms/backoffice/help";
+import { UMB_CONTENT_SECTION_ALIAS } from "@umbraco-cms/backoffice/content";
+import {
+  UMB_SECTION_ALIAS_CONDITION_ALIAS,
+  UMB_SECTION_USER_PERMISSION_CONDITION_ALIAS,
+} from "@umbraco-cms/backoffice/section";
+import { UMB_SETTINGS_SECTION_ALIAS } from "@umbraco-cms/backoffice/settings";
 import { UMB_WORKSPACE_CONDITION_ALIAS } from "@umbraco-cms/backoffice/workspace";
-
-const codeFirstEntityType = "shorthand-code-first";
-const codeFirstWorkspaceAlias = "Shorthand.UmbracoCodeFirst.Workspace";
+import { CODE_FIRST_ENTITY_TYPE, CODE_FIRST_WORKSPACE_ALIAS } from "../constants.js";
 
 export const manifests: Array<UmbExtensionManifest> = [
   {
@@ -43,11 +47,11 @@ export const manifests: Array<UmbExtensionManifest> = [
   },
   {
     name: "Shorthand Umbraco Code First Workspace",
-    alias: codeFirstWorkspaceAlias,
+    alias: CODE_FIRST_WORKSPACE_ALIAS,
     type: "workspace",
     element: () => import("../views/code-first-workspace.js"),
     meta: {
-      entityType: codeFirstEntityType,
+      entityType: CODE_FIRST_ENTITY_TYPE,
     },
   },
   {
@@ -63,7 +67,29 @@ export const manifests: Array<UmbExtensionManifest> = [
     conditions: [
       {
         alias: UMB_WORKSPACE_CONDITION_ALIAS,
-        match: codeFirstWorkspaceAlias,
+        match: CODE_FIRST_WORKSPACE_ALIAS,
+      },
+    ],
+  },
+  {
+    name: "Shorthand Umbraco Code First Dashboard",
+    alias: "Shorthand.UmbracoCodeFirst.Dashboard",
+    type: "dashboard",
+    // Umbraco News has weight 20; a higher weight places this dashboard before it.
+    weight: 30,
+    element: () => import("../dashboards/code-first-dashboard.js"),
+    meta: {
+      label: "#codeFirst_dashboardLabel",
+      pathname: "code-first",
+    },
+    conditions: [
+      {
+        alias: UMB_SECTION_ALIAS_CONDITION_ALIAS,
+        match: UMB_CONTENT_SECTION_ALIAS,
+      },
+      {
+        alias: UMB_SECTION_USER_PERMISSION_CONDITION_ALIAS,
+        match: UMB_SETTINGS_SECTION_ALIAS,
       },
     ],
   },
@@ -75,7 +101,7 @@ export const manifests: Array<UmbExtensionManifest> = [
     meta: {
       label: "#codeFirst_menuLabel",
       icon: "shorthand-code-first",
-      entityType: codeFirstEntityType,
+      entityType: CODE_FIRST_ENTITY_TYPE,
       menus: ["Umb.Menu.AdvancedSettings"],
     },
   },

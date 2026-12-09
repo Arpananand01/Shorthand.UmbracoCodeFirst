@@ -77,7 +77,7 @@ public sealed class PageGridConfiguration : UmbracoEditors.BlockGrid.Configurati
 // </snippet:page-grid-data-type>
 
 // <snippet:hero-data-type>
-[UCFDataType("Hero block", typeof(UmbracoEditors.SingleBlock), typeof(HeroConfiguration))]
+[UCFDataType("Hero", typeof(UmbracoEditors.SingleBlock), typeof(HeroConfiguration))]
 [UCFFolderPath("My Site/Blocks")]
 public partial class HeroDataType;
 

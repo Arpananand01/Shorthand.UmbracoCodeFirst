@@ -13,6 +13,7 @@ internal interface ICodeFirstTemplatePaths {
     string? GetOwnedPath(ITemplate template);
     string? GetVerifiedPath(string alias);
     string? GetPathForSave(ITemplate template);
+    string? GetRootPathForSave(ITemplate template);
     string? GetOwnedFilePath(string path, Func<string, ITemplate?> getTemplate);
     IFileSystem Views { get; }
     bool UsesCustomViews { get; }
@@ -73,6 +74,21 @@ internal sealed class CodeFirstTemplatePaths(
         template is CodeFirstNewTemplate { IsCreating: true } && _paths.TryGetValue(template.Alias, out var path)
             ? path
             : GetOwnedPath(template);
+
+    /// <summary>
+    /// Returns the path of a code-first template whose view lives in the root of the default views folder, which
+    /// Umbraco reads and writes itself; null for manual templates and for templates with a mapped path.
+    /// </summary>
+    public string? GetRootPathForSave(ITemplate template) {
+        if(UsesCustomViews || _paths.ContainsKey(template.Alias)) {
+            return null;
+        }
+
+        var owned = template is CodeFirstNewTemplate { IsCreating: true }
+            || string.Equals(keyValueService.GetValue(OwnershipKey(template.Alias)), template.Key.ToString("D"),
+                StringComparison.OrdinalIgnoreCase);
+        return owned ? template.Alias + ".cshtml" : null;
+    }
 
     public string? GetOwnedFilePath(string path, Func<string, ITemplate?> getTemplate) {
         if(!path.EndsWith(".cshtml", StringComparison.OrdinalIgnoreCase) || DefaultViews.FileExists(path)) {

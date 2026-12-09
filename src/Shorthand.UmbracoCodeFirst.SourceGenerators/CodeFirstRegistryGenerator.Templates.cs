@@ -38,7 +38,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF122"));
 
-    private static readonly DiagnosticDescriptor _multipleTemplateRegistries = new(
+    private static readonly DiagnosticDescriptor _multipleRegistries = new(
         "UCF124",
         "Multiple code-first registries",
         "This project and a referenced project both generate code-first registries; move all code-first definitions to the models project and set UmbracoCodeFirstGenerateTemplates to false in this project",
@@ -165,7 +165,8 @@ public sealed partial class CodeFirstRegistryGenerator {
 
             using var sha256 = SHA256.Create();
             var contentHash = Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(text.ToString())));
-            definitions.Add(new TemplateDefinition(alias, literal.Token.ValueText, relativePath, relativePath, contentHash, location, text.ToString()));
+            definitions.Add(new TemplateDefinition(alias, literal.Token.ValueText, relativePath, relativePath, contentHash, location,
+                text.ToString(), GetLayoutAlias(masked, originalPath, projectDirectory, templateDirectory)));
         }
 
         var duplicates = definitions.GroupBy(definition => definition.Alias, StringComparer.OrdinalIgnoreCase)
@@ -335,6 +336,66 @@ public sealed partial class CodeFirstRegistryGenerator {
         }
     }
 
+    // Mirrors Umbraco's TemplateContentParserService for bare layout names. Umbraco's parser does not accept paths,
+    // so a quoted path is resolved the way Razor resolves it and flattened into the code-first alias of that view.
+    private static string? GetLayoutAlias(
+            string maskedContent,
+            string viewPath,
+            string projectDirectory,
+            string viewsDirectory) {
+        var match = Regex.Match(maskedContent, @"\s*Layout\s*=\s*""?(?<layout>[\w\s\.]*)""?;");
+        if(!match.Success) {
+            return GetLayoutPathAlias(maskedContent, viewPath, projectDirectory, viewsDirectory);
+        }
+
+        var layout = match.Groups["layout"].Value;
+        if(layout == "null") {
+            return null;
+        }
+
+        layout = Regex.Replace(layout, @"\.cshtml", string.Empty, RegexOptions.IgnoreCase);
+        return string.IsNullOrWhiteSpace(layout) ? null : layout;
+    }
+
+    private static string? GetLayoutPathAlias(
+            string maskedContent,
+            string viewPath,
+            string projectDirectory,
+            string viewsDirectory) {
+        var match = Regex.Match(maskedContent, @"\bLayout\s*=\s*""(?<layout>[^""\r\n]*/[^""\r\n]*)""\s*;");
+        if(!match.Success) {
+            return null;
+        }
+
+        var layout = match.Groups["layout"].Value.Trim();
+        if(layout.IndexOfAny(Path.GetInvalidPathChars()) >= 0) {
+            return null;
+        }
+
+        // Razor resolves "~/" and "/" from the application root and any other path from the folder of the calling view.
+        string layoutPath;
+        if(layout.StartsWith("~/", StringComparison.Ordinal)) {
+            layoutPath = Path.Combine(projectDirectory, layout.Substring(2));
+        } else if(layout.StartsWith("/", StringComparison.Ordinal)) {
+            layoutPath = Path.Combine(projectDirectory, layout.Substring(1));
+        } else {
+            var fullViewPath = Path.IsPathRooted(viewPath) ? viewPath : Path.Combine(projectDirectory, viewPath);
+            layoutPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(fullViewPath)) ?? projectDirectory, layout);
+        }
+
+        if(!TryGetRelativeViewPath(layoutPath.Replace('/', Path.DirectorySeparatorChar), projectDirectory, viewsDirectory,
+            out var relativePath, out _)) {
+            return null;
+        }
+
+        if(relativePath.EndsWith(".cshtml", StringComparison.OrdinalIgnoreCase)) {
+            relativePath = relativePath.Substring(0, relativePath.Length - ".cshtml".Length);
+        }
+
+        var segments = relativePath.Split('/');
+        return segments.Any(segment => segment.Length == 0) ? null : string.Join("_", segments);
+    }
+
     private static string MaskComments(string source) {
         var result = new StringBuilder(source.Length);
         var razorComment = false;
@@ -359,7 +420,15 @@ public sealed partial class CodeFirstRegistryGenerator {
         return result.ToString();
     }
 
-    private sealed class TemplateDefinition(string alias, string name, string fileName, string relativePath, string contentHash, Location location, string content) {
+    private sealed class TemplateDefinition(
+            string alias,
+            string name,
+            string fileName,
+            string relativePath,
+            string contentHash,
+            Location location,
+            string content,
+            string? layoutAlias) {
         public string Alias { get; } = alias;
 
         public string Name { get; } = name;
@@ -373,5 +442,7 @@ public sealed partial class CodeFirstRegistryGenerator {
         public Location Location { get; } = location;
 
         public string Content { get; } = content;
+
+        public string? LayoutAlias { get; } = layoutAlias;
     }
 }
