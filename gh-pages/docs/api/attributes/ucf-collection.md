@@ -5,8 +5,82 @@ title: "UCFCollection"
 
 # UCFCollection
 
-Reference for `UCFCollectionAttribute`.
+`UCFCollectionAttribute` shows the children of a Document Type or Media Type as a collection (list view)
+instead of in the tree. The layout, columns, page size and ordering come from a configuration class that
+derives from `CodeFirstCollectionConfiguration`.
 
-:::note
-This page is being written.
-:::
+## Usage
+
+```csharp
+[AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+public sealed class UCFCollectionAttribute(Type collectionConfiguration) : Attribute
+```
+
+- Targets: classes with [`UCFDocument`](ucf-document.md) or [`UCFMedia`](ucf-media.md).
+- `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
+
+## Constructor
+
+```csharp
+public UCFCollectionAttribute(Type collectionConfiguration)
+```
+
+| Parameter | Description |
+| --------- | ----------- |
+| `collectionConfiguration` | A concrete class deriving from `CodeFirstCollectionConfiguration` with a public parameterless constructor. |
+
+## Properties
+
+| Property | Type | Default | Description |
+| -------- | ---- | ------- | ----------- |
+| `CollectionConfiguration` | `Type` | – | The configuration class, from the constructor. |
+
+## Configuration class
+
+Derive from `CodeFirstCollectionConfiguration`, or from `CodeFirstCollectionConfiguration<T>` to get the
+protected `Alias(item => item.Property)` helper that returns a property alias of `T`. Set the properties in
+the constructor:
+
+| Property | Type | Default | Description |
+| -------- | ---- | ------- | ----------- |
+| `List` | `bool` | `true` | Offer the table layout. |
+| `Grid` | `bool` | `true` | Offer the grid layout. |
+| `ListViewAlias` | `string?` | `null` | A custom collection view alias for the table layout; `null` uses `Umb.CollectionView.Document.Table` or `Umb.CollectionView.Media.Table`. |
+| `PageSize` | `int` | `10` | Items per page. Must be greater than zero. |
+| `OrderBy` | `string` | `"sortOrder"` | The field to order by: `"name"` or the alias of one of the columns. |
+| `OrderDirection` | `string` | `"desc"` | `"asc"` or `"desc"`. |
+| `Columns` | `IReadOnlyList<CodeFirstCollectionColumn>` | Sort, Last edited, Created by | The columns, in order. Aliases must be unique (case-insensitive) and headers non-empty. |
+
+`CodeFirstCollectionColumn(string Alias, string Header, string? NameTemplate = null)` describes a
+column. Use the `CodeFirstCollectionSystemFields` constants for Umbraco's built-in fields (`Name`,
+`ContentTypeAlias`, `CreateDate`, `SortOrder`, `UpdateDate`, `Creator`, `Updater`, `Published`); any
+other alias is a property alias. `IsSystem` tells them apart.
+
+## Behaviour
+
+- **Compile time.** [UCF115](../../analyzers/ucf115.md) reports a type that does not derive from
+  `CodeFirstCollectionConfiguration`. [UCF114](../../analyzers/ucf114.md) reports an abstract type, a
+  missing public parameterless constructor, or the attribute on a type that is not a Document or Media
+  Type.
+- **Runtime validation.** The generated registry calls `CodeFirstCollectionConfiguration.FromType`, which
+  creates the class and returns `CodeFirstCollectionSettings` (the JSON, the layouts, the page size and an
+  `Error`). It requires at least one layout, a positive page size, `asc` or `desc`, a non-blank
+  `ListViewAlias` when set, columns with unique aliases and headers, and an `OrderBy` that is `name` or a
+  column alias. When `Error` is set, the type fails to synchronize with that message.
+- **Synchronization.** Code first creates and owns a collection Data Type (`Umbraco.ListView` with
+  `Umb.PropertyEditorUi.Collection`) named `Code First <Kind> <alias> collection`, with the alias
+  `collection:<Kind>:<alias>` (see `CodeFirstCollectionSettings.GetDataTypeAlias`), and assigns it to the
+  type. If the type already uses a collection that code first does not own, the type fails rather than
+  overwriting it.
+- **Removing.** Removing the attribute detaches the managed collection from the type. A collection set in
+  the backoffice is left alone.
+
+## Diagnostics
+
+- [UCF114](../../analyzers/ucf114.md) Invalid collection configuration
+- [UCF115](../../analyzers/ucf115.md) Invalid collection configuration type
+
+## Example
+
+```csharp snippet="Reference/Models/NewsArchive.cs#collection" title="Models/NewsArchive.cs"
+```

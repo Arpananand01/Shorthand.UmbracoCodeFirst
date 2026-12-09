@@ -5,8 +5,61 @@ title: "UCFMedia"
 
 # UCFMedia
 
-Reference for `UCFMediaAttribute`.
+`UCFMediaAttribute` declares a Media Type. Media Types get no published model; the generator adds a
+nested `PropertyAliases` class with one constant per property, so you can read values with
+`media.Value<T>(DocumentFile.PropertyAliases.Summary)`.
 
-:::note
-This page is being written.
-:::
+## Usage
+
+```csharp
+[AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+public sealed class UCFMediaAttribute : UCFTypeAttribute
+```
+
+- Targets: classes. The class must be `partial`.
+- `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
+- Derives from [`UCFType`](ucf-type.md).
+
+## Constructor
+
+```csharp
+public UCFMediaAttribute(string name)
+```
+
+| Parameter | Description |
+| --------- | ----------- |
+| `name` | The display name of the Media Type. |
+
+## Properties
+
+| Property | Type | Default | Description |
+| -------- | ---- | ------- | ----------- |
+| `Name` | `string` | – | The display name, from the constructor. |
+| `Alias` | `string?` | derived from `Name` | The Media Type alias. |
+| `Icon` | `string?` | `null` | The backoffice icon. |
+| `Variations` | `string?` | `null` | `Invariant`, `Culture`, `Segment` or `CultureAndSegment`. `null` leaves it unchanged. |
+| `AllowAsRoot` | `bool` | `false` | Whether media of this type can be created at the root of the media tree. |
+| `AllowedChildAliases` | `string[]` | `[]` | Aliases of the Media Types allowed as children, in display order. |
+
+## Behaviour
+
+- **Kind.** The definition kind is `MediaType`. Media Types are synchronized with the other content types
+  (compositions first).
+- **Properties.** Properties are ordinary (non-partial) properties, because no model implements them.
+- **Allowed children.** Resolved against Media Types and synchronized on every run. An unknown alias
+  fails the Media Type.
+- **Collections.** A Media Type can carry [`UCFCollection`](ucf-collection.md), for example for folders.
+- **Compositions.** A Media Type can only compose Media Types ([UCF110](../../analyzers/ucf110.md)).
+
+## Diagnostics
+
+- [UCF100](../../analyzers/ucf100.md) Invalid alias
+- [UCF101](../../analyzers/ucf101.md) Duplicate alias
+- [UCF110](../../analyzers/ucf110.md) Incompatible composition type
+- [UCF116](../../analyzers/ucf116.md) Property alias constants conflict
+- [UCF118](../../analyzers/ucf118.md) Cannot generate property aliases
+
+## Example
+
+```csharp snippet="Reference/Models/DocumentFile.cs#media" title="Models/DocumentFile.cs"
+```
