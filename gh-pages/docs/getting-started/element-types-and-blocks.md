@@ -27,8 +27,9 @@ only works with the `WordCount` extension enabled.
 ```csharp snippet="Site/Models/DataTypes/EditorDataTypes.cs#image-picker-data-type" title="Models/DataTypes/EditorDataTypes.cs"
 ```
 
-`MediaPickerSingle` picks one media item and returns `MediaWithCrops`; `MediaPicker` picks several
-and returns `IEnumerable<MediaWithCrops>`. The crop is requested by its alias in the views, so keep
+The site uses `MediaPickerSingle`, which picks one media item and returns `MediaWithCrops`.
+`MediaPicker` returns `IEnumerable<MediaWithCrops>` when its configuration sets `Multiple = true`, and
+`MediaWithCrops` otherwise. The crop is requested by its alias in the views, so keep
 crop aliases stable. `AcceptedMediaTypeKeys` limits the picker to some Media Types.
 
 ```csharp snippet="Site/Models/DataTypes/EditorDataTypes.cs#accent-color-data-type" title="Models/DataTypes/EditorDataTypes.cs"
@@ -61,8 +62,10 @@ The rich text property is a `string` holding the HTML. The other elements are sh
 ```csharp snippet="Site/Models/Elements/Blocks.cs#hero" title="Models/Elements/Blocks.cs"
 ```
 
-Element Types have no templates, root permission, allowed children or collections; those settings
-only exist on `UCFDocument`, so they cannot be set by mistake. They do get published models, just
+Element Types have no templates, root permission or allowed children: those settings exist on
+`UCFDocument` (and root and allowed children on `UCFMedia`), not on `UCFElementType`, so they cannot
+be set by mistake. Collections are a separate attribute, `UCFCollection`, for Document and Media Types;
+[UCF114](../analyzers/ucf114.md) reports it on an Element Type. Element Types do get published models, just
 like Document Types (see [Using the published models](published-models.md)).
 
 ## A Block List for the post body
@@ -149,7 +152,8 @@ and Quote blocks.
   block Data Type. If a referenced element is missing, failed or not owned by Code First, the Data
   Type is reported as failed and its existing block configuration is left as it was.
 - **Grid group and area keys come from aliases.** Umbraco identifies Block Grid groups and areas by
-  key. Code First derives the keys from the Data Type, group and area aliases, so reordering is safe
+  key. Code First derives group keys from the Data Type and group aliases, and area keys from the Data
+  Type alias, the block's Element Type alias and the area alias, so reordering is safe
   but renaming an alias changes the key. Set `Key` on the group or area to keep its identity across a
   rename.
 - **Do not mix typed and raw settings.** The configuration classes also have raw JSON properties

@@ -71,7 +71,10 @@ declaration.
 ### Raw configuration JSON
 
 Some settings have no typed property, and third-party editors have no configuration class at all.
-For those, `ConfigurationJson` takes a JSON object that is merged into the Data Type's configuration:
+For those, `ConfigurationJson` takes a JSON object that is merged into the Data Type's configuration.
+The Reading time Data Type shows the raw form for illustration only: the Integer editor does have
+typed `Min`, `Max` and `Step` settings on `UmbracoEditors.Integer.Configuration`, and in a real site
+you would use them instead.
 
 ```csharp snippet="Site/Models/DataTypes/TextDataTypes.cs#reading-time-data-type" title="Models/DataTypes/TextDataTypes.cs"
 ```
@@ -85,7 +88,10 @@ stores values such as limits (`Min` and `Max` on the Integer editor are written 
 
 For a property editor from a package, pass its schema alias and UI alias as strings instead of an
 `UmbracoEditors` type, with `UCFDataType(name, editorAlias, editorUiAlias)`. Such editors are not
-in the editor catalog, so the analyzers cannot check them. See
+in the built-in editor catalog, so [UCF108](../analyzers/ucf108.md) reports them as unknown editors
+(an error). Suppress it around the declaration with `#pragma warning disable UCF108` once you have
+checked the alias. The property type checks of [UCF109](../analyzers/ucf109.md) do not apply to these
+editors, since the catalog does not know what they return. See
 [Property editors and configuration](../api/property-editors.md) for the catalog and every
 configuration class.
 

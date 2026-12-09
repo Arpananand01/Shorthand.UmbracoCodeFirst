@@ -18,7 +18,8 @@ display name:
 ```
 
 - **`IsDefault`** makes English the default language.
-- **`Name`** sets the display name. Without it, the culture's English name is used ("Swedish").
+- **`Name`** sets the display name. Without it, the culture's English name ("Swedish (Sweden)" for
+  `sv-SE`) is used when the Language is created; it is not updated afterwards.
 - **`FallbackLanguage`** points at another `UCFLanguage` class. When a Swedish value is missing and a
   view asks for a fallback, the English value is used.
 - **`IsMandatory`** (not used here) requires content in the language before a page can be published.

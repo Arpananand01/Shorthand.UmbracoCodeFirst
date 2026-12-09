@@ -54,8 +54,9 @@ Document Types and everything else are created or updated, but nothing is delete
 13. [The backoffice page and cleanup](backoffice-and-cleanup.md).
 14. [Going to production](production.md).
 
-The complete example site is in the repository under `gh-pages/samples/Site`. Every code block in
-this guide is taken from it, and it is compiled with the source generator and analyzers on every
-build, so the code you see is code that builds.
+The complete example site is in the repository under `gh-pages/samples/Site`. Every declaration and
+view of the example site shown in this guide is taken from it, and it is compiled with the source
+generator and analyzers on every build, so that code is code that builds. Generated code listings and
+a few configuration fragments are written inline.
 
 Next: [Installation](installation.md).

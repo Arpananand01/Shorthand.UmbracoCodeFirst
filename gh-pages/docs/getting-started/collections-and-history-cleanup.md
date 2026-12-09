@@ -31,7 +31,7 @@ the constructor:
 - **`ListViewAlias`** (not used here) selects a custom collection view registered by a backoffice
   extension instead of Umbraco's table.
 
-Without any settings, a collection shows both layouts, 10 items per page, sorted by sort order, with
+Without any settings, a collection shows both layouts, 10 items per page, sorted by sort order (descending), with
 the Sort, Last edited and Created by columns.
 
 ## A collection for photo albums
@@ -77,7 +77,8 @@ In **Settings > Document Types > Blog Post**, the **History cleanup** settings s
 - **The collection owns a Data Type.** Each type with `UCFCollection` gets a collection Data Type of
   its own, created and owned by Code First, even when several types share the configuration class.
 - **Existing collections are not replaced.** If the Document Type already has a collection that was
-  set up in the backoffice, synchronization reports a conflict instead of replacing it. Removing
+  set up in the backoffice, synchronization leaves it unchanged and the definition fails with
+  the message "already has a manually managed collection". Removing
   `UCFCollection` detaches the code-first collection and leaves its Data Type in place.
 - **Configuration errors are reported when synchronizing.** An `OrderBy` that is not a column, or an
   `Alias()` expression that does not select a code-first property, is shown as a failure on the Code
@@ -86,7 +87,7 @@ In **Settings > Document Types > Blog Post**, the **History cleanup** settings s
 - **With or without `UCFHistoryCleanup`.** Without the attribute, synchronization leaves the Document
   Type's history cleanup alone, so it can be managed in the backoffice. With it, code owns all three
   values, and an empty `[UCFHistoryCleanup]` resets the type to the global settings.
-  [UCF131](../analyzers/ucf131.md) warns about the attribute on types other than Document Types, day
+  [UCF131](../analyzers/ucf131.md) warns about the attribute on types other than Document Types and Element Types, day
   values combined with `PreventCleanup`, and negative days.
 
 See [`UCFCollection`](../api/attributes/ucf-collection.md) and

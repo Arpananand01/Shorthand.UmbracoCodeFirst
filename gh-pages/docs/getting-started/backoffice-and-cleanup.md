@@ -23,8 +23,10 @@ highlighted.
 types, Templates, Languages and Webhooks. A tab is only shown when the site declares something of that
 kind. When something failed, the page opens on the first tab with a failure.
 
-Each row shows the name, alias, folder, number of properties and the synchronization status, with a
-message for skipped and failed items. The statuses are:
+Each row shows the name and the synchronization status, with a message for skipped and failed items.
+The other columns depend on the kind: the content-type tabs show the alias, number of properties and
+folder; the Data types tab shows the editor and folder; the Languages tab shows the ISO code and
+whether the Language is the default, is mandatory and which Language it falls back to. The statuses are:
 
 | Status | Meaning |
 | ------ | ------- |
@@ -40,8 +42,9 @@ allowed children, collection and history cleanup, the compositions, and every pr
 Data Type, tab or group, mandatory setting and validation. Member Type properties also show the
 sensitive data and member access settings.
 
-**Row actions** open the item in its Umbraco workspace, and **View generated code** shows the C#
-the generator wrote for it next to your original declaration, in a read-only viewer.
+**Row actions** open the item in its Umbraco workspace, and **View generated code** opens a
+read-only dialog with the C# the generator wrote for it. Its **File** list switches between the
+generated files and your original declaration.
 
 ![The generated code viewer for the Blog Post](/img/screenshots/code-first-generated-code.png)
 
@@ -60,7 +63,7 @@ Quote block now has an **Attribution** property, and the old **Author** property
 with its content, because removing it from code does not remove it from Umbraco.
 
 To remove it, select **Clean up obsolete items** on the Code First page. A preview lists every
-candidate with its kind, name, alias and parent:
+candidate with its kind, name, alias and parent.
 
 Select **Cancel** to leave everything as it is, or **Proceed with cleanup** to delete the listed
 items. The result says how many were removed and lists anything Umbraco refused to delete, for
