@@ -61,7 +61,8 @@ public sealed record CodeFirstDefinition(
     string? TemplateContentHash = null,
     string? TemplateViewPath = null,
     CodeFirstLanguageSettings? Language = null,
-    CodeFirstWebhookSettings? Webhook = null);
+    CodeFirstWebhookSettings? Webhook = null,
+    string? TemplateLayoutAlias = null);
 ```
 
 `CodeFirstDefinitionKind` is `DataType`, `DocumentType` (also Element Types, with `IsElement` set in the
@@ -72,7 +73,7 @@ the kind:
 | ---- | ------------ |
 | `DataType` | `EditorAlias`, `EditorUiAlias`, `ConfigurationJson` or `EditorConfiguration`, `FolderPath` |
 | `DocumentType`, `MediaType`, `MemberType` | `Properties`, `Settings`, `Groups`, `CompositionAliases`, `FolderPath` |
-| `Template` | `TemplateContentHash`, `TemplateViewPath` (the alias is derived from the view path) |
+| `Template` | `TemplateContentHash`, `TemplateViewPath` (the alias is derived from the view path), `TemplateLayoutAlias` (the master template alias read from the view's `Layout`, used to synchronize masters first) |
 | `Language` | `Language`; `Alias` is the ISO code |
 | `Webhook` | `Webhook` |
 

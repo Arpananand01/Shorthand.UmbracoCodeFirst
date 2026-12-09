@@ -45,7 +45,7 @@ Namespace `Shorthand.UmbracoCodeFirst.Contracts`, in the `Shorthand.UmbracoCodeF
 `CodeFirstSynchronizer` (namespace `Shorthand.UmbracoCodeFirst.Synchronization`) is the default
 `ICodeFirstSynchronizer` logic: it takes the registry, the definition store, the report store, a
 `TimeProvider` and a logger. It fails duplicate aliases, orders the definitions (Languages with fallbacks
-first, Templates, Data Types, content types with compositions first, Webhooks), applies them one by one,
+first, Templates with master templates first, Data Types, content types with compositions first, Webhooks), applies them one by one,
 then configures the deferred block Data Types, and stores the report. It does not coordinate between
 instances; resolve `ICodeFirstSynchronizer` to get that.
 

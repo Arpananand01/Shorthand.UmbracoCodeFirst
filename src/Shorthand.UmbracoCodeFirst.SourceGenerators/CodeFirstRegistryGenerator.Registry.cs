@@ -151,7 +151,8 @@ public sealed partial class CodeFirstRegistryGenerator {
             .Argument("EditorAlias", "null")
             .Argument("Properties", "[]")
             .Argument("TemplateContentHash", SymbolDisplay.FormatLiteral(template.ContentHash, true))
-            .Argument("TemplateViewPath", SymbolDisplay.FormatLiteral(template.RelativePath, true));
+            .Argument("TemplateViewPath", SymbolDisplay.FormatLiteral(template.RelativePath, true))
+            .OptionalArgument("TemplateLayoutAlias", FormatNullableLiteral(template.LayoutAlias));
         return new RegistryEntry("Template", template.Alias, $"View: {SymbolDisplay.FormatLiteral(template.RelativePath, true)}", call);
     }
 

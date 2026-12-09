@@ -109,7 +109,8 @@ public sealed record CodeFirstDefinition(
     string? TemplateContentHash = null,
     string? TemplateViewPath = null,
     CodeFirstLanguageSettings? Language = null,
-    CodeFirstWebhookSettings? Webhook = null) {
+    CodeFirstWebhookSettings? Webhook = null,
+    string? TemplateLayoutAlias = null) {
     public string? EffectiveConfigurationJson =>
         EditorConfiguration?.Json ?? ConfigurationJson;
 

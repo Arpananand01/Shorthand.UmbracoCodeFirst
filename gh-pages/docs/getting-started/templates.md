@@ -38,7 +38,8 @@ Each page template sets `Layout` to the master template's file name:
 Umbraco reads the master template from the `Layout` line when the Template is synchronized, so
 **Base Layout** shows as the master template of **Blog Post** in the backoffice. There is no attribute
 setting for it. Removing the line, or setting `Layout = null`, clears the master template on the next
-synchronization. The model and the Swedish title at the end are explained in the next steps. The
+synchronization. A master template is synchronized before the templates that use it, whatever their
+names. The model and the Swedish title at the end are explained in the next steps. The
 Start Page and the Blog have templates of their own,
 `Views/StartPage.cshtml` and `Views/BlogIndex.cshtml`, which are shown on the
 [next page](published-models.md) together with the models they render.
@@ -96,14 +97,6 @@ and **Start Page** below it, and **Blog RSS feed** at the root. On the **Code Fi
 Open a published blog post on the front end: it renders with the base layout.
 
 ## Gotchas
-
-:::warning
-Templates are synchronized in alphabetical (ordinal) order of their aliases, and Umbraco refuses to
-save a Template whose master template does not exist yet. On the first run, a template that sorts
-before its master fails, and so does every Document Type that uses it; the next restart fixes it.
-This site avoids it by naming the master **BaseLayout**, which sorts before **BlogIndex**,
-**BlogPost** and **StartPage**. Upper-case letters sort before lower-case letters.
-:::
 
 - **Master templates and folders.** Umbraco takes the master template's alias from the file name in
   `Layout`, so write just the file name (`"BaseLayout.cshtml"`), not a path. Razor, on the other

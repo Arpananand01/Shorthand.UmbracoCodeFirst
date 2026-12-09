@@ -165,7 +165,8 @@ public sealed partial class CodeFirstRegistryGenerator {
 
             using var sha256 = SHA256.Create();
             var contentHash = Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(text.ToString())));
-            definitions.Add(new TemplateDefinition(alias, literal.Token.ValueText, relativePath, relativePath, contentHash, location, text.ToString()));
+            definitions.Add(new TemplateDefinition(alias, literal.Token.ValueText, relativePath, relativePath, contentHash, location,
+                text.ToString(), GetLayoutAlias(masked)));
         }
 
         var duplicates = definitions.GroupBy(definition => definition.Alias, StringComparer.OrdinalIgnoreCase)
@@ -335,6 +336,22 @@ public sealed partial class CodeFirstRegistryGenerator {
         }
     }
 
+    // Mirrors Umbraco's TemplateContentParserService so the layout resolves to the same master template alias.
+    private static string? GetLayoutAlias(string maskedContent) {
+        var match = Regex.Match(maskedContent, @"\s*Layout\s*=\s*""?(?<layout>[\w\s\.]*)""?;");
+        if(!match.Success) {
+            return null;
+        }
+
+        var layout = match.Groups["layout"].Value;
+        if(layout == "null") {
+            return null;
+        }
+
+        layout = Regex.Replace(layout, @"\.cshtml", string.Empty, RegexOptions.IgnoreCase);
+        return string.IsNullOrWhiteSpace(layout) ? null : layout;
+    }
+
     private static string MaskComments(string source) {
         var result = new StringBuilder(source.Length);
         var razorComment = false;
@@ -359,7 +376,15 @@ public sealed partial class CodeFirstRegistryGenerator {
         return result.ToString();
     }
 
-    private sealed class TemplateDefinition(string alias, string name, string fileName, string relativePath, string contentHash, Location location, string content) {
+    private sealed class TemplateDefinition(
+            string alias,
+            string name,
+            string fileName,
+            string relativePath,
+            string contentHash,
+            Location location,
+            string content,
+            string? layoutAlias) {
         public string Alias { get; } = alias;
 
         public string Name { get; } = name;
@@ -373,5 +398,7 @@ public sealed partial class CodeFirstRegistryGenerator {
         public Location Location { get; } = location;
 
         public string Content { get; } = content;
+
+        public string? LayoutAlias { get; } = layoutAlias;
     }
 }

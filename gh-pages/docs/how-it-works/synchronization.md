@@ -60,7 +60,8 @@ compositions, a Webhook needs the types it filters on. The synchronizer therefor
 order:
 
 1. **Languages**, each after its fallback language, otherwise by ISO code.
-2. **Templates**, by alias.
+2. **Templates**, each after its master template (the view's `Layout`), otherwise by alias. Umbraco
+   refuses to save a Template whose master template does not exist yet.
 3. **Data Types**, by alias.
 4. **Document, Element, Media and Member Types**, depth first: before a type, its compositions and its
    allowed child types are applied, so both exist when the type references them. Ties are broken by

@@ -30,6 +30,53 @@ public class TemplateGeneratorTests {
         result.Diagnostics.ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData("Layout = \"BaseLayout.cshtml\";", "BaseLayout")]
+    [InlineData("Layout = \"BaseLayout\";", "BaseLayout")]
+    [InlineData("Layout=\"Shared.Master.CSHTML\";", "Shared.Master")]
+    public void GenerateRegistry_ViewWithLayout_EmitsTemplateLayoutAlias(string layout, string expected) {
+        // Arrange
+        var view = new InMemoryAdditionalText(
+            Path.Combine("site", "Views", "article.cshtml"),
+            $$"""
+            @attribute [UCFTemplate("Article")]
+            @{
+                {{layout}}
+            }
+            """);
+
+        // Act
+        var result = RunGenerator(view);
+
+        // Assert
+        var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
+        registry.ShouldContain($"TemplateLayoutAlias: \"{expected}\"");
+        result.Diagnostics.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Layout = null;")]
+    [InlineData("@* Layout = \"BaseLayout.cshtml\"; *@")]
+    [InlineData("<!-- Layout = \"BaseLayout.cshtml\"; -->")]
+    public void GenerateRegistry_ViewWithoutEffectiveLayout_OmitsTemplateLayoutAlias(string layout) {
+        // Arrange
+        var view = new InMemoryAdditionalText(
+            Path.Combine("site", "Views", "article.cshtml"),
+            $$"""
+            @attribute [UCFTemplate("Article")]
+            {{layout}}
+            """);
+
+        // Act
+        var result = RunGenerator(view);
+
+        // Assert
+        var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
+        registry.ShouldContain("Alias: \"article\"");
+        registry.ShouldNotContain("TemplateLayoutAlias");
+        result.Diagnostics.ShouldBeEmpty();
+    }
+
     [Fact]
     public void GenerateRegistry_NestedMarkedView_EmitsHierarchicalAlias() {
         // Arrange

@@ -276,6 +276,57 @@ public class TemplateIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     }
 
     [Fact]
+    public async Task Templates_ChildSortsBeforeItsLayout_CreatesBothInOneSynchronization_Async() {
+        // Arrange
+        if(!fixture.IsEnabled) {
+            throw SkipException.ForSkip("Umbraco integration tests are disabled.");
+        }
+
+        using var scope = fixture.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var views = services.GetRequiredService<FileSystems>().MvcViewsFileSystem.ShouldNotBeNull();
+        var templates = services.GetRequiredService<ITemplateService>();
+        var suffix = Guid.NewGuid().ToString("N");
+        var childAlias = "ucfAChild" + suffix;
+        var layoutAlias = "ucfZLayout" + suffix;
+        var childPath = childAlias + ".cshtml";
+        var layoutPath = layoutAlias + ".cshtml";
+        using(var stream = new MemoryStream(Encoding.UTF8.GetBytes(
+            $"@attribute [Shorthand.UmbracoCodeFirst.Attributes.UCFTemplate(\"Child\")]\n@{{ Layout = \"{layoutAlias}.cshtml\"; }}\n<h1>Child</h1>"))) {
+            views.AddFile(childPath, stream, false);
+        }
+
+        using(var stream = new MemoryStream(Encoding.UTF8.GetBytes(
+            "@attribute [Shorthand.UmbracoCodeFirst.Attributes.UCFTemplate(\"Layout\")]\n@RenderBody()"))) {
+            views.AddFile(layoutPath, stream, false);
+        }
+
+        try {
+            var registry = new TestRegistry([
+                new(CodeFirstDefinitionKind.Template, childAlias, "Child", null, [], TemplateViewPath: childPath,
+                    TemplateLayoutAlias: layoutAlias),
+                new(CodeFirstDefinitionKind.Template, layoutAlias, "Layout", null, [], TemplateViewPath: layoutPath),
+            ]);
+            var synchronizer = new CodeFirstSynchronizer(
+                registry, services.GetRequiredService<ICodeFirstDefinitionStore>(), new SynchronizationReportStore(),
+                TimeProvider.System, NullLogger<CodeFirstSynchronizer>.Instance);
+
+            // Act
+            var report = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+
+            // Assert
+            report.FailedCount.ShouldBe(0);
+            report.Items.Select(item => item.Alias).ShouldBe([layoutAlias, childAlias]);
+            report.Items.ShouldAllBe(item => item.Status == SynchronizationStatus.Created);
+            (await templates.GetAsync(layoutAlias)).ShouldNotBeNull();
+            (await templates.GetAsync(childAlias)).ShouldNotBeNull().LayoutTemplateAlias.ShouldBe(layoutAlias);
+        } finally {
+            views.DeleteFile(childPath);
+            views.DeleteFile(layoutPath);
+        }
+    }
+
+    [Fact]
     public async Task Templates_MissingView_FailsWithoutCreatingTemplate_Async() {
         // Arrange
         if(!fixture.IsEnabled) {
