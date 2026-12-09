@@ -71,9 +71,9 @@ the error is hidden.
 
 ## Help links
 
-Analyzer diagnostics carry a help link: click the id in the Visual Studio Error List, or the link in the
-VS Code or Rider tooltip, to open the documentation for the rule. Source generator diagnostics have no
-help link; look them up in the table below.
+Every diagnostic, from the analyzers and the source generator alike, carries a help link to its page on
+this site: click the id in the Visual Studio Error List, or the link in the VS Code or Rider tooltip, to
+open the documentation for the rule.
 
 ## Diagnostics
 
