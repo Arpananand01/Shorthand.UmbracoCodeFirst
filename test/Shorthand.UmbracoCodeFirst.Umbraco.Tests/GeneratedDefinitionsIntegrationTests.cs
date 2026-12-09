@@ -1252,6 +1252,39 @@ public class GeneratedDefinitionsIntegrationTests(UmbracoIntegrationFixture fixt
     }
 
     [Fact]
+    public async Task ApplyAsync_OwnedTypeWithoutDeclaredIcon_ClearsIconSetInBackoffice_Async() {
+        // Arrange
+        if(!fixture.IsEnabled) {
+            throw SkipException.ForSkip("Umbraco integration tests are disabled.");
+        }
+
+        using var scope = fixture.Services.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<ICodeFirstDefinitionStore>();
+        var contentTypeService = scope.ServiceProvider.GetRequiredService<IContentTypeService>();
+        var token = TestContext.Current.CancellationToken;
+        var definition = new CodeFirstDefinition(
+            CodeFirstDefinitionKind.DocumentType,
+            "integrationIconlessPage",
+            "Iconless Page",
+            null,
+            [],
+            Settings: new CodeFirstTypeSettings(Icon: "icon-document"));
+        (await store.ApplyAsync(definition, token)).Status.ShouldBe(SynchronizationStatus.Created);
+        var manual = contentTypeService.Get(definition.Alias).ShouldNotBeNull();
+        manual.Icon = "icon-bug";
+        (await contentTypeService.UpdateAsync(manual, Constants.Security.SuperUserKey)).Success.ShouldBeTrue();
+
+        // Act
+        var result = await store.ApplyAsync(
+            definition with { Settings = new CodeFirstTypeSettings() },
+            token);
+
+        // Assert
+        result.Status.ShouldBe(SynchronizationStatus.Updated);
+        contentTypeService.Get(definition.Alias).ShouldNotBeNull().Icon.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task SynchronizeAsync_PreservesUnownedContentTypeWithConflictingAlias_Async() {
         // Arrange
         if(!fixture.IsEnabled) {

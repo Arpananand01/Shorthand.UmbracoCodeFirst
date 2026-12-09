@@ -48,6 +48,7 @@ protected UCFTypeAttribute(string name)
 - **Icon.** Use the generated [`UmbracoIcons`](../generated-constants.md#umbracoicons) constants to avoid
   typos. A custom icon string is passed to Umbraco as is. The icon is code-first owned like the other
   type settings: leaving `Icon` unset clears an icon chosen in the backoffice on every synchronization.
+  The type is then saved with no icon at all (`null`); Umbraco does not fill in a default.
 - **Variations.** Parsed case-insensitively; `Nothing` is accepted as a synonym for `Invariant`. An
   invalid value is [UCF126](../../analyzers/ucf126.md). A property can only vary in ways its type allows
   ([UCF127](../../analyzers/ucf127.md)). Because `null` means "leave as is", you can let editors set
