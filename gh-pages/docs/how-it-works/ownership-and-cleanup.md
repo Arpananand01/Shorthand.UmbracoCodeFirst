@@ -19,7 +19,7 @@ deployments, and it is tied to the Umbraco key of the definition, not just to it
 | Definition | Ownership record |
 | ---------- | ---------------- |
 | Data Type | A `shorthand.umbraco-codefirst` entry in the Data Type's configuration data, holding the code-first alias. Collection list views also get `shorthand.umbraco-codefirst.collection`. |
-| Document, Element, Media and Member Type | A key/value entry `shorthand.umbraco-codefirst:content-type:<alias>` holding the type's key, its alias and the compositions Code First added. |
+| Document, Element, Media and Member Type | A key/value entry `shorthand.umbraco-codefirst:content-type:<alias>` holding the type's key, its alias and the compositions declared in code (including ones no longer declared that cleanup has not removed yet). |
 | Template | A key/value entry `shorthand.umbraco-codefirst:template:<alias>` holding the template's key. |
 | Language | A key/value entry `shorthand.umbraco-codefirst:language:<iso code>` holding the language's id. |
 | Webhook | A key/value entry `shorthand.umbraco-codefirst:webhook:<alias>` holding the webhook's key. |
@@ -66,7 +66,7 @@ left alone. For an owned Document Type, for example:
 | A declared property deleted | Created again (empty). |
 | A property, tab or group added | Kept. |
 | `Variations`, default template, history cleanup, when not declared | Kept. |
-| A composition added | Kept, and never removed by cleanup. |
+| A composition added | Kept. Cleanup never removes it, unless it is later declared in code and then removed from the declaration. |
 | Data Type configuration keys that are not declared | Kept. |
 
 [Synchronization](synchronization.md#what-is-applied) lists exactly what is applied for each kind.
@@ -121,7 +121,7 @@ Cleanup is not reversible.
 | `DocumentType`, `MediaType`, `MemberType` | An owned type (Element Types included) whose alias is no longer declared. |
 | `Property` | A property directly on an owned, still declared type that the declaration does not have. |
 | `Group`, `Tab` | A group or tab directly on an owned, still declared type that is not declared, has no nested groups and contains only obsolete properties. |
-| `Composition` | A composition that Code First added to an owned type and that is no longer declared. |
+| `Composition` | A composition that was declared in code on an owned type and is no longer declared. |
 | `Webhook` | An owned Webhook whose alias is no longer declared. |
 
 Compositions, properties, groups and tabs are removed first, then types, Data Types and Webhooks, so a
@@ -139,7 +139,7 @@ Migrate content you want to keep before you confirm.
 ### What it never removes
 
 - Definitions without an ownership record: anything created in the backoffice or by other tools.
-- Compositions that were not added by Code First, and properties, groups and tabs that come from a
+- Compositions that were never declared in code, and properties, groups and tabs that come from a
   composition.
 - Groups and tabs that still contain declared properties or nested groups.
 - Templates and their views, and Languages. Delete these in the backoffice when they are no longer

@@ -22,7 +22,7 @@ The header summarizes the latest synchronization:
 - **Overall status:** "Synchronization completed", "Synchronization completed with failures" or "No
   synchronization report available" (before the first run has finished, or when startup
   synchronization is disabled and nothing has called the synchronizer).
-- **Last synchronized:** when the latest run completed.
+- **Last synchronized:** when the latest run completed. Shown only once a report exists.
 - **A synchronization error**, when the run could not start at all, for example a coordination failure
   or a call from inside an Umbraco scope.
 - **Counters:** generated definitions in total and per kind (Data Types, Document Types, Element Types,
@@ -61,12 +61,12 @@ Webhook URLs and header values come from configuration and are never shown.
 Rows on the Document, Element, Media and Member Type tabs expand when you click them (or press Enter or
 Space). The expanded row shows what the declaration contains:
 
-- **Settings:** icon, allowed as root, allowed in library, variations, collection layouts and page size,
-  history cleanup, default and allowed templates, allowed children and compositions.
-- **Layout:** the tabs and groups with their sort order.
-- **Properties:** name, alias, Data Type, the tab or group, and validation (mandatory, regular expression,
-  messages), plus the variation and, for Member Types, the sensitive data, member can edit and member
-  can view settings.
+- **Settings:** the type's description, icon, allowed as root, allowed in library, variations,
+  collection layouts and page size, history cleanup, default and allowed templates, allowed children and
+  compositions, and the layout: the tabs and groups with their names and aliases.
+- **Properties:** name and description, alias, Data Type, the tab and group, and validation (mandatory,
+  regular expression, messages), plus the variation and, for Member Types, the sensitive data, member
+  can edit and member can view settings.
 
 This is the declared state from the registry, not a read-back from Umbraco. Use **Open in Umbraco** to
 see the stored definition.
@@ -97,7 +97,10 @@ all of these hold:
 
 - the project that contains the registry was built in **Debug** (in a separate models project, it is
   that project's configuration that counts),
-- the site runs in the **Development** environment.
+- the site runs in the **Development** environment,
+- the registry in use is the generated `GeneratedCodeFirstDefinitionRegistry`, not a custom
+  `ICodeFirstDefinitionRegistry` registered in its place,
+- the catalog has at least one file for the definition.
 
 Otherwise the action is not shown and the endpoint returns `404 Not Found`. The endpoint also requires
 access to the Settings section, which every user who can open the page has.

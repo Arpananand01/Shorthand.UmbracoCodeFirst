@@ -67,9 +67,10 @@ order:
    alias.
 5. **Webhooks**, by alias.
 
-Block editor Data Types are the exception to "Data Types before content types", because a block list
-or grid refers to Element Types and an Element Type can have a property that uses the block Data Type.
-They are applied in two steps:
+Block editor Data Types that reference Element Types are the exception to "Data Types before content
+types", because a block list or grid refers to Element Types and an Element Type can have a property
+that uses the block Data Type. They are applied in two steps (a block Data Type without any Element
+Type references is applied directly in the Data Type step):
 
 1. In the Data Type step, a new block Data Type is created with an empty configuration, so Element
    Types can use it. An existing one is left as it is.
@@ -92,7 +93,8 @@ Every definition in the registry gets exactly one result:
 | `Failed` | An error occurred. The message is the exception message. Other definitions still run. |
 
 `Updated` is only reported when a value actually changed; a definition is not saved just because
-synchronization ran. What "owned" means is described in [Ownership and cleanup](ownership-and-cleanup.md).
+synchronization ran. A Language that existed without being owned and is adopted in this run is also
+reported as `Updated` or `Unchanged`, depending on whether anything was saved; it is owned from then on. What "owned" means is described in [Ownership and cleanup](ownership-and-cleanup.md).
 
 ## What is applied
 
@@ -187,7 +189,7 @@ and change the Data Type manually. Even with the same storage type, values are n
 | | |
 | - | - |
 | Found by | The key recorded when Code First created it. |
-| Created with | Name, description, events, content types, and URL, headers and enabled state from configuration. |
+| Created with | Name, description, events, content types and the declared enabled state, plus URL and headers from configuration. Configuration can also override the enabled state. |
 | Updated | Everything above. Configured headers replace the webhook's headers. |
 | Existing, not owned | Never adopted: a webhook created in the backoffice is a different webhook. |
 
@@ -251,12 +253,13 @@ instance:
 
 Restart the application after changing this setting. With coordination enabled:
 
-- Each instance registers itself with a fingerprint of its definitions (a SHA-256 hash of the registry,
-  including the template content hashes) in Umbraco's key/value store under
+- When an instance first synchronizes, it registers itself with a fingerprint of its definitions (a
+  SHA-256 hash of the registry, including the template content hashes) in Umbraco's key/value store under
   `shorthand.umbraco-codefirst:synchronization-coordination`. The state is updated in short
   transactions under Umbraco's key/value write lock; the synchronization itself uses normal scopes.
 - Only one instance synchronizes at a time. Others wait, checking every second, for up to two minutes,
-  and then fail with "Timed out waiting for another code-first synchronization."
+  and then fail with "Timed out waiting for another code-first synchronization. A stopped instance may
+  require recovery."
 - Instances with the same fingerprint synchronize one after the other. An instance with **different**
   definitions fails without writing while another registered instance exists, so an old and a new
   version never fight over the definitions. Drain old instances before starting the new version, and

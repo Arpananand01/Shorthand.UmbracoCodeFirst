@@ -115,11 +115,12 @@ Generated C# names come from your C# names, not from aliases, so they follow nor
 - **Culture accessors** are `Get` plus the property name (`GetRecipeTitle`).
 - **`UmbracoTemplates`** uses the path segments: each folder becomes a nested static class and each view
   a constant. The first character of a segment is uppercased and the rest is kept, so `recipe.cshtml`
-  becomes `Recipe`. Two adjustments avoid invalid C#: a root constant that would be called
+  becomes `Recipe`. Two adjustments avoid invalid C#: a segment that would be called
   `UmbracoTemplates` is named `TemplateUmbracoTemplates`, and a member with the same name as its
   enclosing class is prefixed with `Template` (`Recipe/Recipe.cshtml` becomes
-  `UmbracoTemplates.Recipe.TemplateRecipe`). Segments that still collide, such as `recipe.cshtml` and
-  `Recipe.cshtml`, report [UCF122](../analyzers/ucf122.md).
+  `UmbracoTemplates.Recipe.TemplateRecipe`). Segments that still collide as C# identifiers, such as the
+  view `Recipe.cshtml` and the folder `recipe/` (both become `Recipe`), report
+  [UCF122](../analyzers/ucf122.md).
 
 ## Derived keys
 
