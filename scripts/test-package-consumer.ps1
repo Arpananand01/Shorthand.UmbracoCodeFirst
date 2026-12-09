@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Force -Path $feed | Out-Null
 try {
     foreach ($name in $packages) {
         $project = Join-Path $root "src\$name\$name.csproj"
-        dotnet pack $project --configuration Release --no-restore --output $feed "-p:PackageVersion=$version"
+        dotnet pack $project --configuration Release --no-restore --output $feed "-p:PackageVersion=$version" '-p:StampBackofficeClientManifestVersion=true'
         if ($LASTEXITCODE -ne 0) { throw "Packing $name failed with exit code $LASTEXITCODE." }
     }
 

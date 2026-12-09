@@ -84,8 +84,11 @@ The client is built separately from `dotnet build`; MSBuild only packs whatever 
 manifest version to the bundle URL (`?umb__rnd=<version>`) as its cache buster, and the entry file
 `shorthand-umbraco-code-first-backoffice.js` has no content hash, so the
 `StampBackofficeClientManifestVersion` target in the Backoffice project writes the package version
-(for example `19.0.0-alpha-123` in CI) into the built `wwwroot` copy on every build, publish and pack.
-Browsers then load the new client after a package upgrade. The chunks the entry imports already have
+(for example `19.0.0-alpha-123` in CI) into the built `wwwroot` copy. Browsers then load the new
+client after a package upgrade. The target only runs when `-p:StampBackofficeClientManifestVersion=true`
+is passed, which the CI pack step and `scripts/test-package-consumer.ps1` do; ordinary builds leave the
+manifest at `0.0.0`, so a version bump never shows up as a local change. To pack by hand, pass the
+property as well. The chunks the entry imports already have
 content hashes.
 
 The sample site's blog collection view lives separately in
