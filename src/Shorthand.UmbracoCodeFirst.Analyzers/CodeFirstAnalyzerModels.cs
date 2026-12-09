@@ -66,6 +66,9 @@ internal sealed class EditorPropertyOccurrence(IPropertySymbol property, string 
 }
 
 internal enum AliasScope {
+    // Document, Element, Media and Member Types share one alias namespace in Umbraco.
     Global,
+    // Data Types have their own alias namespace, separate from content types.
+    DataType,
     ContainingType,
 }

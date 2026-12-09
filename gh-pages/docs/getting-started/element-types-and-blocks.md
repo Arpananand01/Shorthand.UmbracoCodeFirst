@@ -158,9 +158,10 @@ and Quote blocks.
   rename.
 - **Do not mix typed and raw settings.** The configuration classes also have raw JSON properties
   such as `Blocks`; setting both `Blocks` and `BlockTypes` fails synchronization.
-- **Aliases are global.** The Data Type is called "Hero block" because a Data Type named "Hero" would
-  derive the alias `hero`, which the Hero Element Type already uses. [UCF101](../analyzers/ucf101.md)
-  reports such collisions.
+- **Content type aliases are shared.** Document Types, Element Types, Media Types and Member Types
+  share one set of aliases, so an Element Type cannot reuse a Document Type's alias;
+  [UCF101](../analyzers/ucf101.md) reports such collisions. Data Types have aliases of their own, which
+  is why the Hero Data Type and the Hero Element Type can both use `hero`.
 - **Rich text is a `string`.** The analyzer expects the type the editor catalog documents;
   [UCF109](../analyzers/ucf109.md) warns about other types.
 

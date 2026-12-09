@@ -67,13 +67,13 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
     }
 
     [Fact]
-    public async Task DuplicateDefinitionAliases_ReportsDiagnosticAsync() {
+    public async Task DocumentAndDataTypeWithSameAlias_DoesNotReportDiagnosticAsync() {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
                 [UCFDocument("Product", Alias = "product")]
                 public partial class Product;
-                [[|UCFDataType("Product editor", "text", Alias = "product")|]]
+                [UCFDataType("Product editor", "text", Alias = "product")]
                 public partial class ProductEditor;
                 """);
 
@@ -83,14 +83,30 @@ public class DuplicateAliasAnalyzerTests : AnalyzerTestBase {
     }
 
     [Fact]
-    public async Task DuplicateDerivedDefinitionAliases_ReportsDiagnosticAsync() {
+    public async Task DocumentAndDataTypeWithSameDerivedAlias_DoesNotReportDiagnosticAsync() {
         // Arrange
         var source = Source("""
                 using Shorthand.UmbracoCodeFirst.Attributes;
                 [UCFDocument("Product Page")]
                 public partial class Product;
-                [[|UCFDataType("Product Page", "text")|]]
+                [UCFDataType("Product Page", "text")]
                 public partial class ProductEditor;
+                """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(
+            source);
+    }
+
+    [Fact]
+    public async Task DocumentAndMediaTypeWithSameAlias_ReportsDiagnosticAsync() {
+        // Arrange
+        var source = Source("""
+                using Shorthand.UmbracoCodeFirst.Attributes;
+                [UCFDocument("Product", Alias = "product")]
+                public partial class Product;
+                [[|UCFMedia("Product image", Alias = "product")|]]
+                public partial class ProductImage;
                 """);
 
         // Act & Assert
