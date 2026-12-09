@@ -125,8 +125,9 @@ not "reset it".
 
 The physical view is the source: synchronization reads it, it does not create one. Deploy the `.cshtml`
 files even when views are precompiled. Umbraco sets a Template's master template from the view's
-`Layout`. For root-level views, Umbraco's template service may write the file back outside production
-mode (it can add a UTF-8 byte order mark); nested views are never written.
+`Layout`. Synchronization never writes the view back: the file keeps its exact bytes, including its
+encoding and final newline. Only an edit of a Template's content in the backoffice writes the view,
+and only when the content differs.
 
 ### Data Types
 

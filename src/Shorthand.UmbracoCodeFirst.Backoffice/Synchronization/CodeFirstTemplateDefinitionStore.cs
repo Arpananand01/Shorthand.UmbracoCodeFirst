@@ -69,22 +69,16 @@ internal sealed class CodeFirstTemplateDefinitionStore(
         var contentHash = Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(content)));
         var contentHashKey = ownershipKey + ":content-hash";
         if(existing is null) {
-            ITemplate created = mapped
-                ? new CodeFirstNewTemplate(shortStringHelper, definition.Name, definition.Alias) {
-                    Key = Guid.NewGuid(),
-                    Content = content,
-                }
-                : new Template(shortStringHelper, definition.Name, definition.Alias) {
-                    Key = Guid.NewGuid(),
-                    Content = content,
-                };
+            // Marked as new so the view helper reads the existing view instead of letting Umbraco rewrite it.
+            var created = new CodeFirstNewTemplate(shortStringHelper, definition.Name, definition.Alias) {
+                Key = Guid.NewGuid(),
+                Content = content,
+            };
             Umbraco.Cms.Core.Attempt<ITemplate, Umbraco.Cms.Core.Services.OperationStatus.TemplateOperationStatus> result;
             try {
                 result = await templateService.CreateAsync(created, UmbracoConstants.Security.SuperUserKey);
             } finally {
-                if(created is CodeFirstNewTemplate newTemplate) {
-                    newTemplate.IsCreating = false;
-                }
+                created.IsCreating = false;
             }
 
             if(!result.Success) {

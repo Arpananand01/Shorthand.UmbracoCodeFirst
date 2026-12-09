@@ -107,9 +107,6 @@ Open a published blog post on the front end: it renders with the base layout.
 - **The view must exist.** A missing or empty view fails synchronization instead of creating an empty
   Template. Deploy the `.cshtml` files with the site, even when the views are precompiled; the
   package's build targets copy the views folder to the build and publish output for you.
-- **Umbraco may rewrite root views.** Outside production mode, Umbraco's template service can write
-  a root-level view back to disk when the Template is saved, for example adding a UTF-8 byte order
-  mark. The content is otherwise kept.
 - **Removing a Template from code** does not delete it or its view.
 - [UCF120](../analyzers/ucf120.md) reports invalid directives and file names,
   [UCF121](../analyzers/ucf121.md) two views with the same alias (case-insensitive) and

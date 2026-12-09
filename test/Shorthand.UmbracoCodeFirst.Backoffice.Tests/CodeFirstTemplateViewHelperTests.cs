@@ -7,6 +7,7 @@ using Umbraco.Cms.Core.Hosting;
 using Umbraco.Cms.Core.IO;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Services;
+using Umbraco.Cms.Core.Strings;
 
 namespace Shorthand.UmbracoCodeFirst.Backoffice.Tests;
 
@@ -31,6 +32,139 @@ public class CodeFirstTemplateViewHelperTests {
         result.ShouldBe("Nested view");
         A.CallTo(() => inner.CreateView(A<ITemplate>._, A<bool>._)).MustNotHaveHappened();
         A.CallTo(() => views.AddFile(A<string>._, A<Stream>._, A<bool>._)).MustNotHaveHappened();
+    }
+
+    [Fact]
+    public void CreateView_NewRootTemplateWithExistingView_ReadsViewWithoutWriting() {
+        // Arrange
+        var template = new CodeFirstNewTemplate(CreateShortStringHelper(), "Page", "page") {
+            Content = "Trimmed",
+        };
+        var inner = A.Fake<IViewHelper>();
+        var paths = A.Fake<ICodeFirstTemplatePaths>();
+        var views = A.Fake<IFileSystem>();
+        A.CallTo(() => paths.GetPathForSave(template)).Returns(null);
+        A.CallTo(() => paths.GetRootPathForSave(template)).Returns("page.cshtml");
+        A.CallTo(() => paths.Views).Returns(views);
+        A.CallTo(() => views.FileExists("page.cshtml")).Returns(true);
+        A.CallTo(() => views.OpenFile("page.cshtml"))
+            .ReturnsLazily(() => new MemoryStream(Encoding.UTF8.GetBytes("Root view\n")));
+        var helper = new CodeFirstTemplateViewHelper(inner, paths);
+
+        // Act
+        var result = helper.CreateView(template, true);
+
+        // Assert
+        result.ShouldBe("Root view\n");
+        A.CallTo(() => inner.CreateView(A<ITemplate>._, A<bool>._)).MustNotHaveHappened();
+        A.CallTo(() => views.AddFile(A<string>._, A<Stream>._, A<bool>._)).MustNotHaveHappened();
+    }
+
+    [Fact]
+    public void CreateView_ManualTemplate_DelegatesToUmbraco() {
+        // Arrange
+        var template = A.Fake<ITemplate>();
+        var inner = A.Fake<IViewHelper>();
+        var paths = A.Fake<ICodeFirstTemplatePaths>();
+        A.CallTo(() => paths.GetPathForSave(template)).Returns(null);
+        A.CallTo(() => paths.GetRootPathForSave(template)).Returns(null);
+        A.CallTo(() => inner.CreateView(template, true)).Returns("Manual");
+        var helper = new CodeFirstTemplateViewHelper(inner, paths);
+
+        // Act
+        var result = helper.CreateView(template, true);
+
+        // Assert
+        result.ShouldBe("Manual");
+        A.CallTo(() => inner.CreateView(template, true)).MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public void UpdateViewFile_OwnedRootTemplateWithUnchangedContent_DoesNotRewriteView() {
+        // Arrange
+        var template = A.Fake<ITemplate>();
+        var inner = A.Fake<IViewHelper>();
+        var paths = A.Fake<ICodeFirstTemplatePaths>();
+        var views = A.Fake<IFileSystem>();
+        A.CallTo(() => template.Alias).Returns("page");
+        A.CallTo(() => template.Content).Returns("Root view\n");
+        A.CallTo(() => paths.GetPathForSave(template)).Returns(null);
+        A.CallTo(() => paths.GetRootPathForSave(template)).Returns("page.cshtml");
+        A.CallTo(() => paths.Views).Returns(views);
+        A.CallTo(() => views.FileExists("page.cshtml")).Returns(true);
+        A.CallTo(() => views.OpenFile("page.cshtml"))
+            .ReturnsLazily(() => new MemoryStream(Encoding.UTF8.GetBytes("Root view\n")));
+        var helper = new CodeFirstTemplateViewHelper(inner, paths);
+
+        // Act
+        var result = helper.UpdateViewFile(template, "page");
+
+        // Assert
+        result.ShouldBe("Root view\n");
+        A.CallTo(() => views.AddFile(A<string>._, A<Stream>._, A<bool>._)).MustNotHaveHappened();
+        A.CallTo(() => inner.UpdateViewFile(A<ITemplate>._, A<string?>._)).MustNotHaveHappened();
+    }
+
+    [Fact]
+    public void UpdateViewFile_OwnedRootTemplateWithChangedContent_WritesWithoutByteOrderMark() {
+        // Arrange
+        var template = A.Fake<ITemplate>();
+        var inner = A.Fake<IViewHelper>();
+        var paths = A.Fake<ICodeFirstTemplatePaths>();
+        var views = A.Fake<IFileSystem>();
+        byte[]? written = null;
+        A.CallTo(() => template.Alias).Returns("page");
+        A.CallTo(() => template.Content).Returns("Changed");
+        A.CallTo(() => paths.GetPathForSave(template)).Returns(null);
+        A.CallTo(() => paths.GetRootPathForSave(template)).Returns("page.cshtml");
+        A.CallTo(() => paths.Views).Returns(views);
+        A.CallTo(() => views.FileExists("page.cshtml")).Returns(true);
+        A.CallTo(() => views.OpenFile("page.cshtml"))
+            .ReturnsLazily(() => new MemoryStream(Encoding.UTF8.GetBytes("Root view\n")));
+        A.CallTo(() => views.AddFile("page.cshtml", A<Stream>._, true))
+            .Invokes((string _, Stream stream, bool _) => {
+                using var buffer = new MemoryStream();
+                stream.CopyTo(buffer);
+                written = buffer.ToArray();
+            });
+        var helper = new CodeFirstTemplateViewHelper(inner, paths);
+
+        // Act
+        var result = helper.UpdateViewFile(template);
+
+        // Assert
+        result.ShouldBe("Changed");
+        written.ShouldBe(Encoding.UTF8.GetBytes("Changed"));
+        A.CallTo(() => inner.UpdateViewFile(A<ITemplate>._, A<string?>._)).MustNotHaveHappened();
+    }
+
+    [Fact]
+    public void TemplatePaths_RootTemplate_OnlyMapsNewOrOwnedTemplates() {
+        // Arrange
+        var registry = A.Fake<ICodeFirstDefinitionRegistry>();
+        A.CallTo(() => registry.Definitions).Returns([
+            new(CodeFirstDefinitionKind.Template, "page", "Page", null, [], TemplateViewPath: "page.cshtml"),
+        ]);
+        var keyValues = A.Fake<IKeyValueService>();
+        var ownedKey = Guid.NewGuid();
+        A.CallTo(() => keyValues.GetValue(CodeFirstTemplatePaths.OwnershipKey("page"))).Returns(ownedKey.ToString("D"));
+        var fileSystems = new FileSystems(NullLoggerFactory.Instance, A.Fake<IIOHelper>(),
+            Options.Create(new GlobalSettings()), A.Fake<IHostingEnvironment>());
+        var paths = new CodeFirstTemplatePaths(registry, keyValues, fileSystems);
+        var shortStringHelper = CreateShortStringHelper();
+        var owned = new Template(shortStringHelper, "Page", "page") { Key = ownedKey };
+        var manual = new Template(shortStringHelper, "Manual", "manual") { Key = Guid.NewGuid() };
+        var creating = new CodeFirstNewTemplate(shortStringHelper, "New", "new") { Key = Guid.NewGuid() };
+
+        // Act
+        var ownedPath = paths.GetRootPathForSave(owned);
+        var manualPath = paths.GetRootPathForSave(manual);
+        var creatingPath = paths.GetRootPathForSave(creating);
+
+        // Assert
+        ownedPath.ShouldBe("page.cshtml");
+        manualPath.ShouldBeNull();
+        creatingPath.ShouldBe("new.cshtml");
     }
 
     [Fact]
@@ -133,5 +267,14 @@ public class CodeFirstTemplateViewHelperTests {
         ownedPath.ShouldBe(path ?? alias + ".cshtml");
         paths.Views.ShouldBeSameAs(customViews);
         paths.UsesCustomViews.ShouldBeTrue();
+    }
+
+    private static IShortStringHelper CreateShortStringHelper() {
+        var helper = A.Fake<IShortStringHelper>();
+        A.CallTo(() => helper.CleanStringForSafeAlias(A<string>._))
+            .ReturnsLazily((string value) => value);
+        A.CallTo(() => helper.CleanString(A<string>._, A<CleanStringType>._))
+            .ReturnsLazily((string value, CleanStringType _) => value);
+        return helper;
     }
 }

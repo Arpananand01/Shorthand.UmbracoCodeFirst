@@ -327,6 +327,64 @@ public class TemplateIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     }
 
     [Fact]
+    public async Task Templates_RootView_IsNeverRewrittenOnCreateOrUpdate_Async() {
+        // Arrange
+        if(!fixture.IsEnabled) {
+            throw SkipException.ForSkip("Umbraco integration tests are disabled.");
+        }
+
+        using var scope = fixture.Services.CreateScope();
+        var services = scope.ServiceProvider;
+        var views = services.GetRequiredService<FileSystems>().MvcViewsFileSystem.ShouldNotBeNull();
+        var templates = services.GetRequiredService<ITemplateService>();
+        var store = services.GetRequiredService<ICodeFirstDefinitionStore>();
+        var alias = "ucfRoot" + Guid.NewGuid().ToString("N");
+        var path = alias + ".cshtml";
+        const string content = "@attribute [Shorthand.UmbracoCodeFirst.Attributes.UCFTemplate(\"Root\")]\n<h1>Root</h1>\n";
+        var originalBytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(content);
+        using(var stream = new MemoryStream(originalBytes)) {
+            views.AddFile(path, stream, false);
+        }
+
+        async Task<byte[]> ReadBytesAsync() {
+            using var stream = views.OpenFile(path);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer, TestContext.Current.CancellationToken);
+            return buffer.ToArray();
+        }
+
+        try {
+            var registry = new TestRegistry([
+                new(CodeFirstDefinitionKind.Template, alias, "Root", null, [], TemplateViewPath: path),
+            ]);
+            var synchronizer = new CodeFirstSynchronizer(
+                registry, store, new SynchronizationReportStore(), TimeProvider.System,
+                NullLogger<CodeFirstSynchronizer>.Instance);
+
+            // Act
+            var first = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+            var afterFirst = await ReadBytesAsync();
+            var second = await synchronizer.SynchronizeAsync(TestContext.Current.CancellationToken);
+            var afterSecond = await ReadBytesAsync();
+            var renamed = await store.ApplyAsync(
+                new CodeFirstDefinition(CodeFirstDefinitionKind.Template, alias, "Renamed", null, [], TemplateViewPath: path),
+                TestContext.Current.CancellationToken);
+            var afterRename = await ReadBytesAsync();
+
+            // Assert
+            first.Items.Single().Status.ShouldBe(SynchronizationStatus.Created);
+            second.Items.Single().Status.ShouldBe(SynchronizationStatus.Unchanged);
+            renamed.Status.ShouldBe(SynchronizationStatus.Updated);
+            (await templates.GetAsync(alias)).ShouldNotBeNull().Name.ShouldBe("Renamed");
+            afterFirst.ShouldBe(originalBytes);
+            afterSecond.ShouldBe(originalBytes);
+            afterRename.ShouldBe(originalBytes);
+        } finally {
+            views.DeleteFile(path);
+        }
+    }
+
+    [Fact]
     public async Task Templates_MissingView_FailsWithoutCreatingTemplate_Async() {
         // Arrange
         if(!fixture.IsEnabled) {
