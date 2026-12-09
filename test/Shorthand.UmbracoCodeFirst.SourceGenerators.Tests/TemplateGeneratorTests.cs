@@ -55,6 +55,83 @@ public class TemplateGeneratorTests {
     }
 
     [Theory]
+    [InlineData("article.cshtml", "Layout = \"Shared/Layout.cshtml\";", "Shared_Layout")]
+    [InlineData("article.cshtml", "Layout = \"~/Views/Shared/Layout.cshtml\";", "Shared_Layout")]
+    [InlineData("article.cshtml", "Layout = \"/Views/Shared/Layout.CSHTML\";", "Shared_Layout")]
+    [InlineData("article.cshtml", "Layout = \"./Shared/../Shared/Layout.cshtml\";", "Shared_Layout")]
+    [InlineData("Features/Blog/Post.cshtml", "Layout = \"../Shared/Layout.cshtml\";", "Features_Shared_Layout")]
+    [InlineData("Features/Blog/Post.cshtml", "Layout = \"../../Shared/Layout.cshtml\";", "Shared_Layout")]
+    [InlineData("Features/Blog/Post.cshtml", "Layout = \"Parts/Layout.cshtml\";", "Features_Blog_Parts_Layout")]
+    [InlineData("Features/Blog/Post.cshtml", "Layout = \"~/Views/Shared/Layout.cshtml\";", "Shared_Layout")]
+    public void GenerateRegistry_ViewWithLayoutPath_EmitsFlattenedTemplateLayoutAlias(
+            string viewPath,
+            string layout,
+            string expected) {
+        // Arrange
+        var view = new InMemoryAdditionalText(
+            Path.Combine(["site", "Views", .. viewPath.Split('/')]),
+            $$"""
+            @attribute [UCFTemplate("Article")]
+            @{
+                {{layout}}
+            }
+            """);
+
+        // Act
+        var result = RunGenerator(view);
+
+        // Assert
+        var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
+        registry.ShouldContain($"TemplateLayoutAlias: \"{expected}\"");
+        result.Diagnostics.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void GenerateRegistry_ViewWithLayoutPathInCustomViewsDirectory_EmitsFlattenedTemplateLayoutAlias() {
+        // Arrange
+        var view = new InMemoryAdditionalText(
+            Path.Combine("site", "Templates", "article.cshtml"),
+            """
+            @attribute [UCFTemplate("Article")]
+            @{ Layout = "~/Templates/Shared/Layout.cshtml"; }
+            """);
+
+        // Act
+        var result = RunGenerator(new TestOptionsProvider(Path.GetFullPath(Path.Combine("site", "Templates"))), view);
+
+        // Assert
+        var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
+        registry.ShouldContain("TemplateLayoutAlias: \"Shared_Layout\"");
+        result.Diagnostics.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Layout = \"../Shared/Layout.cshtml\";")]
+    [InlineData("Layout = \"~/Pages/Shared/Layout.cshtml\";")]
+    [InlineData("Layout = \"/Areas/Shop/Views/Layout.cshtml\";")]
+    [InlineData("@* Layout = \"Shared/Layout.cshtml\"; *@")]
+    public void GenerateRegistry_ViewWithLayoutPathOutsideViews_OmitsTemplateLayoutAlias(string layout) {
+        // Arrange
+        var view = new InMemoryAdditionalText(
+            Path.Combine("site", "Views", "article.cshtml"),
+            $$"""
+            @attribute [UCFTemplate("Article")]
+            @{
+                {{layout}}
+            }
+            """);
+
+        // Act
+        var result = RunGenerator(view);
+
+        // Assert
+        var registry = result.GeneratedSources.Single(source => source.HintName == "CodeFirstRegistry.g.cs").SourceText.ToString();
+        registry.ShouldContain("Alias: \"article\"");
+        registry.ShouldNotContain("TemplateLayoutAlias");
+        result.Diagnostics.ShouldBeEmpty();
+    }
+
+    [Theory]
     [InlineData("Layout = null;")]
     [InlineData("@* Layout = \"BaseLayout.cshtml\"; *@")]
     [InlineData("<!-- Layout = \"BaseLayout.cshtml\"; -->")]

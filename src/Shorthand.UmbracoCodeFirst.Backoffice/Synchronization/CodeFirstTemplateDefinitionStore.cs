@@ -18,7 +18,8 @@ internal sealed class CodeFirstTemplateDefinitionStore(
     IKeyValueService keyValueService,
     FileSystems fileSystems,
     IShortStringHelper shortStringHelper,
-    ICodeFirstTemplatePaths templatePaths) : ICodeFirstTemplateDefinitionStore {
+    ICodeFirstTemplatePaths templatePaths,
+    CodeFirstTemplateLayouts templateLayouts) : ICodeFirstTemplateDefinitionStore {
     public async Task<SynchronizationStatus> ApplyAsync(
             CodeFirstDefinition definition,
             CancellationToken cancellationToken) {
@@ -68,6 +69,8 @@ internal sealed class CodeFirstTemplateDefinitionStore(
         using var sha256 = SHA256.Create();
         var contentHash = Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(content)));
         var contentHashKey = ownershipKey + ":content-hash";
+        // Umbraco re-parses the layout on save and cannot read a layout path, so the parser looks it up by content.
+        templateLayouts.Register(contentHash, definition.TemplateLayoutAlias);
         if(existing is null) {
             // Marked as new so the view helper reads the existing view instead of letting Umbraco rewrite it.
             var created = new CodeFirstNewTemplate(shortStringHelper, definition.Name, definition.Alias) {

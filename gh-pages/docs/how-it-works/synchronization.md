@@ -60,8 +60,9 @@ compositions, a Webhook needs the types it filters on. The synchronizer therefor
 order:
 
 1. **Languages**, each after its fallback language, otherwise by ISO code.
-2. **Templates**, each after its master template (the view's `Layout`), otherwise by alias. Umbraco
-   refuses to save a Template whose master template does not exist yet.
+2. **Templates**, each after its master template (the view's `Layout`, also when it is a path to a
+   view in a folder), otherwise by alias. Umbraco refuses to save a Template whose master template
+   does not exist yet.
 3. **Data Types**, by alias.
 4. **Document, Element, Media and Member Types**, depth first: before a type, its compositions and its
    allowed child types are applied, so both exist when the type references them. Ties are broken by
@@ -125,7 +126,11 @@ not "reset it".
 
 The physical view is the source: synchronization reads it, it does not create one. Deploy the `.cshtml`
 files even when views are precompiled. Umbraco sets a Template's master template from the view's
-`Layout`. Synchronization never writes the view back: the file keeps its exact bytes, including its
+`Layout` every time the Template is saved, but only understands a file name. For a path such as
+`"~/Views/Shared/Layout.cshtml"`, Code First supplies the alias (`Shared_Layout`) it resolved when the
+view was built, found by the view's content. When the content was edited in the backoffice, the path
+is resolved again from the views folder, and is only used when it names a code-first Template; see
+[`UCFTemplate`](../api/attributes/ucf-template.md#behaviour). Synchronization never writes the view back: the file keeps its exact bytes, including its
 encoding and final newline. Only an edit of a Template's content in the backoffice writes the view,
 and only when the content differs.
 

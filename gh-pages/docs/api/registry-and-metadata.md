@@ -73,7 +73,7 @@ the kind:
 | ---- | ------------ |
 | `DataType` | `EditorAlias`, `EditorUiAlias`, `ConfigurationJson` or `EditorConfiguration`, `FolderPath` |
 | `DocumentType`, `MediaType`, `MemberType` | `Properties`, `Settings`, `Groups`, `CompositionAliases`, `FolderPath` |
-| `Template` | `TemplateContentHash`, `TemplateViewPath` (the alias is derived from the view path), `TemplateLayoutAlias` (the master template alias read from the view's `Layout`, used to synchronize masters first) |
+| `Template` | `TemplateContentHash`, `TemplateViewPath` (the alias is derived from the view path), `TemplateLayoutAlias` (the master template alias read from the view's `Layout`, with a path resolved to the alias of the view it points to; used to synchronize masters first and to set the master template when `Layout` is a path) |
 | `Language` | `Language`; `Alias` is the ISO code |
 | `Webhook` | `Webhook` |
 
