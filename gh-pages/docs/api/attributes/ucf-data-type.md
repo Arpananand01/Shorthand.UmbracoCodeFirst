@@ -69,9 +69,14 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - **Editor changes.** Changing the editor updates the Data Type. An editor that is not installed fails
   the item.
 - **Ownership.** A Data Type is found only by the ownership key in its configuration, never by name. A
-  Data Type created in the backoffice has no such key, so it is never matched or adopted: code first
-  creates its own Data Type next to it, and Umbraco may add a `" (1)"` suffix to the new one's name
-  when the names clash.
+  Data Type created in the backoffice has no such key, so it is never matched or adopted. When one
+  already has the declared name, the declaration is reported as `Skipped` with "A Data Type named 'X'
+  that is not owned by Code First already exists. Rename the declaration or delete the manual Data
+  Type." and nothing is created; types that use it fail until the clash is resolved.
+- **Built-in names.** Umbraco's own Data Types, such as `Textstring`, `Textarea` or `Tags`, are the
+  exception: a declaration with one of their names is created next to the built-in one, and Umbraco
+  names it with a `" (1)"`-style suffix. That works, but two Data Types with almost the same name are
+  confusing in the backoffice, so choose another name.
 - **Ordering.** Data Types synchronize before content types. Block editors that reference Element Types
   are created first as placeholders and configured after the Element Types exist.
 - **Compatibility.** The analyzers compare each property's CLR type with the editor's documented return

@@ -41,8 +41,9 @@ document in the repository.
   or a Data Type's editor does not convert stored values. A property's Data Type is only switched
   when the database storage type stays the same; otherwise synchronization fails for that type and you
   change it manually after migrating the values.
-- **Taking over existing definitions.** Document Types, Templates and Webhooks created in the backoffice
-  are never adopted; a Language with the declared ISO code always is, and its settings are overwritten. See
+- **Taking over existing definitions.** Document Types, Data Types, Templates and Webhooks created in the
+  backoffice are never adopted, and a manual Data Type with the declared name makes the declaration
+  `Skipped`; a Language with the declared ISO code always is adopted, and its settings are overwritten. See
   [Ownership and cleanup](ownership-and-cleanup.md#definitions-created-in-the-backoffice).
 - **Code fixes that need a decision.** Diagnostics such as duplicate aliases or the choice of a Data Type
   have no automatic code fix.

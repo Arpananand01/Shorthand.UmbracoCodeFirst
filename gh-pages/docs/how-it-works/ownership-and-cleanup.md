@@ -41,7 +41,10 @@ A definition without an ownership record is never changed by synchronization:
   reported as `Skipped` and left untouched. Code First does not take them over. To bring one under Code
   First, delete it (after moving any content) or give the declaration another alias.
 - **Data Types** are looked up by their ownership record only, so a manual Data Type is never matched,
-  not even when it has the same name. The code-first Data Type is created next to it.
+  not even when it has the same name. A declaration whose name is already used by a manual Data Type
+  is `Skipped` instead of creating a duplicate; rename the declaration or delete the manual Data Type.
+  Umbraco's built-in Data Types are the exception: the code-first one is created next to it with a
+  `" (1)"`-style name.
 - **Languages** are the one kind that is adopted: an existing language with the declared ISO code is
   taken over, and its mandatory and fallback settings (and its name, if one is declared) are replaced
   by the declared ones.

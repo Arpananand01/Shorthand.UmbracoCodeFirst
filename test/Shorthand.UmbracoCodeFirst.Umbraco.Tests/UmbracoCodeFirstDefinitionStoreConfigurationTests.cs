@@ -51,6 +51,106 @@ public class UmbracoCodeFirstDefinitionStoreConfigurationTests {
             .MustHaveHappened(hasCollision ? 0 : 1, Times.Exactly);
     }
 
+    [Fact]
+    public async Task ApplyAsync_ManualDataTypeWithSameName_SkipsWithoutCreating_Async() {
+        // Arrange
+        var manual = A.Fake<IDataType>();
+        A.CallTo(() => manual.Key).Returns(Guid.NewGuid());
+        A.CallTo(() => manual.Name).Returns("picker");
+        A.CallTo(() => manual.ConfigurationData).Returns(new Dictionary<string, object>());
+        var dataTypeService = A.Fake<IDataTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([manual]));
+        var store = CreateStore(dataTypeService, CreatePropertyEditors("Umbraco.MediaPicker3"));
+        var definition = new CodeFirstDefinition(
+            CodeFirstDefinitionKind.DataType, "picker", "Picker", "Umbraco.MediaPicker3", [],
+            EditorUiAlias: "Umb.PropertyEditorUi.MediaPicker");
+
+        // Act
+        var result = await store.ApplyAsync(definition, CancellationToken.None);
+
+        // Assert
+        result.Status.ShouldBe(SynchronizationStatus.Skipped);
+        result.Message.ShouldBe(
+            "A Data Type named 'Picker' that is not owned by Code First already exists. "
+            + "Rename the declaration or delete the manual Data Type.");
+        A.CallTo(() => dataTypeService.CreateAsync(A<IDataType>._, A<Guid>._)).MustNotHaveHappened();
+    }
+
+    [Fact]
+    public async Task ApplyAsync_BuiltInDataTypeWithSameName_CreatesDataType_Async() {
+        // Arrange
+        var builtIn = A.Fake<IDataType>();
+        A.CallTo(() => builtIn.Key).Returns(Constants.DataTypes.Guids.TextareaGuid);
+        A.CallTo(() => builtIn.Name).Returns("Textarea");
+        A.CallTo(() => builtIn.ConfigurationData).Returns(new Dictionary<string, object>());
+        var dataTypeService = A.Fake<IDataTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([builtIn]));
+        A.CallTo(() => dataTypeService.CreateAsync(A<IDataType>._, A<Guid>._))
+            .ReturnsLazily((IDataType dataType, Guid _) =>
+                Attempt.SucceedWithStatus(DataTypeOperationStatus.Success, dataType));
+        var store = CreateStore(dataTypeService, CreatePropertyEditors("Umbraco.TextArea"));
+        var definition = new CodeFirstDefinition(
+            CodeFirstDefinitionKind.DataType, "summary", "Textarea", "Umbraco.TextArea", [],
+            EditorUiAlias: "Umb.PropertyEditorUi.TextArea");
+
+        // Act
+        var result = await store.ApplyAsync(definition, CancellationToken.None);
+
+        // Assert
+        result.Status.ShouldBe(SynchronizationStatus.Created);
+        A.CallTo(() => dataTypeService.CreateAsync(
+                A<IDataType>.That.Matches(dataType => dataType.Name == "Textarea"), A<Guid>._))
+            .MustHaveHappenedOnceExactly();
+    }
+
+    [Fact]
+    public async Task ApplyAsync_OwnedSuffixedDataTypeNextToManualOne_Updates_Async() {
+        // Arrange
+        var owned = A.Fake<IDataType>();
+        owned.Name = "Picker (1)";
+        owned.ParentId = -1;
+        owned.ConfigurationData = new Dictionary<string, object> { ["shorthand.umbraco-codefirst"] = "picker" };
+        A.CallTo(() => owned.Key).Returns(Guid.NewGuid());
+        A.CallTo(() => owned.EditorAlias).Returns("Umbraco.MediaPicker3");
+        owned.EditorUiAlias = "Umb.PropertyEditorUi.MediaPicker";
+        var manual = A.Fake<IDataType>();
+        A.CallTo(() => manual.Key).Returns(Guid.NewGuid());
+        A.CallTo(() => manual.Name).Returns("Picker");
+        A.CallTo(() => manual.ConfigurationData).Returns(new Dictionary<string, object>());
+        var dataTypeService = A.Fake<IDataTypeService>();
+        A.CallTo(() => dataTypeService.GetAllAsync())
+            .Returns(Task.FromResult<IEnumerable<IDataType>>([manual, owned]));
+        A.CallTo(() => dataTypeService.UpdateAsync(owned, A<Guid>._))
+            .Returns(Attempt.SucceedWithStatus(DataTypeOperationStatus.Success, owned));
+        var store = CreateStore(dataTypeService, CreatePropertyEditors("Umbraco.MediaPicker3"));
+        var definition = new CodeFirstDefinition(
+            CodeFirstDefinitionKind.DataType, "picker", "Picker", "Umbraco.MediaPicker3", [],
+            ConfigurationJson: """{"multiple":true}""",
+            EditorUiAlias: "Umb.PropertyEditorUi.MediaPicker");
+
+        // Act
+        var result = await store.ApplyAsync(definition, CancellationToken.None);
+
+        // Assert
+        result.Status.ShouldBe(SynchronizationStatus.Updated);
+        owned.Name.ShouldBe("Picker (1)");
+        A.CallTo(() => dataTypeService.UpdateAsync(owned, A<Guid>._)).MustHaveHappenedOnceExactly();
+        A.CallTo(() => dataTypeService.CreateAsync(A<IDataType>._, A<Guid>._)).MustNotHaveHappened();
+    }
+
+    [Fact]
+    public void Keys_BuiltInDataTypes_ContainsEveryInstallerDataType() {
+        // Act
+        var keys = UmbracoBuiltInDataTypes.Keys;
+
+        // Assert
+        keys.Count.ShouldBe(37);
+        keys.ShouldContain(Constants.DataTypes.Guids.TextstringGuid);
+        keys.ShouldContain(Guid.Parse(Constants.DataTypes.Guids.LabelPixels));
+    }
+
     [Theory]
     [InlineData("""{"items":["csharp","javascript"],"nested":{"enabled":true,"count":3}}""")]
     [InlineData("{}")]
@@ -168,5 +268,19 @@ public class UmbracoCodeFirstDefinitionStoreConfigurationTests {
             var nested = configuration["nested"].ShouldBeOfType<Dictionary<string, object>>();
             nested["items"].ShouldBeAssignableTo<IEnumerable<string>>().ShouldBe(["a", "b"]);
         }
+    }
+
+    private static UmbracoCodeFirstDefinitionStore CreateStore(
+            IDataTypeService dataTypeService,
+            PropertyEditorCollection propertyEditors) =>
+        new(
+            dataTypeService, null!, null!, null!, null!, null!, null!, null!, null!,
+            propertyEditors, A.Fake<IConfigurationEditorJsonSerializer>(), null!, null!, null!, null!, null!,
+            NullLogger<UmbracoCodeFirstDefinitionStore>.Instance);
+
+    private static PropertyEditorCollection CreatePropertyEditors(string editorAlias) {
+        var editor = A.Fake<IDataEditor>();
+        A.CallTo(() => editor.Alias).Returns(editorAlias);
+        return new PropertyEditorCollection(new DataEditorCollection(() => [editor]));
     }
 }

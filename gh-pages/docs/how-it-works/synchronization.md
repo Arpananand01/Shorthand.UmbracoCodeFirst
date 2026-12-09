@@ -136,13 +136,20 @@ and only when the content differs.
 | Found by | The ownership marker in the Data Type's configuration, not by name. |
 | Created with | Name, folder, editor, editor UI and configuration. |
 | Updated | Name, folder, editor UI alias, editor and the declared configuration keys. |
-| Existing, not owned | Never matched, because lookup uses the ownership marker. A manual Data Type with the same name stays separate. |
+| Existing, not owned | Never matched, because lookup uses the ownership marker. When a manual Data Type already has the declared name, the declaration is `Skipped` and nothing is created. |
 
 - **Configuration is merged, not replaced.** Each declared key is compared with the stored value and
   written when it differs. Keys you do not declare keep their stored values, including ones set in the
   backoffice.
-- **Names.** If Umbraco had to create the Data Type as `Cooking Time (1)` because a manual Data Type is
-  already called `Cooking Time`, that name is accepted and not renamed on every run.
+- **Name clashes.** A Data Type is only created when no manual Data Type has the same name (compared
+  case-insensitively). Otherwise it is `Skipped` with "A Data Type named 'Cooking Time' that is not
+  owned by Code First already exists. Rename the declaration or delete the manual Data Type.", and
+  every type that uses it fails with a message that points at the clash. Umbraco's built-in Data
+  Types, such as `Textstring` or `Textarea`, do not count: a declaration with one of their names is
+  created next to it as `Textarea (1)`. Pick a distinct name to avoid the near-duplicate.
+- **Suffixed names.** A code-first Data Type that Umbraco created as `Cooking Time (1)`, for example
+  next to a built-in one or before name clashes were checked, stays owned: it keeps updating, and the
+  suffixed name is accepted rather than renamed on every run.
 - **Changing the editor** does not convert stored values or change the database storage type. An
   unknown editor alias fails the Data Type without applying any change.
 
@@ -229,6 +236,7 @@ Typical messages:
 - `The data type 'cookingTime' references unknown editor 'My.Editor'.`
 - `The DocumentType 'recipe' property 'recipeTitle' references unknown data type 'recipeShortText'.`
   (usually because that Data Type failed earlier in the same run)
+- `The DocumentType 'recipe' property 'recipeTitle' references data type 'recipeShortText', which was skipped because a manual Data Type named 'Short text' already exists.`
 - `The DocumentType 'recipe' references unknown composition 'recipeMetadata'. A composition must be of the same kind as the type that uses it.`
 - `Multiple code-first data types have alias 'cookingTime'. Give each data type a unique name or set its Alias explicitly.`
 - Umbraco's own validation results, such as `Could not update the document type 'recipe': InvalidAlias.`
