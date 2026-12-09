@@ -38,7 +38,7 @@ public sealed partial class CodeFirstRegistryGenerator {
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF122"));
 
-    private static readonly DiagnosticDescriptor _multipleTemplateRegistries = new(
+    private static readonly DiagnosticDescriptor _multipleRegistries = new(
         "UCF124",
         "Multiple code-first registries",
         "This project and a referenced project both generate code-first registries; move all code-first definitions to the models project and set UmbracoCodeFirstGenerateTemplates to false in this project",

@@ -47,7 +47,7 @@ same folder.
 
 Set to `false` in a project that should not declare Templates. A common case is a site project that
 references a separate models project: the models project declares the Templates, and the site sets
-`UmbracoCodeFirstGenerateTemplates` to `false` so it does not generate a second registry
+`UmbracoCodeFirstGenerateTemplates` to `false` so its views do not make it generate a second registry
 ([UCF124](../analyzers/ucf124.md)).
 
 ```xml title="MySite.csproj"

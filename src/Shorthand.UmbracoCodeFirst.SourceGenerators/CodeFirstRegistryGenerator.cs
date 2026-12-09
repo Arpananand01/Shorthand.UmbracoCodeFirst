@@ -85,9 +85,8 @@ public sealed partial class CodeFirstRegistryGenerator : IIncrementalGenerator {
                 }
 
                 if(input.Left.Right.SourceModule.ReferencedAssemblySymbols.Any(static assembly =>
-                    assembly.GetTypeByMetadataName("Shorthand.UmbracoCodeFirst.UmbracoTemplates") is not null
-                    && assembly.GetTypeByMetadataName("Shorthand.UmbracoCodeFirst.Generated.GeneratedCodeFirstDefinitionRegistry") is not null)) {
-                    productionContext.ReportDiagnostic(Diagnostic.Create(_multipleTemplateRegistries, Location.None));
+                    assembly.GetTypeByMetadataName("Shorthand.UmbracoCodeFirst.Generated.GeneratedCodeFirstDefinitionRegistry") is not null)) {
+                    productionContext.ReportDiagnostic(Diagnostic.Create(_multipleRegistries, Location.None));
                     return;
                 }
 

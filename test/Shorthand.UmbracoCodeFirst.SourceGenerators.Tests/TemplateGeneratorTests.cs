@@ -333,36 +333,40 @@ public class TemplateGeneratorTests {
     [InlineData(false)]
     public void GenerateRegistry_ReferencedTemplateRegistryAndLocalRegistry_ReportsDiagnostic(bool templatesEnabled) {
         // Arrange
-        var referenceCompilation = CSharpCompilation.Create("Models",
-            [CSharpSyntaxTree.ParseText("""
-                namespace Shorthand.UmbracoCodeFirst { public static class UmbracoTemplates { } }
-                namespace Shorthand.UmbracoCodeFirst.Generated { public sealed class GeneratedCodeFirstDefinitionRegistry { } }
-                """, cancellationToken: TestContext.Current.CancellationToken)],
-            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-        using var stream = new MemoryStream();
-        referenceCompilation.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success.ShouldBeTrue();
-        var source = templatesEnabled ? "public class Example { }" : """
-            namespace Shorthand.UmbracoCodeFirst.Attributes {
-                public sealed class UCFDocumentAttribute(string name) : global::System.Attribute { }
-            }
-            [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("Page")]
-            public partial class Page { }
-            """;
-        var compilation = CSharpCompilation.Create("Site",
-            [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)],
-            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location), MetadataReference.CreateFromImage(stream.ToArray())],
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var source = templatesEnabled ? "public class Example { }" : _localDocumentSource;
         var view = new InMemoryAdditionalText(Path.Combine("site", "Views", "page.cshtml"), """@attribute [UCFTemplate("Page")]""");
-        GeneratorDriver driver = CSharpGeneratorDriver.Create(
-            [new CodeFirstRegistryGenerator().AsSourceGenerator()], additionalTexts: [view],
-            optionsProvider: new TestOptionsProvider(enabled: templatesEnabled));
 
         // Act
-        var result = driver.RunGenerators(compilation, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+        var result = RunGeneratorWithReference(_referencedTemplatesAndRegistrySource, source, templatesEnabled, view);
 
         // Assert
         result.Diagnostics.Single().Id.ShouldBe("UCF124");
+        result.GeneratedSources.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void GenerateRegistry_ReferencedRegistryWithoutTemplatesAndLocalDefinitions_ReportsDiagnostic() {
+        // Arrange
+        var source = _localDocumentSource;
+
+        // Act
+        var result = RunGeneratorWithReference(_referencedRegistrySource, source, templatesEnabled: true);
+
+        // Assert
+        result.Diagnostics.Single().Id.ShouldBe("UCF124");
+        result.GeneratedSources.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void GenerateRegistry_ReferencedRegistryAndNothingLocal_GeneratesNothing() {
+        // Arrange
+        var source = "public class Example { }";
+
+        // Act
+        var result = RunGeneratorWithReference(_referencedRegistrySource, source, templatesEnabled: true);
+
+        // Assert
+        result.Diagnostics.ShouldBeEmpty();
         result.GeneratedSources.ShouldBeEmpty();
     }
 
@@ -587,6 +591,40 @@ public class TemplateGeneratorTests {
             [CSharpSyntaxTree.ParseText("public class Example { }")],
             [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        return driver.RunGenerators(compilation, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
+    }
+
+    private const string _referencedRegistrySource = """
+        namespace Shorthand.UmbracoCodeFirst.Generated { public sealed class GeneratedCodeFirstDefinitionRegistry { } }
+        """;
+
+    private const string _referencedTemplatesAndRegistrySource = """
+        namespace Shorthand.UmbracoCodeFirst { public static class UmbracoTemplates { } }
+        namespace Shorthand.UmbracoCodeFirst.Generated { public sealed class GeneratedCodeFirstDefinitionRegistry { } }
+        """;
+
+    private const string _localDocumentSource = """
+        namespace Shorthand.UmbracoCodeFirst.Attributes {
+            public sealed class UCFDocumentAttribute(string name) : global::System.Attribute { }
+        }
+        [Shorthand.UmbracoCodeFirst.Attributes.UCFDocument("Page")]
+        public partial class Page { }
+        """;
+
+    private static GeneratorRunResult RunGeneratorWithReference(string referenceSource, string source, bool templatesEnabled, params AdditionalText[] files) {
+        var referenceCompilation = CSharpCompilation.Create("Models",
+            [CSharpSyntaxTree.ParseText(referenceSource, cancellationToken: TestContext.Current.CancellationToken)],
+            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        using var stream = new MemoryStream();
+        referenceCompilation.Emit(stream, cancellationToken: TestContext.Current.CancellationToken).Success.ShouldBeTrue();
+        var compilation = CSharpCompilation.Create("Site",
+            [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.Current.CancellationToken)],
+            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location), MetadataReference.CreateFromImage(stream.ToArray())],
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        GeneratorDriver driver = CSharpGeneratorDriver.Create(
+            [new CodeFirstRegistryGenerator().AsSourceGenerator()], additionalTexts: files,
+            optionsProvider: new TestOptionsProvider(enabled: templatesEnabled));
         return driver.RunGenerators(compilation, TestContext.Current.CancellationToken).GetRunResult().Results.Single();
     }
 

@@ -251,7 +251,7 @@ set of definitions. All are errors.
 | [UCF121](../analyzers/ucf121.md) | Several views have the same template alias (case-insensitive). |
 | [UCF122](../analyzers/ucf122.md) | Several template aliases produce the same `UmbracoTemplates` constant or class. |
 | [UCF123](../analyzers/ucf123.md) | A property does not specify exactly one Data Type alias or valid Data Type key. |
-| [UCF124](../analyzers/ucf124.md) | This project and a referenced, template-owning project both generate a registry. |
+| [UCF124](../analyzers/ucf124.md) | This project has definitions or template views and references a project that generates a registry. |
 | [UCF125](../analyzers/ucf125.md) | A generated composition member or interface conflicts with an existing member or type. |
 | [UCF126](../analyzers/ucf126.md) | A `Variations` value is not valid. |
 | [UCF127](../analyzers/ucf127.md) | A property varies in a way its type does not. |

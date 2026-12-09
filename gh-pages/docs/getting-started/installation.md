@@ -144,7 +144,7 @@ only the models project owns the templates:
 
 Keep **all** code-first declarations in the models project. At runtime one generated registry is
 used; registries are not merged across projects, and [UCF124](../analyzers/ucf124.md) reports a
-site that would generate a competing one. The views stay in the site, which compiles them. See
+site with definitions or template views of its own that would generate a competing one. The views stay in the site, which compiles them. See
 [MSBuild properties](../api/msbuild.md) for the views directory settings.
 
 This guide keeps everything in one project.

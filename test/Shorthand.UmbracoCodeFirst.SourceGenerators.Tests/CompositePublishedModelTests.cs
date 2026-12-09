@@ -313,7 +313,10 @@ public class CompositePublishedModelTests {
                 [UCFProperty("Title", "text")] public partial string? Title { get; }
             }
             """ + _umbracoStubs;
-        var (_, baseOutput, baseDiagnostics) = Generate(Compilation(baseSource));
+        var (_, generatedBase, baseDiagnostics) = Generate(Compilation(baseSource));
+        // A referenced project with its own registry is reported as UCF124, so the base assembly keeps only its types.
+        var baseOutput = generatedBase.RemoveSyntaxTrees(generatedBase.SyntaxTrees
+            .Where(tree => tree.FilePath.EndsWith("CodeFirstRegistry.g.cs", StringComparison.Ordinal)));
         using var assembly = new MemoryStream();
         var emitted = baseOutput.Emit(assembly, cancellationToken: TestContext.Current.CancellationToken);
         baseDiagnostics.Where(item => item.Severity == DiagnosticSeverity.Error).ShouldBeEmpty();

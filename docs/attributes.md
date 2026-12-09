@@ -133,7 +133,8 @@ Reference the models project from the site and disable template generation in th
 ```
 
 Keep all code-first definitions in the models project. The runtime selects one registry, rather
-than merging registries across projects; UCF124 reports a competing registry in this arrangement.
+than merging registries across projects; UCF124 reports a project that has definitions or template
+views of its own and references a project with a generated registry.
 The package supplies the build targets automatically. When using project references to the
 package source rather than NuGet, replace the package reference with project references (project
 references do not bring the generator along, so reference it as an analyzer) and import the build targets in each consuming project, adjusting paths for your solution:

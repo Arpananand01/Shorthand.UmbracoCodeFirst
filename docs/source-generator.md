@@ -128,7 +128,7 @@ registry aliases but do not contribute a generated consumer contract.
 | [UCF121](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf121) | Error | Multiple marked views have the same template alias (case-insensitive). |
 | [UCF122](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf122) | Error | Multiple template aliases generate the same `UmbracoTemplates` constant. |
 | [UCF123](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf123) | Error | A property does not specify exactly one data type alias or valid data type key. |
-| [UCF124](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf124) | Error | The site and a referenced template-owning project both generate code-first registries. |
+| [UCF124](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf124) | Error | A project with its own definitions or template views references a project that generates a code-first registry. |
 | [UCF125](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf125) | Error | A generated composite property, getter, or interface conflicts with another member or type. |
 | [UCF126](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf126) | Error | A `Variations` value is not `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination. |
 | [UCF127](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf127) | Error | A property varies in a way its type does not. |
