@@ -65,12 +65,12 @@ Restart the site. **Settings > Languages** shows English as the default and Sven
 its fallback. The **Languages** tab of the Code First page shows both with their ISO code, default,
 mandatory and fallback settings.
 
-{/* screenshot: the Languages tab on the Code First page */}
+![The Languages tab on the Code First page](/img/screenshots/code-first-languages.png)
 
 Open a Blog Post in **Content**: a language picker appears at the top, and the title, summary and
 body can be filled in per language while the image and settings are shared.
 
-{/* screenshot: a Blog Post in the content editor with the language picker open */}
+![A Blog Post in the content editor with the language picker open](/img/screenshots/content-language-picker.png)
 
 To serve both languages, add a domain per language to the Start Page with **Culture and Hostnames**,
 for example `example.com` for English and `example.com/sv` for Swedish.

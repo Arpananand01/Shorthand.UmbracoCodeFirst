@@ -68,7 +68,7 @@ Restart the site and open the Blog in **Content**: its posts are shown in a tabl
 date, Reading time, Last edited and Published columns, newest first. Posts no longer appear as
 children in the content tree.
 
-{/* screenshot: the Blog collection view with blog posts */}
+![The Blog collection view with blog posts](/img/screenshots/blog-collection.png)
 
 In **Settings > Document Types > Blog Post**, the **History cleanup** settings show the two values.
 

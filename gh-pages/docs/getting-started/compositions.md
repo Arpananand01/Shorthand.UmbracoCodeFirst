@@ -57,7 +57,7 @@ Restart the site. **Settings > Document Types > Compositions > SEO** exists, and
 and Blog Post list it under **Compositions** in the Document Type editor. Each of them has a new
 **SEO** tab with the three fields.
 
-{/* screenshot: the Compositions dialog of the Blog Post Document Type with SEO selected */}
+![The Compositions dialog of the Blog Post Document Type with SEO selected](/img/screenshots/document-type-compositions.png)
 
 ## Gotchas
 

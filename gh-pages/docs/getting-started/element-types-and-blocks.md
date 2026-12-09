@@ -133,13 +133,13 @@ Restart the site. **Settings > Document Types** has an **Elements** folder with 
 Types, and **Settings > Data Types > My Site > Blocks** has the three block editors. Open
 **Content blocks** to see the configured blocks, labels and colors.
 
-{/* screenshot: the Content blocks Block List Data Type with its three blocks */}
+![The Content blocks Block List Data Type with its three blocks](/img/screenshots/data-type-content-blocks.png)
 
 Create a Site settings element in the element library, then a Start Page: the Content tab has the
 hero and the grid, the Settings tab the Site settings picker. A Blog Post body now offers Text, Image
 and Quote blocks.
 
-{/* screenshot: adding a block to a Blog Post body */}
+![Adding a block to a Blog Post body](/img/screenshots/content-add-block.png)
 
 ## Gotchas
 

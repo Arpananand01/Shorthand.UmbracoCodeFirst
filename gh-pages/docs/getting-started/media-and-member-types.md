@@ -61,12 +61,12 @@ Restart the site. **Settings > Media Types** has **Photo** and a **Compositions*
 **Media credit**; **Settings > Member Types** has **Customer**. In **Media**, create a **Photo** at the
 root and upload an image to its File field: the crops, alternative text and credit fields are there.
 
-{/* screenshot: a Photo media item with the Photo and Credit groups */}
+![A Photo media item with the Photo and Credit groups](/img/screenshots/media-photo.png)
 
 In **Members**, create a Customer and look at the property settings in the Member Type editor: Phone
 and Newsletter can be edited by the member, Date of birth is sensitive.
 
-{/* screenshot: the Customer Member Type with the member property settings */}
+![The Customer Member Type with the member property settings](/img/screenshots/member-type-customer.png)
 
 On the Code First page they appear on the **Media types** and **Member types** tabs.
 

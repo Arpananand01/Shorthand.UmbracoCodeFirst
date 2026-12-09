@@ -13,7 +13,7 @@ you get in the IDE while writing declarations.
 
 Open **Settings**, then **Code First** under **Advanced**.
 
-{/* screenshot: the Code First page with the header tiles and the Document types tab */}
+![The Code First page with the header tiles and the Document types tab](/img/screenshots/code-first-page.png)
 
 **The header** shows the overall result of the last synchronization, when it ran, and tiles with the
 number of generated definitions and how many were created, updated, skipped and failed. Failures are
@@ -43,7 +43,7 @@ sensitive data and member access settings.
 **Row actions** open the item in its Umbraco workspace, and **View generated code** shows the C#
 the generator wrote for it next to your original declaration, in a read-only viewer.
 
-{/* screenshot: the generated code viewer for the Blog Post */}
+![The generated code viewer for the Blog Post](/img/screenshots/code-first-generated-code.png)
 
 The generated code viewer is a development aid. It only works when the project with the declarations
 is built in the **Debug** configuration and the site runs in the **Development** environment, and only
@@ -61,8 +61,6 @@ with its content, because removing it from code does not remove it from Umbraco.
 
 To remove it, select **Clean up obsolete items** on the Code First page. A preview lists every
 candidate with its kind, name, alias and parent:
-
-{/* screenshot: the cleanup preview listing the Author property of the Quote block */}
 
 Select **Cancel** to leave everything as it is, or **Proceed with cleanup** to delete the listed
 items. The result says how many were removed and lists anything Umbraco refused to delete, for

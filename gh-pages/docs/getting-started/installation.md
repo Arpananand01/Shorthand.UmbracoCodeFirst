@@ -161,8 +161,6 @@ Sign in to the backoffice and open **Settings**. Under **Advanced** there is a n
 entry. It says that no code-first definitions were found, which is expected: you have not declared
 any yet.
 
-{/* screenshot: the empty Code First page under Settings, Advanced */}
-
 :::tip
 Synchronization runs on every start of the site. After you change a declaration, rebuild and restart
 the site to apply it.

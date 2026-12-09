@@ -7,8 +7,8 @@ export function useLandingExample() {
   const data = usePluginData('landing-example') as LandingExampleData;
   return {
     ...data,
-    screenshot: '/img/screenshots/landing-document-type.png',
-    screenshotAlt: 'The Document Type declared by the code, as it appears in the Umbraco backoffice',
-    caption: 'The Document Type in Settings › Document Types after startup synchronization.',
+    screenshot: '/img/screenshots/data-type-heading.png',
+    screenshotAlt: 'The Heading Data Type declared by the code, as it appears in the Umbraco backoffice',
+    caption: 'The Heading Data Type in Settings › Data Types after startup synchronization.',
   };
 }

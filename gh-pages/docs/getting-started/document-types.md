@@ -90,12 +90,12 @@ Restart the site. **Settings > Document Types** has a **Pages** folder with **Bl
 and **Start Page**. Open the Blog Post: its properties are there with their names, descriptions,
 Data Types and mandatory settings.
 
-{/* screenshot: the Blog Post Document Type in the backoffice, Design view */}
+![The Blog Post Document Type in the backoffice, Design view](/img/screenshots/document-type-blog-post.png)
 
 On the **Code First** page, the **Document types** tab lists the three types. Expand a row to see
 its settings, tabs, groups and properties as the code declares them.
 
-{/* screenshot: an expanded Blog Post row on the Document types tab of the Code First page */}
+![An expanded Blog Post row on the Document types tab of the Code First page](/img/screenshots/code-first-document-type-expanded.png)
 
 In **Content**, you can now create a Start Page at the root, a Blog below it and posts below the
 Blog.

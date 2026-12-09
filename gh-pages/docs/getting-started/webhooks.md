@@ -65,7 +65,7 @@ The values are read every time synchronization runs, normally when the site star
 Restart the site. **Settings > Webhooks** has **Blog post published**, enabled, with the URL, the two
 events, the Blog Post content type and the header.
 
-{/* screenshot: the Blog post published Webhook under Settings, Webhooks */}
+![The Blog post published Webhook under Settings, Webhooks](/img/screenshots/webhooks.png)
 
 The **Webhooks** tab of the Code First page lists it with its events, content types, enabled state
 and status. URLs and header values are never shown there.

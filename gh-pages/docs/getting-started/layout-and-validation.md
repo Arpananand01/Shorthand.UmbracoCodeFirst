@@ -63,7 +63,7 @@ Together with `Mandatory`, `MandatoryMessage` and `LabelOnTop` from the
 Restart the site and open a Blog Post in **Content**. The Content and Settings tabs are there, and the
 Settings tab has the Publishing and Visibility groups.
 
-{/* screenshot: a Blog Post in the content editor with the Content and Settings tabs, Settings selected */}
+![A Blog Post in the content editor with the Content and Settings tabs, Settings selected](/img/screenshots/content-blog-post-settings.png)
 
 In **Settings > Document Types > Blog Post** the same tabs and groups appear in the Design view.
 

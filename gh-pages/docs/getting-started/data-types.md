@@ -94,12 +94,12 @@ configuration class.
 Build and start the site. Synchronization creates the Data Types, and **Settings > Data Types** now
 has a **My Site** folder with Heading, Text, Summary, Date, Blog tags, Email and Reading time.
 
-{/* screenshot: the My Site folder under Settings, Data Types, with the Heading Data Type open */}
+![The My Site folder under Settings, Data Types, with the Heading Data Type open](/img/screenshots/data-type-heading.png)
 
 The **Code First** page lists the same Data Types on its **Data types** tab with the editor and the
 result of the last synchronization: **Created** the first time, **Unchanged** after the next restart.
 
-{/* screenshot: the Data types tab on the Code First page after the first synchronization */}
+![The Data types tab on the Code First page after the first synchronization](/img/screenshots/code-first-data-types.png)
 
 Code First marks the Data Types it creates as its own (an ownership marker in the configuration) and
 from then on keeps them in step with the code: change `MaxChars` to `100`, restart, and the Data Type

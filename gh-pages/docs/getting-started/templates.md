@@ -91,7 +91,7 @@ Restart the site. **Settings > Templates** shows **Base Layout** with **Blog Ind
 and **Start Page** below it, and **Blog RSS feed** at the root. On the **Code First** page the
 **Templates** tab lists all five.
 
-{/* screenshot: the Templates tree under Settings, with Base Layout as master template */}
+![The Templates tree under Settings, with Base Layout as master template](/img/screenshots/templates-tree.png)
 
 Open a published blog post on the front end: it renders with the base layout.
 
