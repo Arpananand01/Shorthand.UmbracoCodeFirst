@@ -59,10 +59,11 @@ collection layouts and the workspace icon, name and content-first settings are n
   not shown in the editor-facing description. Legacy description markers are removed during the
   next synchronization.
 - A property with both `UCFTab` and `UCFGroup` is placed in the group.
-- Generated aliases lower-case letters inside words (`ProductPage` → `productpage`); supply explicit
-  aliases for mixed case.
+- Generated aliases are camel-cased from the display name, splitting on spaces, punctuation and
+  case changes (`"Product page"` and `"ProductPage"` both become `productPage`); supply an explicit
+  `Alias` for anything else.
 - A Document Type that already exists without ownership metadata is skipped, not adopted.
-- Analyzer help links point at the docs on the `develop` branch.
+- Analyzer help links point at the [documentation site](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers), which is deployed from `develop`.
 - Read-only support (`supportsReadOnly`) is declared by each property editor in its own manifest,
   not by a property, Data Type or Document Type, so there is no code-first setting for it.
 

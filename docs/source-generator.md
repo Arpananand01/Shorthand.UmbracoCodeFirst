@@ -23,10 +23,15 @@ is sensitive. The viewer itself additionally requires a Development host and Set
 `ICodeFirstDefinitionRegistry` and exposes a `Definitions` list of `CodeFirstDefinition` records.
 Each definition carries:
 
-- Kind (`DataType` / `DocumentType`), alias, name
-- Templates: relative-path-derived alias, display name and a content hash for cluster coordination
+- Kind (`DataType`, `DocumentType` (also used for Element Types), `MediaType`, `MemberType`,
+  `Template`, `Language` or `Webhook`), alias, name
+- Templates: relative-path-derived alias, display name, view path, the master template alias read
+  from the view's `Layout` assignment, and a content hash for cluster coordination
+- Languages: the ISO code as the alias, and `CodeFirstLanguageSettings` (default, mandatory, fallback ISO code)
+- Webhooks: `CodeFirstWebhookSettings` (description, events, content type aliases, enabled); the URL and
+  headers come from configuration at synchronization time
 - Data Types: editor alias, editor UI alias, configuration JSON
-- Document Types: `CodeFirstTypeSettings`, the property list (`CodeFirstPropertyDefinition` with
+- Document, Element, Media and Member Types: `CodeFirstTypeSettings`, the property list (`CodeFirstPropertyDefinition` with
   alias, name, Data Type alias, description, group/tab alias+name+sort, sort order, mandatory,
   validation expression/message, label-on-top and, for `UCFMemberProperty`, the sensitive and
   member access flags) and composition aliases (sorted, de-duplicated).

@@ -26,13 +26,19 @@
 
 | Project | Purpose |
 | ------- | ------- |
-| `Shorthand.UmbracoCodeFirst` | The public contract: attributes, the immutable metadata records (`CodeFirstDefinition` and friends), the Umbraco editor registry (`UmbracoEditors`), and the Umbraco-independent synchronizer (`CodeFirstSynchronizer`, report types). |
-| `Shorthand.UmbracoCodeFirst.SourceGenerators` | Incremental generator (`CodeFirstRegistryGenerator`) producing the registry, published models and Data Type alias constants. |
-| `Shorthand.UmbracoCodeFirst.Analyzers` | Dedicated analyzers for diagnostics UCF100–UCF109 plus the UCF102 code fix. |
-| `Shorthand.UmbracoCodeFirst.Backoffice` | Razor class library: the Umbraco persistence adapter (`UmbracoCodeFirstDefinitionStore`), the DI composer, the Management API controller and the TypeScript client for the Settings page. |
-| `Shorthand.UmbracoCodeFirst.Umbraco` | Sample Umbraco site. Its `Models/` folder contains the sample Data Types and Document Types and runs the synchronizer at startup. |
+| `Shorthand.UmbracoCodeFirst` | The package to install. It has no code of its own: it depends on Core, Backoffice, the generator and the analyzers, and ships the `buildTransitive` targets and the appsettings schema. |
+| `Shorthand.UmbracoCodeFirst.Core` | The Umbraco-independent contract: attributes, the immutable metadata records (`CodeFirstDefinition` and friends), the Umbraco editor and icon catalogs (`UmbracoEditors`, `UmbracoIcons`), and the synchronizer (`CodeFirstSynchronizer`, report types). |
+| `Shorthand.UmbracoCodeFirst.SourceGenerators` | Incremental generator (`CodeFirstRegistryGenerator`) producing the registry, published models, Data Type alias constants and property alias classes. It reports UCF001 and the generator-side UCF1xx diagnostics. |
+| `Shorthand.UmbracoCodeFirst.Analyzers` | Analyzers for the remaining UCF1xx diagnostics, with code fixes for most of them. |
+| `Shorthand.UmbracoCodeFirst.InternalSourceGenerators` | Build-time generator for Core only: turns the embedded editor, icon and Tiptap catalogs into C# constants. Not shipped. |
+| `Shorthand.UmbracoCodeFirst.Backoffice` | Razor class library: the Umbraco persistence adapters (`UmbracoCodeFirstDefinitionStore` and the template, language and webhook stores), cleanup, the DI composer, the Management API controllers and the TypeScript client for the Code First page. |
+| `Shorthand.UmbracoCodeFirst.Umbraco` | Development sample site. Its folders contain the sample definitions, and it runs the synchronizer at startup. |
+| `Shorthand.UmbracoCodeFirst.Umbraco.Backoffice` | Backoffice extensions for the development sample site only. Not packed. |
 | `Shorthand.UmbracoCodeFirst.AppHost` | .NET Aspire host for local development (SQL Server, Azure storage emulator, Redis, backoffice client watcher). |
 | `Shorthand.UmbracoCodeFirst.ServiceDefaults` | Shared Aspire service defaults. |
+
+The full list of diagnostics is on the
+[documentation site](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers).
 
 Test projects live under `test/` and follow `ProjectName.Tests`; see [Development](development.md).
 
@@ -71,9 +77,12 @@ Test projects live under `test/` and follow `ProjectName.Tests`; see [Developmen
 
 `CodeFirstSynchronizer` applies definitions in this order:
 
-1. All Data Types, ordered by alias.
-2. Document, Media and Member Types, ordered so that every composition is applied before the types
-   that compose it (depth-first over `CompositionAliases`, ties broken by alias).
+1. Languages, each after its fallback language.
+2. Templates, each after its master (layout) template.
+3. Data Types, ordered by alias.
+4. Document, Element, Media and Member Types, ordered depth-first so that every composition and
+   every allowed child type is applied before the type that references it (ties broken by alias).
+5. Webhooks, which reference content types by alias.
 
-Data Types come first so property Data Type references resolve, including Data Types created
+Data Types come before content types so property Data Type references resolve, including Data Types created
 during the same run.

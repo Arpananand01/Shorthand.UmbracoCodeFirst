@@ -141,8 +141,9 @@ participating instances. See [`UCFTemplate`](attributes.md#ucftemplate--razor-vi
 ## Data Types
 
 1. Look for an owned Data Type with the alias. If it exists, update name, editor and editor UI aliases and merge
-   `ConfigurationJson` (only saved if something changed; configuration merging currently always
-   counts as a change when configuration JSON is present).
+   `ConfigurationJson`. Each declared configuration key is compared with the stored value as JSON
+   (`JsonNode.DeepEquals`), so the Data Type is only saved when a name, editor or configuration value
+   actually changed. Keys that are not declared are left as they are.
 2. Otherwise resolve the editor (`EditorAlias`) from Umbraco's property editors and create the Data
    Type with the ownership marker. An unknown editor fails the definition.
 
