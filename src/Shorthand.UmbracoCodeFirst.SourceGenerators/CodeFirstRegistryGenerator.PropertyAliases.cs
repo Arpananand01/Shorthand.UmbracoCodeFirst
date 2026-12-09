@@ -14,7 +14,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Cannot generate property aliases for '{0}' because it already declares a member named 'PropertyAliases'",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF116"));
 
     private static readonly DiagnosticDescriptor _unresolvedPropertyAlias = new(
         "UCF117",
@@ -22,7 +23,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Generated property alias '{0}' cannot be used in a code-first attribute in the same compilation; use a string constant or reference a compiled model",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF117"));
 
     private static readonly DiagnosticDescriptor _unsupportedPropertyAliasContainer = new(
         "UCF118",
@@ -30,7 +32,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Cannot generate property aliases for '{0}': its containing types must be partial and it cannot be file-local",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF118"));
 
     private static void EmitOtherPropertyAliases(
             SourceProductionContext context,

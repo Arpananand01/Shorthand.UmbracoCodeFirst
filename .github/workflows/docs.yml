@@ -1,0 +1,91 @@
+name: 'Documentation site'
+
+on:
+  push:
+    branches:
+      - develop
+  pull_request:
+    paths:
+      - 'gh-pages/**'
+      - 'src/**'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  DOTNET_NOLOGO: true
+
+jobs:
+  build:
+    name: Build documentation site
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout sources
+      uses: actions/checkout@v7
+
+    - name: Install .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+
+    # The code blocks in the docs are pulled from these projects, so they must compile with the
+    # source generator and analyzers before the site is built.
+    - name: Build documentation samples
+      run: |
+        dotnet build gh-pages/samples/Site/Shorthand.UmbracoCodeFirst.Docs.Site.csproj --configuration Release
+        dotnet build gh-pages/samples/Reference/Shorthand.UmbracoCodeFirst.Docs.Reference.csproj --configuration Release
+
+    - name: Check documentation coverage
+      run: dotnet test test/Shorthand.UmbracoCodeFirst.Tests/Shorthand.UmbracoCodeFirst.Tests.csproj --configuration Release --filter-trait "Category=Documentation"
+
+    - name: Install Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: lts/*
+        cache: npm
+        cache-dependency-path: gh-pages/package-lock.json
+
+    - name: Install npm packages
+      working-directory: gh-pages
+      run: npm ci
+
+    - name: Typecheck
+      working-directory: gh-pages
+      run: npm run typecheck
+
+    - name: Build site
+      working-directory: gh-pages
+      run: npm run build
+
+    - name: Upload site
+      if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+      uses: actions/upload-pages-artifact@v5
+      with:
+        path: gh-pages/build
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - name: Deploy
+      id: deployment
+      uses: actions/deploy-pages@v5

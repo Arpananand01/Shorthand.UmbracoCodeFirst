@@ -59,6 +59,21 @@ npm run generate-client
 
 The backoffice OpenAPI document (`/umbraco/openapi/shorthandumbracocodefirstbackoffice.json`) includes endpoints whose API explorer group is `Constants.ApiName`; keep new controllers in that group.
 
+## Documentation Site
+
+The user documentation is a Docusaurus site in `gh-pages/`, deployed to GitHub Pages from `develop` by `.github/workflows/docs.yml` (https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/). `docs/` holds repository and contributor documentation and is not part of the site.
+
+```powershell
+cd gh-pages
+npm install
+npm start          # Dev server with hot reload
+npm run build      # Production build; fails on broken links and missing snippets
+npm run typecheck
+```
+
+- Sections live in `gh-pages/docs/{getting-started,how-it-works,api,analyzers}`, one sidebar each; order pages with `sidebar_position` front matter.
+- C# code in the docs is not written inline. It lives in the compiled sample projects `gh-pages/samples/Site` (the Getting started example site) and `gh-pages/samples/Reference` (API examples) between `// <snippet:name>` and `// </snippet:name>` markers (`@* <snippet:name> *@` in Razor) and is pulled in with a fence such as ```` ```csharp snippet="Site/Models/DataTypes/HeadingDataType.cs#heading-data-type" ````. Omit `#name` to include a whole file. Build the sample project after changing a snippet. `DocumentationCoverageTests` (trait `Category=Documentation`) checks that every public attribute property, public type, appsettings key, MSBuild property and diagnostic id is documented. See `gh-pages/README.md` for the writing conventions.
+
 ## Local Development
 
 ```powershell
@@ -131,5 +146,6 @@ Maintain `AnalyzerReleases.Unshipped.md` when adding/changing diagnostics. Use n
 1. Extend the attribute and/or metadata record in `Shorthand.UmbracoCodeFirst.Core`
 2. Emit from the generator and add generator tests
 3. Apply in `UmbracoCodeFirstDefinitionStore` and extend integration tests
-4. Add analyzer rule + `docs/analyzers/UCFxxx.md` if input can be invalid
-5. Surface in status DTOs/client if useful for diagnostics
+4. Add analyzer rule + `gh-pages/docs/analyzers/ucfxxx.md` if input can be invalid (the help link comes from `CodeFirstDiagnosticConstants.HelpLinkUri`)
+5. Document it on the documentation site (`gh-pages/docs`, API and Getting started); `DocumentationCoverageTests` fails when a public attribute property, type, setting or diagnostic has no docs
+6. Surface in status DTOs/client if useful for diagnostics

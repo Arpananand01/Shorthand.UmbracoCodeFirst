@@ -1,0 +1,19 @@
+@* <snippet:blog-index-view> *@
+@using MySite.Controllers
+@attribute [UCFTemplate("Blog Index")]
+@inherits UmbracoViewPage<BlogIndexViewModel>
+@{
+    Layout = "BaseLayout.cshtml";
+    ViewData["Title"] = Model.Page.SeoTitle ?? Model.Page.Title;
+}
+<h1>@Model.Page.Title</h1>
+<p>@Model.Page.Introduction</p>
+
+@foreach(var post in Model.Posts) {
+    <article>
+        <h2><a href="@post.Url()">@post.Title</a></h2>
+        <p>@post.Summary</p>
+        <p>@string.Join(", ", post.Tags ?? [])</p>
+    </article>
+}
+@* </snippet:blog-index-view> *@

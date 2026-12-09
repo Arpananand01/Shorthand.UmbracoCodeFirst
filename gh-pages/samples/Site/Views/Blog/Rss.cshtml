@@ -1,0 +1,26 @@
+@* <snippet:rss-view> *@
+@using MySite.Controllers
+@attribute [UCFTemplate("Blog RSS feed")]
+@inherits UmbracoViewPage<BlogIndexViewModel>
+@{
+    // An alternative template for the blog page: /blog?altTemplate=Blog_Rss renders the feed.
+    // BlogIndexController also runs for alternative templates, so the model is the same view model.
+    Layout = null;
+    Context.Response.ContentType = "application/rss+xml";
+}
+<rss version="2.0">
+    <channel>
+        <title>@Model.Page.Title</title>
+        @* Razor treats <link> as an HTML void element, so write it as raw markup. *@
+        @Html.Raw($"<link>{Model.Page.Url(mode: UrlMode.Absolute)}</link>")
+        <description>@Model.Page.Introduction</description>
+        @foreach(var post in Model.Posts) {
+            <item>
+                <title>@post.Title</title>
+                @Html.Raw($"<link>{post.Url(mode: UrlMode.Absolute)}</link>")
+                <pubDate>@post.PublishDate.ToString("R")</pubDate>
+            </item>
+        }
+    </channel>
+</rss>
+@* </snippet:rss-view> *@

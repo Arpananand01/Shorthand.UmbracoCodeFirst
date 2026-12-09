@@ -10,7 +10,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Cannot generate composite model for '{0}': member '{1}' conflicts with {2}",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF125"));
 
     private static Dictionary<INamedTypeSymbol, ImmutableArray<INamedTypeSymbol>> BuildCompositionGraph(
             ImmutableArray<INamedTypeSymbol> definitions) {

@@ -21,7 +21,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Allowed child alias expression '{0}' on '{1}' could not be resolved; use a string constant or a generated document type's ModelTypeAlias",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF113"));
 
     private static readonly DiagnosticDescriptor _invalidCollectionConfiguration = new(
         "UCF114",
@@ -29,7 +30,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Collection on '{0}' requires a document or media type and a concrete CodeFirstCollectionConfiguration with a public parameterless constructor",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF114"));
 
     private static readonly DiagnosticDescriptor _invalidPropertyDataType = new(
         "UCF123",
@@ -37,7 +39,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Property '{0}' must specify exactly one data type alias or a valid non-empty GUID data type key",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF123"));
 
     private static void EmitRegistry(
             SourceProductionContext context,

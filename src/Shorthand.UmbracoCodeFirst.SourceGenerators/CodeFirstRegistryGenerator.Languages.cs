@@ -17,7 +17,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Variations value '{0}' on '{1}' is invalid; use Invariant, Culture, Segment, CultureAndSegment or a comma-separated combination such as 'Culture, Segment'",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF126"));
 
     private static readonly DiagnosticDescriptor _unsupportedPropertyVariations = new(
         "UCF127",
@@ -25,7 +26,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Property '{0}' varies by '{1}', but its type '{2}' does not; set Variations on the type to allow it",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF127"));
 
     private static readonly DiagnosticDescriptor _invalidLanguage = new(
         "UCF128",
@@ -33,7 +35,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Language '{0}' is invalid: {1}",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF128"));
 
     [Flags]
     private enum VariationFlags {

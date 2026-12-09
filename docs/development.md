@@ -88,5 +88,5 @@ container.
 1. Extend the attribute and/or metadata record (`Shorthand.UmbracoCodeFirst`).
 2. Emit it from the generator and add generator tests.
 3. Apply it in `UmbracoCodeFirstDefinitionStore` and extend the integration test.
-4. Add an analyzer rule + `docs/analyzers/UCFxxx.md` page if the new input can be invalid.
+4. Add an analyzer rule + `gh-pages/docs/analyzers/ucfxxx.md` page if the new input can be invalid.
 5. Surface it in the status DTOs / client if it is useful for diagnostics.

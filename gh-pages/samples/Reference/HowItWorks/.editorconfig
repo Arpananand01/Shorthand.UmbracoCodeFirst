@@ -1,0 +1,3 @@
+[*.cs]
+# The examples use the MyProject.HowItWorks namespace that the pages show, not one matching this folder.
+dotnet_diagnostic.IDE0130.severity = none

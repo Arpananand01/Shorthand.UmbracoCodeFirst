@@ -47,7 +47,7 @@ How languages are synchronized:
 - Languages are never deleted, and languages that are not declared in code are not touched.
   Explicit cleanup does not remove languages either.
 
-The generator reports [UCF128](analyzers/generator-diagnostics.md#ucf128) for a duplicate ISO code
+The generator reports [UCF128](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf128) for a duplicate ISO code
 (case-insensitive), more than one default language, a `FallbackLanguage` that is not a partial
 `UCFLanguage` class in the same project, a fallback cycle, an ISO code that is not a known culture,
 an empty `Name`, or a language class that also declares a content type or Data Type.
@@ -70,8 +70,8 @@ public partial class BlogPost {
 The values are `Invariant`, `Culture`, `Segment` and `CultureAndSegment`, or a comma-separated
 combination such as `"Culture, Segment"`. Leaving `Variations` out
 leaves the setting in Umbraco unchanged. A property can only vary in ways its type also varies;
-otherwise the generator reports [UCF127](analyzers/generator-diagnostics.md#ucf127). An unknown
-value is [UCF126](analyzers/generator-diagnostics.md#ucf126). Data Types never vary.
+otherwise the generator reports [UCF127](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf127). An unknown
+value is [UCF126](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf126). Data Types never vary.
 
 ## Reading culture values
 

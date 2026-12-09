@@ -1,0 +1,117 @@
+/*
+ * Theme for the Umbraco Code First documentation. The palette comes from the logo
+ * (resources/logo.svg): a cyan → violet → pink neon gradient on a near-black background.
+ * Violet is the primary colour; it is darkened in light mode and lightened in dark mode so
+ * links and buttons keep at least 4.5:1 contrast against the page background.
+ */
+
+:root {
+  --ucf-cyan: #20d8f7;
+  --ucf-blue: #5dc8f8;
+  --ucf-violet: #9864f5;
+  --ucf-pink: #eb53ef;
+  --ucf-ink: #11141a;
+  --ucf-ink-raised: #171b22;
+  --ucf-gradient: linear-gradient(90deg, var(--ucf-cyan) 0%, var(--ucf-blue) 30%, var(--ucf-violet) 65%, var(--ucf-pink) 100%);
+
+  --ifm-color-primary: #6b3fd0;
+  --ifm-color-primary-dark: #6036c2;
+  --ifm-color-primary-darker: #5a33b7;
+  --ifm-color-primary-darkest: #4a2a96;
+  --ifm-color-primary-light: #7a53d6;
+  --ifm-color-primary-lighter: #825dd9;
+  --ifm-color-primary-lightest: #997be1;
+
+  --ifm-font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ifm-font-family-monospace: 'Cascadia Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ifm-heading-font-weight: 700;
+  --ifm-code-font-size: 92%;
+  --ifm-navbar-background-color: var(--ucf-ink);
+  --ifm-footer-background-color: var(--ucf-ink);
+  --ifm-global-radius: 0.5rem;
+  --docusaurus-highlighted-code-line-bg: rgba(107, 63, 208, 0.12);
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #b197fc;
+  --ifm-color-primary-dark: #9f7ffb;
+  --ifm-color-primary-darker: #9673fb;
+  --ifm-color-primary-darkest: #7a4ef9;
+  --ifm-color-primary-light: #c3affd;
+  --ifm-color-primary-lighter: #ccbbfd;
+  --ifm-color-primary-lightest: #e7dffe;
+
+  --ifm-background-color: #14171d;
+  --ifm-background-surface-color: var(--ucf-ink-raised);
+  --ifm-navbar-background-color: var(--ucf-ink);
+  --docusaurus-highlighted-code-line-bg: rgba(177, 151, 252, 0.14);
+}
+
+/* Navbar: always dark, like the logo's own background, with a thin gradient rule underneath. */
+.navbar {
+  border-bottom: 2px solid transparent;
+  border-image: var(--ucf-gradient) 1;
+  box-shadow: none;
+}
+
+.navbar__logo img {
+  height: 1.6rem;
+  margin-top: 0.2rem;
+}
+
+.navbar__title {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.navbar-version-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.25rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  color: #e7e9ee;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Headings and content */
+.markdown h1:first-child {
+  letter-spacing: -0.01em;
+}
+
+.markdown table {
+  display: table;
+  width: 100%;
+}
+
+.markdown table th {
+  white-space: nowrap;
+}
+
+/* Sidebar: highlight the active page with the brand colour. */
+.menu__link--active:not(.menu__link--sublist) {
+  font-weight: 600;
+}
+
+/* Admonitions: slightly softer, with the brand colour for notes and tips. */
+.theme-admonition {
+  border-left-width: 4px;
+}
+
+/* Footer */
+.footer--dark {
+  --ifm-footer-background-color: var(--ucf-ink);
+  border-top: 2px solid transparent;
+  border-image: var(--ucf-gradient) 1;
+}
+
+/* Text with the logo gradient, used on the landing page. */
+.ucf-gradient-text {
+  background: var(--ucf-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

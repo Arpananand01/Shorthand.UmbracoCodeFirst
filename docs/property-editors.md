@@ -157,7 +157,7 @@ Color Picker takes `List<CodeFirstColorPickerItem> Items`, each a 3, 6 or 8 digi
 an optional `Label`, stored as `"items":[{"value":"ff0000","label":"Red"}]`. Umbraco stores the
 value without `#`, so a leading `#` is removed, and every item is written with a `label` (empty
 when unset) because Umbraco rejects items without one. Umbraco also rejects duplicate colors;
-[UCF132](analyzers/UCF132.md) warns about invalid and duplicate constant values. Set `UseLabel` to
+[UCF132](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf132) warns about invalid and duplicate constant values. Set `UseLabel` to
 show the labels in the picker. The published value is the selected color:
 
 ```csharp
@@ -396,3 +396,31 @@ Grid group keys are derived from the Data Type and group aliases; area keys addi
 content element and area aliases. Reordering does not change them, but renaming an alias does.
 Set the area's or group's `Key` explicitly to preserve its identity across a rename or to match an
 existing manually configured key.
+
+## Catalog diagnostics
+
+The internal catalog generators (`Shorthand.UmbracoCodeFirst.InternalSourceGenerators`) report UCF200, UCF201
+and UCF202 while Core is built. They are for maintainers editing the catalogs and never reach users of
+the package, so they are documented here instead of on the documentation site.
+
+### UCF200
+
+Editor metadata needs an `editors` array with complete entries and `configuration.properties`.
+For example, `{"editors":[{"id":"textBox"}]}` is invalid. A minimal corrected entry is:
+
+```json
+{"editors":[{"id":"textBox","name":"Textbox","description":"Text","alias":"Umbraco.TextBox","uiAlias":"Umb.PropertyEditorUi.TextBox","returnType":"string","documentationUrl":"https://docs.umbraco.com/","configuration":{"properties":[]}}]}
+```
+
+### UCF201
+
+Icon catalog entries must be non-empty, unique and produce distinct C# identifiers.
+`{"icons":["icon-home","icon-home"]}` is invalid; use:
+
+```json
+{"icons":["icon-home","icon-user"]}
+```
+
+### UCF202
+
+The Tiptap alias catalog (`umbraco-tiptap-aliases.json`) is invalid. The message describes the problem.

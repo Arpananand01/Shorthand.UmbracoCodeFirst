@@ -17,7 +17,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Webhook '{0}' is invalid: {1}",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF133"));
 
     private static readonly System.Text.RegularExpressions.Regex _webhookAliasPattern = new(
         "^[A-Za-z0-9][A-Za-z0-9_-]*$",

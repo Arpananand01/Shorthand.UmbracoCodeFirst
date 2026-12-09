@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Examples for the API reference pages. Settings are in ../Directory.Build.props. -->
+  <PropertyGroup>
+    <RootNamespace>MyProject</RootNamespace>
+  </PropertyGroup>
+</Project>

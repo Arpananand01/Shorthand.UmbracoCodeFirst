@@ -2,10 +2,10 @@ namespace Shorthand.UmbracoCodeFirst.Analyzers.Tests;
 
 public class AnalyzerInfrastructureTests : AnalyzerTestBase {
     [Fact]
-    public void AnalyzerDescriptors_HaveDocumentationLinks_ReturnFeatureBranchUris() {
+    public void AnalyzerDescriptors_HaveDocumentationLinks_ReturnDocumentationSiteUris() {
         // Arrange
         const string documentationBaseUrl =
-            "https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst/blob/develop/docs/analyzers";
+            "https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers";
 
         // Act
         var descriptors = AllAnalyzers
@@ -16,23 +16,23 @@ public class AnalyzerInfrastructureTests : AnalyzerTestBase {
 
         // Assert
         descriptors.ShouldBe(new Dictionary<string, string> {
-            ["UCF100"] = $"{documentationBaseUrl}/UCF100.md",
-            ["UCF101"] = $"{documentationBaseUrl}/UCF101.md",
-            ["UCF102"] = $"{documentationBaseUrl}/UCF102.md",
-            ["UCF103"] = $"{documentationBaseUrl}/UCF103.md",
-            ["UCF104"] = $"{documentationBaseUrl}/UCF104.md",
-            ["UCF105"] = $"{documentationBaseUrl}/UCF105.md",
-            ["UCF106"] = $"{documentationBaseUrl}/UCF106.md",
-            ["UCF107"] = $"{documentationBaseUrl}/UCF107.md",
-            ["UCF108"] = $"{documentationBaseUrl}/UCF108.md",
-            ["UCF109"] = $"{documentationBaseUrl}/UCF109.md",
-            ["UCF110"] = $"{documentationBaseUrl}/UCF110.md",
-            ["UCF115"] = $"{documentationBaseUrl}/UCF115.md",
-            ["UCF119"] = $"{documentationBaseUrl}/UCF119.md",
-            ["UCF129"] = $"{documentationBaseUrl}/UCF129.md",
-            ["UCF130"] = $"{documentationBaseUrl}/UCF130.md",
-            ["UCF131"] = $"{documentationBaseUrl}/UCF131.md",
-            ["UCF132"] = $"{documentationBaseUrl}/UCF132.md",
+            ["UCF100"] = $"{documentationBaseUrl}/ucf100",
+            ["UCF101"] = $"{documentationBaseUrl}/ucf101",
+            ["UCF102"] = $"{documentationBaseUrl}/ucf102",
+            ["UCF103"] = $"{documentationBaseUrl}/ucf103",
+            ["UCF104"] = $"{documentationBaseUrl}/ucf104",
+            ["UCF105"] = $"{documentationBaseUrl}/ucf105",
+            ["UCF106"] = $"{documentationBaseUrl}/ucf106",
+            ["UCF107"] = $"{documentationBaseUrl}/ucf107",
+            ["UCF108"] = $"{documentationBaseUrl}/ucf108",
+            ["UCF109"] = $"{documentationBaseUrl}/ucf109",
+            ["UCF110"] = $"{documentationBaseUrl}/ucf110",
+            ["UCF115"] = $"{documentationBaseUrl}/ucf115",
+            ["UCF119"] = $"{documentationBaseUrl}/ucf119",
+            ["UCF129"] = $"{documentationBaseUrl}/ucf129",
+            ["UCF130"] = $"{documentationBaseUrl}/ucf130",
+            ["UCF131"] = $"{documentationBaseUrl}/ucf131",
+            ["UCF132"] = $"{documentationBaseUrl}/ucf132",
         });
     }
 

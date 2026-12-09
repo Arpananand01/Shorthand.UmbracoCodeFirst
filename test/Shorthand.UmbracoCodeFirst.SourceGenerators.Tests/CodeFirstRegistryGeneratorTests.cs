@@ -370,7 +370,10 @@ public class CodeFirstRegistryGeneratorTests {
         var result = driver.RunGenerators(compilation, TestContext.Current.CancellationToken);
 
         // Assert
-        result.GetRunResult().Diagnostics.ShouldContain(diagnostic => diagnostic.Id == "UCF111");
+        var diagnostic = result.GetRunResult().Diagnostics.ShouldHaveSingleItem();
+        diagnostic.Id.ShouldBe("UCF111");
+        diagnostic.Descriptor.HelpLinkUri.ShouldBe(
+            "https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf111");
     }
 
     [Fact]

@@ -111,27 +111,27 @@ registry aliases but do not contribute a generated consumer contract.
 
 | Id | Severity | Meaning |
 | -- | -------- | ------- |
-| [UCF001](analyzers/generator-diagnostics.md#ucf001) | Error | A published-model property has an unsupported CLR type. |
-| [UCF111](analyzers/generator-diagnostics.md#ucf111) | Error | A Data Type configuration has no usable settings or JSON. |
-| [UCF112](analyzers/generator-diagnostics.md#ucf112) | Error | A constant configuration setting has an unsupported type. |
-| [UCF113](analyzers/generator-diagnostics.md#ucf113) | Error | An allowed-child alias expression cannot be resolved. |
-| [UCF114](analyzers/generator-diagnostics.md#ucf114) | Error | A collection configuration or its target is invalid. |
-| [UCF116](analyzers/generator-diagnostics.md#ucf116) | Error | A model declaration conflicts with the generated `PropertyAliases` class. |
-| [UCF117](analyzers/generator-diagnostics.md#ucf117) | Error | A UCF attribute references a property alias generated in the same compilation. |
-| [UCF118](analyzers/generator-diagnostics.md#ucf118) | Error | A media or member model's container prevents generation of its property aliases. |
-| [UCF120](analyzers/generator-diagnostics.md#ucf120) | Error | A template directive or filename is invalid. |
-| [UCF121](analyzers/generator-diagnostics.md#ucf121) | Error | Multiple marked views have the same template alias (case-insensitive). |
-| [UCF122](analyzers/generator-diagnostics.md#ucf122) | Error | Multiple template aliases generate the same `UmbracoTemplates` constant. |
-| [UCF123](analyzers/generator-diagnostics.md#ucf123) | Error | A property does not specify exactly one data type alias or valid data type key. |
-| [UCF124](analyzers/generator-diagnostics.md#ucf124) | Error | The site and a referenced template-owning project both generate code-first registries. |
-| [UCF125](analyzers/generator-diagnostics.md#ucf125) | Error | A generated composite property, getter, or interface conflicts with another member or type. |
-| [UCF126](analyzers/generator-diagnostics.md#ucf126) | Error | A `Variations` value is not `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination. |
-| [UCF127](analyzers/generator-diagnostics.md#ucf127) | Error | A property varies in a way its type does not. |
-| [UCF128](analyzers/generator-diagnostics.md#ucf128) | Error | A language declaration is invalid: duplicate ISO code, several defaults, bad fallback, unknown culture, empty name or combined with another definition. |
-| [UCF133](analyzers/generator-diagnostics.md#ucf133) | Error | A webhook declaration is invalid: no events, bad or duplicate alias, mixed event types, bad content types or combined with another definition. |
+| [UCF001](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf001) | Error | A published-model property has an unsupported CLR type. |
+| [UCF111](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf111) | Error | A Data Type configuration has no usable settings or JSON. |
+| [UCF112](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf112) | Error | A constant configuration setting has an unsupported type. |
+| [UCF113](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf113) | Error | An allowed-child alias expression cannot be resolved. |
+| [UCF114](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf114) | Error | A collection configuration or its target is invalid. |
+| [UCF116](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf116) | Error | A model declaration conflicts with the generated `PropertyAliases` class. |
+| [UCF117](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf117) | Error | A UCF attribute references a property alias generated in the same compilation. |
+| [UCF118](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf118) | Error | A media or member model's container prevents generation of its property aliases. |
+| [UCF120](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf120) | Error | A template directive or filename is invalid. |
+| [UCF121](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf121) | Error | Multiple marked views have the same template alias (case-insensitive). |
+| [UCF122](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf122) | Error | Multiple template aliases generate the same `UmbracoTemplates` constant. |
+| [UCF123](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf123) | Error | A property does not specify exactly one data type alias or valid data type key. |
+| [UCF124](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf124) | Error | The site and a referenced template-owning project both generate code-first registries. |
+| [UCF125](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf125) | Error | A generated composite property, getter, or interface conflicts with another member or type. |
+| [UCF126](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf126) | Error | A `Variations` value is not `Invariant`, `Culture`, `Segment`, `CultureAndSegment` or a comma-separated combination. |
+| [UCF127](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf127) | Error | A property varies in a way its type does not. |
+| [UCF128](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf128) | Error | A language declaration is invalid: duplicate ISO code, several defaults, bad fallback, unknown culture, empty name or combined with another definition. |
+| [UCF133](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers/ucf133) | Error | A webhook declaration is invalid: no events, bad or duplicate alias, mixed event types, bad content types or combined with another definition. |
 
-Other rules include those reported by the [analyzers](analyzers/README.md).
-The internal catalog generators also report [UCF200 and UCF201](analyzers/generator-diagnostics.md#internal-catalog-diagnostics).
+Other rules include those reported by the [analyzers](https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers).
+The internal catalog generators also report [UCF200–UCF202](property-editors.md#catalog-diagnostics).
 
 ## Supported property types
 

@@ -17,7 +17,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Template declaration in '{0}' is invalid: {1}",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF120"));
 
     private static readonly DiagnosticDescriptor _duplicateTemplate = new(
         "UCF121",
@@ -25,7 +26,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Multiple code-first templates have the alias '{0}'",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF121"));
 
     private static readonly DiagnosticDescriptor _templateIdentifierCollision = new(
         "UCF122",
@@ -33,7 +35,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "Template aliases generate the same UmbracoTemplates constant '{0}'",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF122"));
 
     private static readonly DiagnosticDescriptor _multipleTemplateRegistries = new(
         "UCF124",
@@ -41,7 +44,8 @@ public sealed partial class CodeFirstRegistryGenerator {
         "This project and a referenced project both generate code-first registries; move all code-first definitions to the models project and set UmbracoCodeFirstGenerateTemplates to false in this project",
         "CodeFirst",
             DiagnosticSeverity.Error,
-            isEnabledByDefault: true);
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF124"));
 
     private static bool TryGetRelativeViewPath(
             string path,

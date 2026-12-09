@@ -8,8 +8,14 @@ namespace Shorthand.UmbracoCodeFirst;
 /// </remarks>
 internal static class CodeFirstDiagnosticConstants {
     /// <summary>
-    /// Base URL for diagnostic documentation on GitHub.
+    /// Base URL for diagnostic documentation on the documentation site (gh-pages/docs/analyzers).
     /// </summary>
     internal const string DocumentationBaseUrl =
-        "https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst/blob/develop/docs/analyzers";
+        "https://karl-sjogren.github.io/Shorthand.UmbracoCodeFirst/docs/analyzers";
+
+    /// <summary>
+    /// Returns the documentation page for a diagnostic, e.g. <c>.../docs/analyzers/ucf100</c> for UCF100.
+    /// </summary>
+    internal static string HelpLinkUri(string diagnosticId) =>
+        DocumentationBaseUrl + "/" + diagnosticId.ToLowerInvariant();
 }

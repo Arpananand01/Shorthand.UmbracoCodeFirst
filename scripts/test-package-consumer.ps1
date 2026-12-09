@@ -74,6 +74,10 @@ try {
             throw "The consumer schema does not describe $setting correctly."
         }
     }
+    $templateViewsDirectory = $schema.properties.Shorthand.properties.UmbracoCodeFirst.properties.TemplateViewsDirectory
+    if ($templateViewsDirectory.type -ne 'string' -or [string]::IsNullOrWhiteSpace($templateViewsDirectory.description)) {
+        throw "The consumer schema does not describe TemplateViewsDirectory under Shorthand:UmbracoCodeFirst."
+    }
 
     $items = (dotnet msbuild $fixture "-p:CodeFirstPackageVersion=$version" '-p:CodeFirstDuplicateViewInput=true' '-target:ShorthandUmbracoCodeFirstCollectTemplates' '-getItem:AdditionalFiles' | Out-String) | ConvertFrom-Json
     if ($LASTEXITCODE -ne 0) { throw "Could not inspect template inputs." }

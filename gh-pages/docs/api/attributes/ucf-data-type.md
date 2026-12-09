@@ -1,0 +1,125 @@
+---
+sidebar_position: 4
+title: "UCFDataType"
+---
+
+# UCFDataType
+
+`UCFDataTypeAttribute` declares a Data Type: a property editor plus its configuration. The generator adds
+a `public const string Alias` to the class, which properties use to reference the Data Type
+(`[UCFProperty("Title", TextDataType.Alias)]`).
+
+## Usage
+
+```csharp
+[AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+public sealed class UCFDataTypeAttribute : Attribute
+```
+
+- Targets: classes. The class must be `partial`; it usually has no body.
+- `AllowMultiple`: `false`. Inherited: no. Sealed: yes.
+
+## Constructors
+
+```csharp
+public UCFDataTypeAttribute(string name, Type editor)
+public UCFDataTypeAttribute(string name, Type editor, Type configurationType)
+public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlias)
+```
+
+| Parameter | Description |
+| --------- | ----------- |
+| `name` | The Data Type name shown in the backoffice. |
+| `editor` | An editor class from [`UmbracoEditors`](../property-editors.md), such as `typeof(UmbracoEditors.TextBox)`. Its public `Alias` and `UiAlias` constants are read; a type without them throws `ArgumentException`. |
+| `configurationType` | A configuration class; sets `ConfigurationType`. |
+| `editorAlias`, `editorUiAlias` | The editor alias and UI alias as strings, for editors that are not in the catalog (for example a package's editor). |
+
+## Properties
+
+| Property | Type | Default | Description |
+| -------- | ---- | ------- | ----------- |
+| `Name` | `string` | – | The Data Type name. |
+| `Alias` | `string?` | derived from `Name` | The code-first identity of the Data Type, also emitted as the generated `Alias` constant. |
+| `EditorAlias` | `string` | – | The property editor alias, such as `Umbraco.TextBox`. |
+| `EditorUiAlias` | `string` | – | The property editor UI alias, such as `Umb.PropertyEditorUi.TextBox`. |
+| `Editor` | `Type?` | `null` | The editor class passed to the constructor; `null` for the string constructor. |
+| `ConfigurationType` | `Type?` | `null` | A configuration class. Takes precedence over `ConfigurationJson`. |
+| `ConfigurationJson` | `string?` | `null` | The editor configuration as a JSON object. |
+
+## Behaviour
+
+- **Alias.** Umbraco Data Types have no alias, so the code-first alias is stored in the Data Type's
+  configuration under the key `shorthand.umbraco-codefirst`. That entry also marks the Data Type as owned
+  by code first. Data Type aliases share a scope with content type aliases for
+  [UCF101](../../analyzers/ucf101.md).
+- **Configuration type.** Two forms are supported:
+  1. A class deriving from the generated `UmbracoEditors.<Editor>.Configuration` (or any
+     `CodeFirstEditorConfigurationDefinition`). It is created at runtime with its parameterless
+     constructor and serialized to camelCase JSON, leaving out `null` properties. This is the typed and
+     recommended form; see [Property editors and configuration](../property-editors.md).
+  2. Any class with public `const` fields (string, bool or numeric); it does not have to be static.
+     The constants are serialized to camelCase JSON at compile time, or a single `const string Json`
+     is used as is. Optional `EditorId` and `SchemaVersion` constants
+     override the editor id and schema version. A class with no usable constants is
+     [UCF111](../../analyzers/ucf111.md); a constant of another type is
+     [UCF112](../../analyzers/ucf112.md).
+- **Configuration is merged.** The JSON is merged into the existing configuration: the declared top-level
+  keys are overwritten, keys you do not declare are kept. A setting you remove from code therefore stays
+  at its last value in Umbraco.
+- **Editor changes.** Changing the editor updates the Data Type. An editor that is not installed fails
+  the item.
+- **Ownership.** A Data Type is found only by the ownership key in its configuration, never by name. A
+  Data Type created in the backoffice has no such key, so it is never matched or adopted: code first
+  creates its own Data Type next to it, and Umbraco may add a `" (1)"` suffix to the new one's name
+  when the names clash.
+- **Ordering.** Data Types synchronize before content types. Block editors that reference Element Types
+  are created first as placeholders and configured after the Element Types exist.
+- **Compatibility.** The analyzers compare each property's CLR type with the editor's documented return
+  type ([UCF109](../../analyzers/ucf109.md)) and check string editor aliases against the catalog
+  ([UCF108](../../analyzers/ucf108.md)).
+
+## Diagnostics
+
+- [UCF100](../../analyzers/ucf100.md) Invalid alias
+- [UCF101](../../analyzers/ucf101.md) Duplicate alias
+- [UCF108](../../analyzers/ucf108.md) Unknown editor alias
+- [UCF109](../../analyzers/ucf109.md) Incompatible editor type
+- [UCF111](../../analyzers/ucf111.md) Invalid data type configuration
+- [UCF112](../../analyzers/ucf112.md) Unsupported data type configuration setting
+- [UCF132](../../analyzers/ucf132.md) Invalid color picker color
+
+## Examples
+
+An editor without configuration:
+
+```csharp snippet="Reference/Models/TextDataTypes.cs#editor-type" title="Models/TextDataTypes.cs"
+```
+
+A typed configuration class:
+
+```csharp snippet="Reference/Models/TextDataTypes.cs#typed-configuration" title="Models/TextDataTypes.cs"
+```
+
+Raw JSON, a constants class, and the string constructor:
+
+```csharp snippet="Reference/Models/TextDataTypes.cs#configuration-json" title="Models/TextDataTypes.cs"
+```
+
+```csharp snippet="Reference/Models/TextDataTypes.cs#constant-configuration" title="Models/TextDataTypes.cs"
+```
+
+```csharp snippet="Reference/Models/TextDataTypes.cs#explicit-editor-aliases" title="Models/TextDataTypes.cs"
+```
+
+An explicit alias and a folder:
+
+```csharp snippet="Reference/Models/TextDataTypes.cs#explicit-alias" title="Models/TextDataTypes.cs"
+```
+
+The generated constant:
+
+```csharp title="TextDataType.DataType.g.cs"
+public partial class TextDataType {
+    public const string Alias = "text";
+}
+```
