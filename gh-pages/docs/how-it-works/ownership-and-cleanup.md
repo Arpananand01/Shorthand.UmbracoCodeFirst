@@ -42,9 +42,9 @@ A definition without an ownership record is never changed by synchronization:
   First, delete it (after moving any content) or give the declaration another alias.
 - **Data Types** are looked up by their ownership record only, so a manual Data Type is never matched,
   not even when it has the same name. The code-first Data Type is created next to it.
-- **Languages** are the one kind that can be adopted: an existing language with the declared ISO code is
-  taken over when its mandatory and fallback settings (and its name, if one is declared) already match.
-  Otherwise it is `Skipped`.
+- **Languages** are the one kind that is adopted: an existing language with the declared ISO code is
+  taken over, and its mandatory and fallback settings (and its name, if one is declared) are replaced
+  by the declared ones.
 - **Webhooks** created in the backoffice are never adopted; the code-first webhook is created as a
   separate webhook.
 

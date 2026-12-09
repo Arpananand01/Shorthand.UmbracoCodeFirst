@@ -3,7 +3,9 @@ namespace Shorthand.UmbracoCodeFirst.Attributes;
 /// <summary>Declares a code-first Umbraco language on a partial class.</summary>
 /// <remarks>
 /// The generator adds a <c>public const string IsoCode</c> to the class. A language that already exists with
-/// the same ISO code, such as the installer's <c>en-US</c>, is adopted. Languages are never deleted.
+/// the same ISO code, such as the installer's <c>en-US</c> or one added in the backoffice, is adopted: the
+/// declared settings are applied to it, and its name only changes when <see cref="Name"/> is set. Languages
+/// are never deleted.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
 public sealed class UCFLanguageAttribute : Attribute {

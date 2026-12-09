@@ -420,8 +420,8 @@ display name.
 | `IsMandatory` | named | Require content in this language before publishing. |
 | `FallbackLanguage` | named | Another `UCFLanguage` class to fall back to. |
 
-An existing language with the same ISO code is adopted when its settings already match, and
-skipped otherwise. Languages are never deleted. See
+An existing language with the same ISO code is adopted and the declared settings are applied to
+it. Languages are never deleted. See
 [Languages and variations](languages.md).
 
 ## `UCFWebhook` – class

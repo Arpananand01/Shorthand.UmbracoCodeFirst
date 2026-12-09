@@ -90,7 +90,7 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
     }
 
     [Fact]
-    public async Task SynchronizeAsync_ManualAndInvalidLanguages_SkipsCustomizedManualLanguageAndFailsInvalidCode_Async() {
+    public async Task SynchronizeAsync_ManualAndInvalidLanguages_AdoptsCustomizedManualLanguageAndFailsInvalidCode_Async() {
         // Arrange
         EnsureEnabled();
         using var scope = fixture.Services.CreateScope();
@@ -116,12 +116,12 @@ public class LanguageIntegrationTests(UmbracoIntegrationFixture fixture) : IClas
         var invalid = report.Items.Single(item => item.Alias == "xx-NOTREAL");
         invalid.Status.ShouldBe(SynchronizationStatus.Failed);
         invalid.Message.ShouldNotBeNull().ShouldContain("not a known culture");
-        report.Items.Single(item => item.Alias == "fi-FI").Status.ShouldBe(SynchronizationStatus.Skipped);
+        report.Items.Single(item => item.Alias == "fi-FI").Status.ShouldBe(SynchronizationStatus.Updated);
         report.Items.Where(item => item.Kind == CodeFirstDefinitionKind.Language && item.Alias != "xx-NOTREAL")
             .ShouldAllBe(item => item.Status != SynchronizationStatus.Failed);
-        var untouched = (await languageService.GetAsync("fi-FI")).ShouldNotBeNull();
-        untouched.CultureName.ShouldBe("Manual Finnish");
-        untouched.IsMandatory.ShouldBeTrue();
+        var adopted = (await languageService.GetAsync("fi-FI")).ShouldNotBeNull();
+        adopted.CultureName.ShouldBe("Manual Finnish");
+        adopted.IsMandatory.ShouldBeFalse();
     }
 
     internal static async Task SynchronizeSampleAsync(IServiceProvider services) {

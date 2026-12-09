@@ -94,8 +94,8 @@ Every definition in the registry gets exactly one result:
 | `Failed` | An error occurred. The message is the exception message. Other definitions still run. |
 
 `Updated` is only reported when a value actually changed; a definition is not saved just because
-synchronization ran. A Language that existed without being owned and is adopted in this run is also
-reported as `Updated` or `Unchanged`, depending on whether anything was saved; it is owned from then on. What "owned" means is described in [Ownership and cleanup](ownership-and-cleanup.md).
+synchronization ran. A Language that existed without being owned is adopted, and reported as `Updated`
+or `Unchanged` depending on whether its settings already matched; it is owned from then on. What "owned" means is described in [Ownership and cleanup](ownership-and-cleanup.md).
 
 ## What is applied
 
@@ -110,7 +110,7 @@ not "reset it".
 | Found by | ISO code. |
 | Created with | ISO code, name (the declared name, or the culture's English name), default, mandatory, fallback. |
 | Updated | Mandatory and fallback. The name only when one is declared. `IsDefault = true` makes it the default; a declaration without it never unsets the default. |
-| Existing, not owned | Adopted only when its mandatory and fallback settings (and name, if declared) already match; otherwise `Skipped`. |
+| Existing, not owned | Adopted: the declared settings are applied as for an owned Language, and it is owned from then on. |
 | Never | Deleted. |
 
 ### Templates

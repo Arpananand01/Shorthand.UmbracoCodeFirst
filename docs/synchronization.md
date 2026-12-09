@@ -167,8 +167,8 @@ See [Block editors](property-editors.md#block-editors) for authoring and key sta
 ## Languages
 
 Languages declared with `UCFLanguage` are applied before everything else, each after its fallback
-language. An existing language with the same ISO code is adopted only when its settings already
-match the declaration, otherwise it is skipped; the default is only ever moved, never unset;
+language. An existing language with the same ISO code is adopted and the declared settings are
+applied to it; the default is only ever moved, never unset;
 languages are never deleted. See [Languages and variations](languages.md).
 
 ## Webhooks
