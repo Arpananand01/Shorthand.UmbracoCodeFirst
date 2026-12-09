@@ -12,7 +12,22 @@ generated registry next to the result of the latest [synchronization](synchroniz
 see what Code First did at startup and why something failed. Apart from the cleanup action, the page
 is read-only: definitions are changed in code.
 
-The package also adds a **Code First on GitHub** link to the backoffice Help menu.
+The package also adds a **Code First on GitHub** link to the backoffice Help menu, and a **Code First**
+dashboard to the Content section.
+
+## The Content dashboard
+
+The dashboard is the first tab on the Content section's start page. It is shown only to users with
+access to the Settings section, and it uses the same status endpoint as the page:
+
+- after a synchronization without skipped or failed definitions, one line with the number of
+  definitions and when the run completed;
+- otherwise the failed and skipped counts, the synchronization error if there was one, and a table of
+  the failed and skipped definitions with their kind, name, alias and message (the failed count can be
+  higher than the number of rows, because it also counts failed properties and groups);
+- before the first report, a message that no synchronization report is available.
+
+**Open Code First** links to the full page.
 
 ## The header
 

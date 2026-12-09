@@ -55,6 +55,15 @@ not deploy Debug builds if the source is sensitive.
 
 The report on the page is kept in memory: restarting the site synchronizes again and replaces it.
 
+## The Code First dashboard
+
+The **Content** section's start page also has a **Code First** dashboard, which opens first for users
+who have access to the Settings section. It says how many definitions were synchronized and when.
+When something was skipped or failed, it lists those definitions with their messages instead, so a
+problem after a deploy is visible without opening Settings. **Open Code First** goes to the full page.
+
+![The Code First dashboard on the Content start page after a successful synchronization](/img/screenshots/content-code-first-dashboard.png)
+
 ## Clean up obsolete definitions
 
 Synchronization never deletes anything. Rename the Quote block's Author property to see what that
@@ -64,6 +73,8 @@ with its content, because removing it from code does not remove it from Umbraco.
 
 To remove it, select **Clean up obsolete items** on the Code First page. A preview lists every
 candidate with its kind, name, alias and parent.
+
+![The cleanup preview listing the Quote block's old Author property](/img/screenshots/code-first-cleanup.png)
 
 Select **Cancel** to leave everything as it is, or **Proceed with cleanup** to delete the listed
 items. The result says how many were removed and lists anything Umbraco refused to delete, for
