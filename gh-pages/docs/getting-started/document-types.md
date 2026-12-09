@@ -78,12 +78,6 @@ created at the root of the content tree, the Blog below it, and Blog Posts below
 - **`AllowAsRoot = true`** on the Start Page lets it be created at the content root. It is shown in
   full on the [Element Types and blocks](element-types-and-blocks.md) page.
 
-:::warning
-Write `AllowedChildAliases` with `new[] { ... }` when it uses `ModelTypeAlias` constants. The
-generator cannot read generated constants inside a collection expression (`[...]`) and reports
-[UCF113](../analyzers/ucf113.md). Plain string literals work in either form.
-:::
-
 ## Run the site
 
 Restart the site. **Settings > Document Types** has a **Pages** folder with **Blog Post**, **Blog**

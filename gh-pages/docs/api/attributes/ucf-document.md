@@ -54,9 +54,8 @@ public UCFDocumentAttribute(string name)
   allowed list is [UCF119](../../analyzers/ucf119.md). Removing `DefaultTemplateAlias` later does not clear
   the default Template: the one already set in Umbraco stays as it is.
 - **Allowed children.** Synchronized on every run, in the declared order. Use string constants or another
-  generated model's `ModelTypeAlias` in an array creation expression
-  (`new[] { ArticleComment.ModelTypeAlias }`); an expression the generator cannot resolve is
-  [UCF113](../../analyzers/ucf113.md). An alias that matches no Document Type fails the item at runtime.
+  generated model's `ModelTypeAlias` (`[ArticleComment.ModelTypeAlias]`); an expression the generator
+  cannot resolve is [UCF113](../../analyzers/ucf113.md). An alias that matches no Document Type fails the item at runtime.
 - **Ownership.** A Document Type is created when no type with the alias exists. If one exists that code
   first did not create, synchronization skips it rather than taking it over. See
   [Ownership and cleanup](../../how-it-works/ownership-and-cleanup.md).

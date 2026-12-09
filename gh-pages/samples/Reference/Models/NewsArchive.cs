@@ -4,7 +4,7 @@ using Shorthand.UmbracoCodeFirst.Metadata;
 namespace MyProject.Models;
 
 // <snippet:collection>
-[UCFDocument("News Archive", AllowAsRoot = true, AllowedChildAliases = new[] { NewsItem.ModelTypeAlias })]
+[UCFDocument("News Archive", AllowAsRoot = true, AllowedChildAliases = [NewsItem.ModelTypeAlias])]
 [UCFCollection(typeof(NewsCollection))]
 public partial class NewsArchive;
 

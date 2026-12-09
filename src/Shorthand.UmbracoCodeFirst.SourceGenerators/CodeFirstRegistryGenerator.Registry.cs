@@ -471,12 +471,17 @@ public sealed partial class CodeFirstRegistryGenerator {
             arrayExpression = parenthesizedArray.Expression;
         }
 
-        var expressions = arrayExpression switch {
-            ArrayCreationExpressionSyntax { Initializer: { } initializer } => initializer.Expressions.ToArray(),
-            ImplicitArrayCreationExpressionSyntax array => array.Initializer.Expressions.ToArray(),
+        var elements = arrayExpression switch {
+            ArrayCreationExpressionSyntax { Initializer: { } initializer } => initializer.Expressions.ToArray<SyntaxNode>(),
+            ImplicitArrayCreationExpressionSyntax array => array.Initializer.Expressions.ToArray<SyntaxNode>(),
+            CollectionExpressionSyntax collection => collection.Elements
+                .Select(static SyntaxNode (element) => element is ExpressionElementSyntax expressionElement
+                    ? expressionElement.Expression
+                    : element)
+                .ToArray(),
             _ => null,
         };
-        if(expressions is null) {
+        if(elements is null) {
             context.ReportDiagnostic(Diagnostic.Create(
                 _unresolvedAllowedChild, argument.Expression.GetLocation(), argument.Expression.ToString(), definition.Name));
             return "[]";
@@ -484,7 +489,14 @@ public sealed partial class CodeFirstRegistryGenerator {
 
         var semanticModel = compilation.GetSemanticModel(argument.SyntaxTree);
         var aliases = new List<string>();
-        foreach(var expression in expressions) {
+        foreach(var element in elements) {
+            if(element is not ExpressionSyntax expression) {
+                // Spread elements (..values) cannot be resolved to individual aliases.
+                context.ReportDiagnostic(Diagnostic.Create(
+                    _unresolvedAllowedChild, element.GetLocation(), element.ToString(), definition.Name));
+                continue;
+            }
+
             var constant = semanticModel.GetConstantValue(expression);
             if(constant.HasValue) {
                 aliases.Add(constant.Value?.ToString() ?? string.Empty);

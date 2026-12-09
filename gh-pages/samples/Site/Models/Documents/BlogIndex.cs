@@ -12,7 +12,7 @@ namespace MySite.Models.Documents;
     Alias = "blogIndex",
     Icon = UmbracoIcons.Newspaper,
     Variations = "Culture",
-    AllowedChildAliases = new[] { BlogPost.ModelTypeAlias },
+    AllowedChildAliases = [BlogPost.ModelTypeAlias],
     DefaultTemplateAlias = UmbracoTemplates.BlogIndex,
     AllowedTemplateAliases = [UmbracoTemplates.BlogIndex, UmbracoTemplates.Blog.Rss])]
 [UCFComposite(typeof(SeoComposition))]
