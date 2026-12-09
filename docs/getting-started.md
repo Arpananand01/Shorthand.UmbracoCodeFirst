@@ -59,6 +59,8 @@ The generator derives the internal alias from the name and adds `public const st
 class, so properties can reference it as `CodeFirstDecimalDataType.Alias`. Use the optional named
 `Alias` property when the derived alias is not suitable.
 
+**Note:** Data Type aliases must be unique across code-first declarations. If multiple Data Types have the same code-first alias, synchronization reports them as `Failed` and does not apply them. If an existing Data Type is not owned by code-first, it is left untouched and reported as `Skipped`. See [Synchronization outcomes](/synchronization.md#outcomes).
+
 ## 2. Declare a Document Type
 
 ```csharp
