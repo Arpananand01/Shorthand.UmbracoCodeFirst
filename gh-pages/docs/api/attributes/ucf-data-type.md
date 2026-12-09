@@ -76,7 +76,8 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - **Built-in names.** Umbraco's own Data Types, such as `Textstring`, `Textarea` or `Tags`, are the
   exception: a declaration with one of their names is created next to the built-in one, and Umbraco
   names it with a `" (1)"`-style suffix. That works, but two Data Types with almost the same name are
-  confusing in the backoffice, so choose another name.
+  confusing in the backoffice, so choose another name. [UCF134](../../analyzers/ucf134.md) points
+  out such a name at compile time.
 - **Ordering.** Data Types synchronize before content types. Block editors that reference Element Types
   are created first as placeholders and configured after the Element Types exist.
 - **Compatibility.** The analyzers compare each property's CLR type with the editor's documented return
@@ -92,6 +93,7 @@ public UCFDataTypeAttribute(string name, string editorAlias, string editorUiAlia
 - [UCF111](../../analyzers/ucf111.md) Invalid data type configuration
 - [UCF112](../../analyzers/ucf112.md) Unsupported data type configuration setting
 - [UCF132](../../analyzers/ucf132.md) Invalid color picker color
+- [UCF134](../../analyzers/ucf134.md) Data Type name is used by a built-in Umbraco Data Type
 
 ## Examples
 

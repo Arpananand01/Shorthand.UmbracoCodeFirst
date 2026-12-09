@@ -33,6 +33,7 @@ public class AnalyzerInfrastructureTests : AnalyzerTestBase {
             ["UCF130"] = $"{documentationBaseUrl}/ucf130",
             ["UCF131"] = $"{documentationBaseUrl}/ucf131",
             ["UCF132"] = $"{documentationBaseUrl}/ucf132",
+            ["UCF134"] = $"{documentationBaseUrl}/ucf134",
         });
     }
 

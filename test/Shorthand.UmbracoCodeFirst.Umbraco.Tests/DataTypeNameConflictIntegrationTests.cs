@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
 using Shorthand.UmbracoCodeFirst.Contracts;
 using Shorthand.UmbracoCodeFirst.Metadata;
 using Shorthand.UmbracoCodeFirst.Synchronization;
@@ -78,6 +79,23 @@ public class DataTypeNameConflictIntegrationTests(UmbracoIntegrationFixture fixt
         var created = textareas.Single(dataType => dataType.Key != Constants.DataTypes.Guids.TextareaGuid);
         services.GetRequiredService<IContentTypeService>().Get("builtInNamePage").ShouldNotBeNull()
             .PropertyTypes.Single(property => property.Alias == "heading").DataTypeKey.ShouldBe(created.Key);
+    }
+
+    [Fact]
+    public async Task UmbracoBuiltInDataTypeNames_FreshInstall_MatchesNamesOfBuiltInDataTypesAsync() {
+        // Arrange
+        EnsureEnabled();
+        using var scope = fixture.Services.CreateScope();
+        var dataTypeService = scope.ServiceProvider.GetRequiredService<IDataTypeService>();
+
+        // Act
+        var names = (await dataTypeService.GetAllAsync([.. UmbracoBuiltInDataTypes.Keys]))
+            .Select(dataType => dataType.Name!)
+            .ToArray();
+
+        // Assert
+        names.Length.ShouldBe(UmbracoBuiltInDataTypes.Keys.Count);
+        names.ShouldBe(UmbracoBuiltInDataTypeNames.Names, ignoreOrder: true);
     }
 
     private void EnsureEnabled() {

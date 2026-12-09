@@ -114,6 +114,7 @@ open the documentation for the rule.
 | [UCF131](ucf131.md) | Invalid history cleanup | Warning | Analyzer | Yes |
 | [UCF132](ucf132.md) | Invalid color picker color | Warning | Analyzer | Yes |
 | [UCF133](ucf133.md) | Invalid webhook declaration | Error | Source generator | No |
+| [UCF134](ucf134.md) | Data Type name is used by a built-in Umbraco Data Type | Info | Analyzer | No |
 
 Code fixes for source generator diagnostics are provided by the analyzer package, so they appear in the
 IDE like any other code fix.

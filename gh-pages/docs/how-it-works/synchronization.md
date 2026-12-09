@@ -151,7 +151,8 @@ and only when the content differs.
   owned by Code First already exists. Rename the declaration or delete the manual Data Type.", and
   every type that uses it fails with a message that points at the clash. Umbraco's built-in Data
   Types, such as `Textstring` or `Textarea`, do not count: a declaration with one of their names is
-  created next to it as `Textarea (1)`. Pick a distinct name to avoid the near-duplicate.
+  created next to it as `Textarea (1)`. Pick a distinct name to avoid the near-duplicate;
+  [UCF134](../analyzers/ucf134.md) reports these names at compile time.
 - **Suffixed names.** A code-first Data Type that Umbraco created as `Cooking Time (1)`, for example
   next to a built-in one or before name clashes were checked, stays owned: it keeps updating, and the
   suffixed name is accepted rather than renamed on every run.

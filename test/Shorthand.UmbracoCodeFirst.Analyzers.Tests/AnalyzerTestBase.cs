@@ -111,6 +111,7 @@ public abstract class AnalyzerTestBase {
         new MandatoryMessageWithoutMandatoryAnalyzer(),
         new InvalidHistoryCleanupAnalyzer(),
         new InvalidColorPickerItemAnalyzer(),
+        new BuiltInDataTypeNameAnalyzer(),
     ];
 
     protected static string Source(string source) {

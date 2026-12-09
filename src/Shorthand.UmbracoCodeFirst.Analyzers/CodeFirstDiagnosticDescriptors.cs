@@ -164,4 +164,13 @@ internal static class CodeFirstDiagnosticDescriptors {
             DiagnosticSeverity.Warning,
             isEnabledByDefault: true,
             helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF132"));
+
+    public static readonly DiagnosticDescriptor BuiltInDataTypeName = new(
+            CodeFirstDiagnosticIds.BuiltInDataTypeName,
+        "Data Type name is used by a built-in Umbraco Data Type",
+        "The Data Type name '{0}' is used by a built-in Umbraco Data Type. Synchronization creates a second Data Type, which Umbraco names '{0} (1)'. Choose another name.",
+        "CodeFirst",
+            DiagnosticSeverity.Info,
+            isEnabledByDefault: true,
+            helpLinkUri: CodeFirstDiagnosticConstants.HelpLinkUri("UCF134"));
 }
