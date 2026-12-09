@@ -47,6 +47,71 @@
   --docusaurus-highlighted-code-line-bg: rgba(177, 151, 252, 0.14);
 }
 
+/*
+ * Announcement bar: the "experimental" warning. Amber instead of the default white so it stands
+ * out against the dark navbar without glaring: solid amber with dark text in light mode, a dark
+ * amber tint with amber text in dark mode. docusaurus.config.ts points the bar's inline colours
+ * at these variables.
+ */
+:root {
+  --ucf-announcement-background: #ffb938;
+  --ucf-announcement-text: #241a00;
+  --ucf-announcement-border: rgba(36, 26, 0, 0.25);
+  --ucf-announcement-label-background: #241a00;
+  --ucf-announcement-label-text: #ffb938;
+}
+
+[data-theme='dark'] {
+  --ucf-announcement-background: #3b2a06;
+  --ucf-announcement-text: #ffd27a;
+  --ucf-announcement-border: #ffb938;
+  --ucf-announcement-label-background: #ffb938;
+  --ucf-announcement-label-text: #241a00;
+}
+
+@media (min-width: 997px) {
+  html:root {
+    --docusaurus-announcement-bar-height: 2.75rem;
+  }
+}
+
+.theme-announcement-bar {
+  border-bottom: 1px solid var(--ucf-announcement-border);
+}
+
+.theme-announcement-bar > div {
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.theme-announcement-bar a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  white-space: nowrap;
+}
+
+.theme-announcement-bar a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.ucf-announcement__label {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.05rem 0.6rem;
+  border-radius: 999px;
+  background: var(--ucf-announcement-label-background);
+  color: var(--ucf-announcement-label-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: 0.08em;
+}
+
 /* Navbar: always dark, like the logo's own background, with a thin gradient rule underneath. */
 .navbar {
   border-bottom: 2px solid transparent;

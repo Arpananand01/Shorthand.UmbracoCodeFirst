@@ -81,7 +81,11 @@ const config: Config = {
     announcementBar: {
       id: 'experimental',
       content:
-        'Shorthand.UmbracoCodeFirst is an experiment, not a production-ready library. It may change a lot or stop being developed. <a href="https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst#readme">Read more</a>',
+        '<span class="ucf-announcement__label">Experimental</span> Shorthand.UmbracoCodeFirst is an experiment, not a production-ready library. It may change a lot or stop being developed. <a href="https://github.com/karl-sjogren/Shorthand.UmbracoCodeFirst#readme">Read more</a>',
+      // The theme applies these as inline styles, so they point at variables that
+      // src/css/custom.css defines per colour mode.
+      backgroundColor: 'var(--ucf-announcement-background)',
+      textColor: 'var(--ucf-announcement-text)',
       isCloseable: false,
     },
     colorMode: {
