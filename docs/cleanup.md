@@ -8,14 +8,17 @@ alternative when obsolete definitions should be removed.
 
 1. Open **Settings > Advanced > Code First**.
 2. Select **Clean up obsolete items**.
-3. Review the preview table. It lists the kind, name, alias and parent of every candidate.
-4. Select **Cancel** to leave everything untouched, or **Proceed with cleanup** to apply the list.
-5. The result reports the number removed and any individual failures. Refreshing the status tables
-   shows the remaining generated definitions.
+3. Review the preview table. It lists the kind, name, alias and parent of every candidate, each with a
+   checkbox. All items start out selected; uncheck the ones to keep, such as properties added by hand.
+4. Select **Cancel** to leave everything untouched, or **Proceed with cleanup** to remove the selected
+   items.
+5. The result reports the number removed, any individual failures and the selected items that were
+   skipped. Refreshing the status tables shows the remaining generated definitions.
 
 The cleanup is never run automatically during synchronization. The preview and apply operations
-both recalculate the candidates from the current registry, so the apply operation does not trust a
-stale client-side list.
+both recalculate the candidates from the current registry. The apply operation receives the keys of
+the selected items and only removes those that are still candidates, so it does not trust a stale
+client-side list. A selected group or tab that still holds unselected properties is skipped.
 
 ## Candidates
 

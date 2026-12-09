@@ -18,10 +18,14 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
 
-export const postShorthandumbracocodefirstbackofficeCleanup = <ThrowOnError extends boolean = true>(options?: Options<PostShorthandumbracocodefirstbackofficeCleanupData, ThrowOnError>): RequestResult<PostShorthandumbracocodefirstbackofficeCleanupResponses, PostShorthandumbracocodefirstbackofficeCleanupErrors, ThrowOnError> => (options?.client ?? client).post<PostShorthandumbracocodefirstbackofficeCleanupResponses, PostShorthandumbracocodefirstbackofficeCleanupErrors, ThrowOnError>({
+export const postShorthandumbracocodefirstbackofficeCleanup = <ThrowOnError extends boolean = true>(options: Options<PostShorthandumbracocodefirstbackofficeCleanupData, ThrowOnError>): RequestResult<PostShorthandumbracocodefirstbackofficeCleanupResponses, PostShorthandumbracocodefirstbackofficeCleanupErrors, ThrowOnError> => (options.client ?? client).post<PostShorthandumbracocodefirstbackofficeCleanupResponses, PostShorthandumbracocodefirstbackofficeCleanupErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
     url: '/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/cleanup',
-    ...options
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 export const getShorthandumbracocodefirstbackofficeCleanupPreview = <ThrowOnError extends boolean = true>(options?: Options<GetShorthandumbracocodefirstbackofficeCleanupPreviewData, ThrowOnError>): RequestResult<GetShorthandumbracocodefirstbackofficeCleanupPreviewResponses, GetShorthandumbracocodefirstbackofficeCleanupPreviewErrors, ThrowOnError> => (options?.client ?? client).get<GetShorthandumbracocodefirstbackofficeCleanupPreviewResponses, GetShorthandumbracocodefirstbackofficeCleanupPreviewErrors, ThrowOnError>({

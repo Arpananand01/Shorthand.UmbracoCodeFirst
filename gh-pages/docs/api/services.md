@@ -67,7 +67,7 @@ Namespace `Shorthand.UmbracoCodeFirst.Backoffice.Contracts`.
 
 | Contract | Members | Purpose |
 | -------- | ------- | ------- |
-| `ICodeFirstCleanupService` | `Task<CodeFirstCleanupResponse> PreviewAsync()`, `Task<CodeFirstCleanupResult> ApplyAsync()` | Lists and removes what code first owns but no longer declares. |
+| `ICodeFirstCleanupService` | `Task<CodeFirstCleanupResponse> PreviewAsync()`, `Task<CodeFirstCleanupResult> ApplyAsync()`, `Task<CodeFirstCleanupResult> ApplyAsync(IEnumerable<string> selectedKeys)` | Lists and removes what code first owns but no longer declares. `ApplyAsync()` removes everything in a fresh preview; the overload removes only the selected items, by `Key`, that are still in a fresh preview. |
 | `ICodeFirstGeneratedSourceService` | `string? GetId(int definitionIndex)`, `IReadOnlyList<CodeFirstGeneratedSource>? GetSources(string id)` | Serves the generated sources shown in the dashboard. |
 | `ICodeFirstOwnershipStore` | `CodeFirstDocumentTypeOwnership? Get(string alias, Guid documentTypeKey)`, `void Set(string alias, Guid documentTypeKey, IEnumerable<string> compositionAliases)` | Records which content types (and which of their compositions) code first created. |
 
@@ -80,13 +80,20 @@ The cleanup types (namespace `Shorthand.UmbracoCodeFirst.Backoffice.Cleanup`):
 - `CodeFirstCleanupResponse(IReadOnlyList<CodeFirstCleanupItem> Items)`: the preview.
 - `CodeFirstCleanupItem(string Kind, string Alias, string Name, string? ParentAlias = null, string? ParentKind = null)`.
   `Kind` is `DataType`, `DocumentType`, `MediaType`, `MemberType`, `Webhook`, `Composition`, `Property`,
-  `Group` or `Tab`; the last four have a parent type.
+  `Group` or `Tab`; the last four have a parent type. `Key` (`Kind:ParentKind:ParentAlias:Alias`)
+  identifies the item in a selection.
+- `CodeFirstCleanupRequest(IReadOnlyList<string> Keys)`: the body of `POST cleanup`, the keys of the
+  items to remove.
 - `CodeFirstCleanupResult(int RemovedCount, IReadOnlyList<CodeFirstCleanupItem> Removed,
-  IReadOnlyList<CodeFirstCleanupFailure> Failed)` and `CodeFirstCleanupFailure(CodeFirstCleanupItem Item,
-  string Message)`.
+  IReadOnlyList<CodeFirstCleanupFailure> Failed, IReadOnlyList<CodeFirstCleanupSkippedItem> Skipped)` and
+  `CodeFirstCleanupFailure(CodeFirstCleanupItem Item, string Message)`.
+- `CodeFirstCleanupSkippedItem(string Key, CodeFirstCleanupItem? Item, string Reason)`: an item left in
+  place. `Item` is `null` for a selected key that no longer matches an obsolete item; otherwise the item
+  could not be removed safely, such as a group that still holds properties that were not selected.
 
 Cleanup removes compositions and properties first, then groups and tabs (so a group that held only obsolete
-properties is empty by then), then whole types, Data Types and Webhooks.
+properties is empty by then), then whole types, Data Types and Webhooks. A selected group or tab that still
+holds properties at that point is skipped, so it never takes unselected properties with it.
 It deletes content values, so the backoffice always shows the preview first. See
 [Ownership and cleanup](../how-it-works/ownership-and-cleanup.md).
 
@@ -103,7 +110,7 @@ a signed-in backoffice user (`BackOfficeAccess` policy).
 | `GET` | `generated-source/{id}` | The generated sources of one definition. Requires access to the Settings section; `404` when not found. Sources are only available in the Development environment for projects built in `Debug`. |
 | `GET` | `cleanup-preview` | `CodeFirstCleanupResponse`. |
 | `GET` | `reconciliation-preview` | `CodeFirstReconciliationPreview(SynchronizationReport Synchronization, CodeFirstCleanupResponse Cleanup)` (namespace `Shorthand.UmbracoCodeFirst.Backoffice.Reconciliation`): the last report and the cleanup preview together. |
-| `POST` | `cleanup` | Runs the cleanup and returns `CodeFirstCleanupResult`. |
+| `POST` | `cleanup` | Takes a `CodeFirstCleanupRequest` with the keys of the items to remove, removes the selected items that are still obsolete and returns `CodeFirstCleanupResult`. A selection is required: `400` without a body, and an empty `Keys` list removes nothing. |
 
 The OpenAPI document is at `/umbraco/openapi/shorthandumbracocodefirstbackoffice.json`. The API is meant for
 the dashboard and may change between versions; prefer the C# contracts in your own code.

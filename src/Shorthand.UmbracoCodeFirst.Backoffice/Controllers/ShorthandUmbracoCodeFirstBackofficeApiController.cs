@@ -115,9 +115,19 @@ public class ShorthandUmbracoCodeFirstBackofficeApiController : ShorthandUmbraco
         [FromServices] ICodeFirstCleanupService cleanupService) =>
         new(reportStore.Current, await cleanupService.PreviewAsync());
 
+    // The dashboard is the only client of this endpoint and always sends the items the user selected, so a
+    // selection is required. Removing everything in the preview remains available through
+    // ICodeFirstCleanupService.ApplyAsync() for code that wants it.
     [HttpPost("cleanup")]
     [ProducesResponseType<CodeFirstCleanupResult>(StatusCodes.Status200OK)]
-    public Task<CodeFirstCleanupResult> CleanupAsync(
-        [FromServices] ICodeFirstCleanupService cleanupService) =>
-        cleanupService.ApplyAsync();
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<CodeFirstCleanupResult>> CleanupAsync(
+        [FromBody] CodeFirstCleanupRequest request,
+        [FromServices] ICodeFirstCleanupService cleanupService) {
+        if(request?.Keys is null) {
+            return BadRequest();
+        }
+
+        return await cleanupService.ApplyAsync(request.Keys);
+    }
 }

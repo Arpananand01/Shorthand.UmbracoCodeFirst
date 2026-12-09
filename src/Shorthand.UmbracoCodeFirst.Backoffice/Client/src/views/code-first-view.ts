@@ -55,6 +55,9 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
   private cleanupRunning = false;
 
   @state()
+  private selectedCleanupKeys: ReadonlySet<string> = new Set();
+
+  @state()
   private activeTab?: string;
 
   connectedCallback(): void {
@@ -269,6 +272,8 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
 
   private renderCleanup() {
     const items = this.cleanup?.items ?? [];
+    const selectedCount = items.filter((item) => this.selectedCleanupKeys.has(item.key)).length;
+    const allSelected = items.length > 0 && selectedCount === items.length;
     return html`
       <uui-box class="cleanup-box" headline=${this.localize.term("codeFirst_cleanupHeadline")}>
         <p>${this.localize.term("codeFirst_cleanupDescription")}</p>
@@ -301,6 +306,24 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                     </ul>
                   `
                 : ""}
+              ${this.cleanupResult.skipped.length > 0
+                ? html`
+                    <p class="cleanup-skipped">
+                      ${this.localize.term(
+                        "codeFirst_cleanupSkipped",
+                        this.cleanupResult.skipped.length,
+                      )}
+                    </p>
+                    <ul>
+                      ${this.cleanupResult.skipped.map(
+                        (skipped) =>
+                          html`<li>
+                            ${skipped.item?.name ?? skipped.key}: ${skipped.reason}
+                          </li>`,
+                      )}
+                    </ul>
+                  `
+                : ""}
               <uui-button
                 look="secondary"
                 label=${this.localize.term("codeFirst_cleanupClose")}
@@ -309,12 +332,22 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
             `
           : html`
               <p class="cleanup-count">
-                ${this.localize.term("codeFirst_cleanupItemCount", items.length)}
+                ${this.localize.term("codeFirst_cleanupItemCount", selectedCount, items.length)}
               </p>
               ${items.length > 0
                 ? html`
                     <uui-table>
                       <uui-table-head>
+                        <uui-table-head-cell class="cleanup-select">
+                          <uui-checkbox
+                            class="cleanup-select-all"
+                            label=${this.localize.term("codeFirst_cleanupSelectAll")}
+                            hide-label
+                            ?checked=${allSelected}
+                            .indeterminate=${selectedCount > 0 && !allSelected}
+                            @change=${this.toggleAllCleanupItems}
+                          ></uui-checkbox>
+                        </uui-table-head-cell>
                         <uui-table-head-cell
                           >${this.localize.term("codeFirst_kind")}</uui-table-head-cell
                         >
@@ -331,6 +364,16 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                       ${items.map(
                         (item) => html`
                           <uui-table-row>
+                            <uui-table-cell class="cleanup-select">
+                              <uui-checkbox
+                                class="cleanup-select-item"
+                                data-key=${item.key}
+                                label=${this.localize.term("codeFirst_cleanupSelectItem", item.name)}
+                                hide-label
+                                ?checked=${this.selectedCleanupKeys.has(item.key)}
+                                @change=${() => this.toggleCleanupItem(item.key)}
+                              ></uui-checkbox>
+                            </uui-table-cell>
                             <uui-table-cell>${this.localizeKnownValue(item.kind, kindLocalizationKeys)}</uui-table-cell>
                             <uui-table-cell>${item.name}</uui-table-cell>
                             <uui-table-cell>${item.alias}</uui-table-cell>
@@ -350,7 +393,7 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
                 <uui-button
                   look="primary"
                   color="danger"
-                  ?disabled=${items.length === 0 || this.cleanupRunning}
+                  ?disabled=${selectedCount === 0 || this.cleanupRunning}
                   label=${this.cleanupRunning
                     ? this.localize.term("codeFirst_cleanupRunning")
                     : this.localize.term("codeFirst_cleanupProceed")}
@@ -865,12 +908,15 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
       }
 
       this.cleanup = result.data as unknown as CleanupResponse;
+      // Everything starts selected; the user unchecks what should stay, such as properties added by hand.
+      this.selectedCleanupKeys = new Set(this.cleanup.items.map((item) => item.key));
     } catch (error) {
       this.cleanupError =
         error instanceof Error
           ? error.message
           : this.localize.term("codeFirst_cleanupRequestFailedGeneric");
       this.cleanup = { items: [] };
+      this.selectedCleanupKeys = new Set();
     }
   }
 
@@ -878,13 +924,41 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
     this.cleanup = undefined;
     this.cleanupResult = undefined;
     this.cleanupError = undefined;
+    this.selectedCleanupKeys = new Set();
+  }
+
+  private toggleCleanupItem(key: string): void {
+    const selected = new Set(this.selectedCleanupKeys);
+    if (!selected.delete(key)) {
+      selected.add(key);
+    }
+
+    this.selectedCleanupKeys = selected;
+  }
+
+  private toggleAllCleanupItems(): void {
+    const items = this.cleanup?.items ?? [];
+    const allSelected = items.every((item) => this.selectedCleanupKeys.has(item.key));
+    this.selectedCleanupKeys = allSelected
+      ? new Set()
+      : new Set(items.map((item) => item.key));
   }
 
   private async applyCleanup(): Promise<void> {
+    const keys = (this.cleanup?.items ?? [])
+      .map((item) => item.key)
+      .filter((key) => this.selectedCleanupKeys.has(key));
+    if (keys.length === 0) {
+      return;
+    }
+
     this.cleanupRunning = true;
     this.cleanupError = undefined;
     try {
-      const result = await postShorthandumbracocodefirstbackofficeCleanup({ throwOnError: false });
+      const result = await postShorthandumbracocodefirstbackofficeCleanup({
+        body: { keys },
+        throwOnError: false,
+      });
       if (!result.response?.ok || !result.data) {
         throw new Error(
           this.localize.term(
@@ -970,6 +1044,14 @@ export default class ShorthandCodeFirstViewElement extends UmbLitElement {
     .cleanup-result {
       color: var(--code-first-positive-text);
       font-weight: 700;
+    }
+
+    .cleanup-skipped {
+      font-weight: 700;
+    }
+
+    .cleanup-select {
+      width: 1%;
     }
 
     .header-logo {

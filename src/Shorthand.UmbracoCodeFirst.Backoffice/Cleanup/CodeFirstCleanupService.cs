@@ -122,11 +122,11 @@ internal sealed class CodeFirstCleanupService(
         }
     }
 
-    private async Task<bool> RemoveWebhookAsync(CodeFirstCleanupItem item) {
+    private async Task<string?> RemoveWebhookAsync(CodeFirstCleanupItem item) {
         var ownershipKey = CodeFirstWebhookDefinitionStore.OwnershipKey(item.Alias);
         if(!Guid.TryParse(keyValueService.GetValue(ownershipKey), out var webhookKey)
             || await webhookService.GetAsync(webhookKey) is null) {
-            return false;
+            return "The webhook no longer exists.";
         }
 
         var result = await webhookService.DeleteAsync(webhookKey);
@@ -134,17 +134,40 @@ internal sealed class CodeFirstCleanupService(
             throw new InvalidOperationException($"Could not delete the webhook '{item.Alias}': {result.Status}.");
         }
 
-        return true;
+        return null;
     }
 
-    public async Task<CodeFirstCleanupResult> ApplyAsync() {
+    public Task<CodeFirstCleanupResult> ApplyAsync() => ApplyCoreAsync(null);
+
+    public Task<CodeFirstCleanupResult> ApplyAsync(IEnumerable<string> selectedKeys) {
+        ArgumentNullException.ThrowIfNull(selectedKeys);
+        return ApplyCoreAsync(selectedKeys.ToHashSet(StringComparer.Ordinal));
+    }
+
+    // The selection is only ever matched against a fresh preview, so the client cannot make the cleanup remove
+    // anything that the current code still declares.
+    private async Task<CodeFirstCleanupResult> ApplyCoreAsync(HashSet<string>? selectedKeys) {
         var preview = await PreviewAsync();
         var removed = new List<CodeFirstCleanupItem>();
         var failed = new List<CodeFirstCleanupFailure>();
+        var skipped = new List<CodeFirstCleanupSkippedItem>();
+
+        var items = preview.Items;
+        if(selectedKeys is not null) {
+            var previewKeys = preview.Items.Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
+            skipped.AddRange(selectedKeys
+                .Where(key => !previewKeys.Contains(key))
+                .Order(StringComparer.Ordinal)
+                .Select(key => new CodeFirstCleanupSkippedItem(
+                    key,
+                    null,
+                    "The item is no longer obsolete or no longer exists.")));
+            items = [.. preview.Items.Where(item => selectedKeys.Contains(item.Key))];
+        }
 
         // Compositions and members go first so obsolete types are no longer referenced when deleted, and
         // properties go before groups and tabs so a group holding only obsolete properties is empty by then.
-        foreach(var item in preview.Items
+        foreach(var item in items
                 .OrderBy(item => item.Kind switch {
                     "Composition" or "Property" => 0,
                     "Group" or "Tab" => 1,
@@ -153,18 +176,25 @@ internal sealed class CodeFirstCleanupService(
                 .ThenBy(item => item.ParentAlias, StringComparer.Ordinal)
                 .ThenBy(item => item.Alias, StringComparer.Ordinal)) {
             try {
-                if(await RemoveAsync(item)) {
+                var skipReason = await RemoveAsync(item);
+                if(skipReason is null) {
                     removed.Add(item);
+                } else {
+                    skipped.Add(new(item.Key, item, skipReason));
                 }
             } catch(Exception exception) {
                 failed.Add(new(item, exception.Message));
             }
         }
 
-        return new(removed.Count, removed, failed);
+        return new(removed.Count, removed, failed, skipped);
     }
 
-    private async Task<bool> RemoveAsync(CodeFirstCleanupItem item) {
+    /// <summary>
+    /// Removes an item from the cleanup preview.
+    /// </summary>
+    /// <returns><see langword="null"/> when the item was removed, otherwise why it was left in place.</returns>
+    private async Task<string?> RemoveAsync(CodeFirstCleanupItem item) {
         if(item.Kind == "Webhook") {
             return await RemoveWebhookAsync(item);
         }
@@ -177,7 +207,7 @@ internal sealed class CodeFirstCleanupService(
                     && string.Equals(alias, item.Alias, StringComparison.Ordinal));
 
             if(dataType is null) {
-                return false;
+                return "The Data Type no longer exists.";
             }
 
             var result = await dataTypeService.DeleteAsync(
@@ -188,13 +218,13 @@ internal sealed class CodeFirstCleanupService(
                     $"Could not delete the data type '{item.Alias}': {result.Status}.");
             }
 
-            return true;
+            return null;
         }
 
         if(item.Kind == "DocumentType") {
             var contentType = contentTypeService.Get(item.Alias);
             if(contentType is null || !IsOwned(contentType, item.Alias)) {
-                return false;
+                return "The Document Type no longer exists or is not owned by code first.";
             }
 
             var result = await contentTypeService.DeleteAsync(
@@ -205,13 +235,13 @@ internal sealed class CodeFirstCleanupService(
                     $"Could not delete the content type '{item.Alias}': {result}.");
             }
 
-            return true;
+            return null;
         }
 
         if(item.Kind == "MediaType") {
             var mediaType = mediaTypeService.Get(item.Alias);
             if(mediaType is null || !IsOwned(mediaType, item.Alias)) {
-                return false;
+                return "The Media Type no longer exists or is not owned by code first.";
             }
 
             var result = await mediaTypeService.DeleteAsync(
@@ -222,13 +252,13 @@ internal sealed class CodeFirstCleanupService(
                     $"Could not delete the media type '{item.Alias}': {result}.");
             }
 
-            return true;
+            return null;
         }
 
         if(item.Kind == "MemberType") {
             var memberType = memberTypeService.Get(item.Alias);
             if(memberType is null || !IsOwned(memberType, item.Alias)) {
-                return false;
+                return "The Member Type no longer exists or is not owned by code first.";
             }
 
             var result = await memberTypeService.DeleteAsync(
@@ -239,11 +269,11 @@ internal sealed class CodeFirstCleanupService(
                     $"Could not delete the member type '{item.Alias}': {result}.");
             }
 
-            return true;
+            return null;
         }
 
         if(item.ParentAlias is null) {
-            return false;
+            return "The item has no parent type.";
         }
 
         if(item.Kind == "Composition") {
@@ -261,24 +291,31 @@ internal sealed class CodeFirstCleanupService(
             : parent is not null && IsOwned(parent, item.ParentAlias);
 
         if(parent is null || !owned) {
-            return false;
+            return "The parent type no longer exists or is not owned by code first.";
         }
 
         if(item.Kind == "Property") {
             if(!parent.PropertyTypes.Any(property => property.Alias == item.Alias)
                 || GetInheritedPropertyAliases(parent).Contains(item.Alias)) {
-                return false;
+                return "The property no longer exists on the type or comes from a composition.";
             }
 
             parent.RemovePropertyType(item.Alias);
         } else {
             var group = parent.PropertyGroups
                 .FirstOrDefault(candidate => candidate.Alias == item.Alias);
-            if(group is null
-                || GetInheritedGroupAliases(parent).Contains(item.Alias)
-                || parent.PropertyGroups.Any(candidate => candidate.GetParentAlias() == item.Alias)
-                || group.PropertyTypes?.Any() == true) {
-                return false;
+            if(group is null || GetInheritedGroupAliases(parent).Contains(item.Alias)) {
+                return "The group or tab no longer exists on the type or comes from a composition.";
+            }
+
+            if(parent.PropertyGroups.Any(candidate => candidate.GetParentAlias() == item.Alias)) {
+                return "The tab still contains groups.";
+            }
+
+            // Removing a group that still holds properties would take properties the user did not select with
+            // it, so it is left in place until its properties are removed as well.
+            if(group.PropertyTypes?.Any() == true) {
+                return "The group or tab still holds properties that were not removed. Select its properties to remove it.";
             }
 
             parent.RemovePropertyGroup(item.Alias);
@@ -298,7 +335,7 @@ internal sealed class CodeFirstCleanupService(
                 UmbracoConstants.Security.SuperUserKey);
         }
 
-        return true;
+        return null;
     }
 
     private static void AddObsoleteMembers(
@@ -401,7 +438,7 @@ internal sealed class CodeFirstCleanupService(
     /// Removes an obsolete code-first composition. On Umbraco 19+ this also deletes the stored values of the
     /// composition's properties, which is why it only happens through the explicit cleanup action.
     /// </summary>
-    private async Task<bool> RemoveCompositionAsync(string parentAlias, string? parentKind, string compositionAlias) {
+    private async Task<string?> RemoveCompositionAsync(string parentAlias, string? parentKind, string compositionAlias) {
         IContentTypeComposition? contentType = parentKind switch {
             nameof(CodeFirstDefinitionKind.MediaType) => mediaTypeService.Get(parentAlias),
             nameof(CodeFirstDefinitionKind.MemberType) => memberTypeService.Get(parentAlias),
@@ -412,7 +449,7 @@ internal sealed class CodeFirstCleanupService(
             || ownership is null
             || !ownership.CompositionAliases.Contains(compositionAlias, StringComparer.Ordinal)
             || !contentType.ContentTypeCompositionExists(compositionAlias)) {
-            return false;
+            return "The composition is no longer on the type or is not owned by code first.";
         }
 
         contentType.RemoveContentType(compositionAlias);
@@ -430,7 +467,7 @@ internal sealed class CodeFirstCleanupService(
             parentAlias,
             contentType.Key,
             ownership.CompositionAliases.Where(alias => !string.Equals(alias, compositionAlias, StringComparison.Ordinal)));
-        return true;
+        return null;
     }
 
     private void AddTypeCleanupItems<T>(

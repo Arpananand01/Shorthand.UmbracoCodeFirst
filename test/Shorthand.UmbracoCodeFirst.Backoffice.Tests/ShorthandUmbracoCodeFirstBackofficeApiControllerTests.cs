@@ -1,4 +1,7 @@
 using System.Reflection;
+using Microsoft.AspNetCore.Mvc;
+using Shorthand.UmbracoCodeFirst.Backoffice.Cleanup;
+using Shorthand.UmbracoCodeFirst.Backoffice.Contracts;
 using Shorthand.UmbracoCodeFirst.Backoffice.Controllers;
 using Shorthand.UmbracoCodeFirst.Backoffice.Models;
 using Shorthand.UmbracoCodeFirst.Backoffice.Synchronization;
@@ -190,6 +193,40 @@ public class ShorthandUmbracoCodeFirstBackofficeApiControllerTests {
             dataType.Status.ShouldBe(nameof(SynchronizationStatus.Failed));
             dataType.Message.ShouldNotBeNull().ShouldContain("codeEditor");
         }
+    }
+
+    [Fact]
+    public async Task CleanupAsync_WithSelectedKeys_PassesThemToTheCleanupService_Async() {
+        // Arrange
+        var cleanupService = A.Fake<ICodeFirstCleanupService>();
+        CodeFirstCleanupResult expected = new(0, [], [], []);
+        A.CallTo(() => cleanupService.ApplyAsync(A<IEnumerable<string>>._)).Returns(expected);
+        CodeFirstCleanupRequest request = new(["Property::page:manualProperty"]);
+
+        // Act
+        var response = await new ShorthandUmbracoCodeFirstBackofficeApiController().CleanupAsync(request, cleanupService);
+
+        // Assert
+        response.Value.ShouldBeSameAs(expected);
+        A.CallTo(() => cleanupService.ApplyAsync(
+                A<IEnumerable<string>>.That.IsSameSequenceAs(new[] { "Property::page:manualProperty" })))
+            .MustHaveHappenedOnceExactly();
+        A.CallTo(() => cleanupService.ApplyAsync()).MustNotHaveHappened();
+    }
+
+    [Fact]
+    public async Task CleanupAsync_WithoutSelection_ReturnsBadRequestAndRemovesNothing_Async() {
+        // Arrange
+        var cleanupService = A.Fake<ICodeFirstCleanupService>();
+
+        // Act
+        var response = await new ShorthandUmbracoCodeFirstBackofficeApiController().CleanupAsync(
+            new CodeFirstCleanupRequest(null!), cleanupService);
+
+        // Assert
+        response.Result.ShouldBeOfType<BadRequestResult>();
+        A.CallTo(() => cleanupService.ApplyAsync()).MustNotHaveHappened();
+        A.CallTo(() => cleanupService.ApplyAsync(A<IEnumerable<string>>._)).MustNotHaveHappened();
     }
 
     private sealed class TestRegistry(IReadOnlyList<CodeFirstDefinition> definitions)

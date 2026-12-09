@@ -129,9 +129,13 @@ original declaring files in full. Do not distribute Debug builds if that source 
 
 **Clean up obsolete items** opens a review panel above the tabs. It lists every candidate with its
 kind, name, alias and parent, and a warning that removing a composition also deletes the content stored
-in its properties. Select **Cancel** to close it without changes, or **Proceed with cleanup** to remove
-the listed items. The panel then shows how many items were removed and the failures, and the status
-tables are reloaded. The rules for what is listed and removed are in
+in its properties. Each candidate has a checkbox and all of them start out selected; the header
+checkbox selects all or none, and the text above the table says how many of the items will be removed.
+Properties, tabs and groups added by hand to a code-first type are listed too, so uncheck them to keep
+them. Select **Cancel** to close the panel without changes, or **Proceed with cleanup** to remove the
+selected items; the button is disabled when nothing is selected. The panel then shows how many items
+were removed, the failures, and the selected items that were left in place with the reason, and the
+status tables are reloaded. The rules for what is listed and removed are in
 [Ownership and cleanup](ownership-and-cleanup.md#explicit-cleanup).
 
 ## Management API
@@ -147,7 +151,7 @@ The page uses the Management API endpoints of the package's own OpenAPI document
 | `GET generated-source/{id}` | The generated and original files for one definition. `404` when the catalog is not available. Not cached. | `BackOfficeAccess` and `SectionAccessSettings` |
 | `GET cleanup-preview` | The cleanup candidates. Changes nothing. | `BackOfficeAccess` |
 | `GET reconciliation-preview` | The latest synchronization report and the cleanup preview in one response, for diagnostics and tooling. Changes nothing. | `BackOfficeAccess` |
-| `POST cleanup` | Recomputes the candidates and removes them. Returns the number removed, the removed items and the failures. | `BackOfficeAccess` |
+| `POST cleanup` | Takes a body with `keys`, the `key` of each preview item to remove. Recomputes the candidates and removes the selected ones that are still obsolete. Returns the number removed, the removed items, the failures and the skipped items. `400` without a body. | `BackOfficeAccess` |
 
 `BackOfficeAccess` and `SectionAccessSettings` are Umbraco's authorization policies: any authenticated
 backoffice user, and a backoffice user with access to the Settings section. Requests authenticate like

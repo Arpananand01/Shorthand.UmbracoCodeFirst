@@ -15,6 +15,11 @@ export type CodeFirstCleanupItem = {
     name: string;
     parentAlias?: null | string;
     parentKind?: null | string;
+    key: string;
+};
+
+export type CodeFirstCleanupRequest = {
+    keys: Array<string>;
 };
 
 export type CodeFirstCleanupResponse = {
@@ -25,6 +30,13 @@ export type CodeFirstCleanupResult = {
     removedCount: number;
     removed: Array<CodeFirstCleanupItem>;
     failed: Array<CodeFirstCleanupFailure>;
+    skipped: Array<CodeFirstCleanupSkippedItem>;
+};
+
+export type CodeFirstCleanupSkippedItem = {
+    key: string;
+    item: null | CodeFirstCleanupItem;
+    reason: string;
 };
 
 export type CodeFirstCollectionStatus = {
@@ -175,13 +187,17 @@ export type SynchronizationReport = {
 export type SynchronizationStatus = 'Created' | 'Updated' | 'Unchanged' | 'Skipped' | 'Failed';
 
 export type PostShorthandumbracocodefirstbackofficeCleanupData = {
-    body?: never;
+    body: CodeFirstCleanupRequest;
     path?: never;
     query?: never;
     url: '/umbraco/management/api/v1/shorthandumbracocodefirstbackoffice/cleanup';
 };
 
 export type PostShorthandumbracocodefirstbackofficeCleanupErrors = {
+    /**
+     * Bad Request
+     */
+    400: unknown;
     /**
      * The resource is protected and requires an authentication token
      */
