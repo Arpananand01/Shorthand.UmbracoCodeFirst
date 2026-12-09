@@ -25,7 +25,8 @@ Media Types use `UCFMedia`. The credit fields go in a composition so other Media
 - **The properties are ordinary C# properties**, not `partial`: no published model is generated for
   Media Types.
 
-The file property uses an Image Cropper Data Type with the crops the site needs:
+The file property uses an Image Cropper Data Type with the crops the site needs, so its type is
+`ImageCropperValue`, the type the Image Cropper returns:
 
 ```csharp snippet="Site/Models/DataTypes/EditorDataTypes.cs#photo-file-data-type" title="Models/DataTypes/EditorDataTypes.cs"
 ```

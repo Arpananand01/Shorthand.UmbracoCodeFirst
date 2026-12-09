@@ -2,6 +2,7 @@
 using MySite.Models.DataTypes;
 using Shorthand.UmbracoCodeFirst;
 using Shorthand.UmbracoCodeFirst.Attributes;
+using Umbraco.Cms.Core.PropertyEditors.ValueConverters;
 
 namespace MySite.Models.Media;
 
@@ -30,7 +31,7 @@ public partial class Photo {
     // Umbraco stores uploaded media files in the property with the alias "umbracoFile".
     [UCFProperty("File", PhotoFileDataType.Alias, Alias = "umbracoFile", Mandatory = true)]
     [PhotoGroup]
-    public string? File { get; set; }
+    public ImageCropperValue? File { get; set; }
 
     [UCFProperty("Alternative text", TextDataType.Alias, SortOrder = 1, Mandatory = true)]
     [UCFDescription("Describe the photo for people who cannot see it.")]

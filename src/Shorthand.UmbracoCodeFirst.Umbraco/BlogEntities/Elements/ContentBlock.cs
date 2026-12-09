@@ -1,5 +1,6 @@
 using Shorthand.UmbracoCodeFirst.Attributes;
 using Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.DataTypes;
+using Umbraco.Cms.Core.Strings;
 
 namespace Shorthand.UmbracoCodeFirst.Umbraco.BlogEntities.Elements;
 
@@ -8,5 +9,5 @@ public partial class ContentBlock {
     [UCFProperty("Content",
         UmbracoBlogRichTextDataType.Alias,
         LabelOnTop = true)]
-    public partial string Content { get; }
+    public partial IHtmlEncodedString? Content { get; }
 }

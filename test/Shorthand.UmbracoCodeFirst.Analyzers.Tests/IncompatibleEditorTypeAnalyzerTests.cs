@@ -90,4 +90,103 @@ public class IncompatibleEditorTypeAnalyzerTests : AnalyzerTestBase {
             source,
             [("umbraco-property-editors.json", EditorMetadata)]);
     }
+
+    private const string _htmlEncodedStringMetadata = """
+        {"editors":[
+            {"alias":"Umbraco.RichText","returnType":"Umbraco.Cms.Core.Strings.IHtmlEncodedString"},
+            {"alias":"Umbraco.MarkdownEditor","returnType":"Umbraco.Cms.Core.Strings.IHtmlEncodedString"}
+        ]}
+        """;
+
+    private const string _htmlEncodedStringStubs = """
+
+        namespace Umbraco.Cms.Core.Strings {
+            public interface IHtmlEncodedString { }
+            public class HtmlEncodedString : IHtmlEncodedString { }
+        }
+        """;
+
+    [Theory]
+    [InlineData("Umbraco.RichText", "Umbraco.Cms.Core.Strings.IHtmlEncodedString?", false)]
+    [InlineData("Umbraco.MarkdownEditor", "Umbraco.Cms.Core.Strings.IHtmlEncodedString?", false)]
+    [InlineData("Umbraco.RichText", "Umbraco.Cms.Core.Strings.HtmlEncodedString?", false)]
+    [InlineData("Umbraco.RichText", "object?", false)]
+    [InlineData("Umbraco.RichText", "string?", true)]
+    [InlineData("Umbraco.MarkdownEditor", "string?", true)]
+    [InlineData("Umbraco.RichText", "int", true)]
+    public async Task UmbracoReturnType_RequiresMatchingPropertyTypeAsync(string editorAlias, string propertyType, bool reports) {
+        // Arrange
+        var propertyName = reports ? "[|Text|]" : "Text";
+        var source = SourceWithAppended($$"""
+            #nullable enable
+            using Shorthand.UmbracoCodeFirst.Attributes;
+            [UCFDataType("text", "{{editorAlias}}")]
+            public partial class TextEditor;
+            [UCFDocument("Article", Alias = "article")]
+            public partial class Article {
+                [UCFProperty("text", "text")]
+                public {{propertyType}} {{propertyName}} { get; }
+            }
+            """, _htmlEncodedStringStubs);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source, [("umbraco-property-editors.json", _htmlEncodedStringMetadata)]);
+    }
+
+    [Theory]
+    [InlineData("string")]
+    [InlineData("System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent>")]
+    public async Task ConfigurationDependentEditor_AcceptsAnyPropertyTypeAsync(string propertyType) {
+        // Arrange
+        const string metadata = """
+            {"editors":[{"alias":"Umbraco.MultiNodeTreePicker","returnType":"Umbraco.Cms.Core.Models.PublishedContent.IPublishedContent"}]}
+            """;
+        var source = SourceWithAppended($$"""
+            using Shorthand.UmbracoCodeFirst.Attributes;
+            [UCFDataType("related", "Umbraco.MultiNodeTreePicker")]
+            public partial class RelatedPicker;
+            [UCFDocument("Article", Alias = "article")]
+            public partial class Article {
+                [UCFProperty("related", "related")]
+                public {{propertyType}} Related { get; } = default!;
+            }
+            """, """
+
+            namespace Umbraco.Cms.Core.Models.PublishedContent { public interface IPublishedContent { } }
+            """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source, [("umbraco-property-editors.json", metadata)]);
+    }
+
+    [Theory]
+    [InlineData("Umbraco.Cms.Core.Models.Blocks.BlockListModel", false)]
+    [InlineData("System.Collections.Generic.IEnumerable<Umbraco.Cms.Core.Models.Blocks.BlockListItem>", false)]
+    [InlineData("Umbraco.Cms.Core.Models.Blocks.BlockListItem", true)]
+    public async Task UmbracoReturnType_AcceptsBaseTypesOfEditorTypeAsync(string propertyType, bool reports) {
+        // Arrange
+        const string metadata = """
+            {"editors":[{"alias":"Umbraco.BlockList","returnType":"Umbraco.Cms.Core.Models.Blocks.BlockListModel"}]}
+            """;
+        var propertyName = reports ? "[|Blocks|]" : "Blocks";
+        var source = SourceWithAppended($$"""
+            using Shorthand.UmbracoCodeFirst.Attributes;
+            [UCFDataType("blocks", "Umbraco.BlockList")]
+            public partial class BlocksEditor;
+            [UCFDocument("Article", Alias = "article")]
+            public partial class Article {
+                [UCFProperty("blocks", "blocks")]
+                public {{propertyType}} {{propertyName}} { get; } = default!;
+            }
+            """, """
+
+            namespace Umbraco.Cms.Core.Models.Blocks {
+                public class BlockListItem { }
+                public class BlockListModel : System.Collections.Generic.List<BlockListItem> { }
+            }
+            """);
+
+        // Act & Assert
+        await VerifyCS.VerifyAnalyzerAsync(source, [("umbraco-property-editors.json", metadata)]);
+    }
 }

@@ -44,24 +44,24 @@ on).
 | `DocumentPickerMultiple` | `Umbraco.DocumentPicker.Multiple` | `Umb.PropertyEditorUi.DocumentPicker.Multiple` | `IEnumerable<IPublishedContent>` |
 | `Dropdown` | `Umbraco.DropDown.Flexible` | `Umb.PropertyEditorUi.Dropdown` | `string` |
 | `DropdownSingle` | `Umbraco.DropDown.Single` | `Umb.PropertyEditorUi.Dropdown.Single` | `string` |
-| `ElementPicker` | `Umbraco.ElementPicker` | `Umb.PropertyEditorUi.ElementPicker` | `IPublishedElement` |
+| `ElementPicker` | `Umbraco.ElementPicker` | `Umb.PropertyEditorUi.ElementPicker` | `IEnumerable<IPublishedElement>` |
 | `EmailAddress` | `Umbraco.EmailAddress` | `Umb.PropertyEditorUi.EmailAddress` | `string` |
 | `EntityDataPicker` | `Umbraco.EntityDataPicker` | `Umb.PropertyEditorUi.EntityDataPicker` | `object` |
 | `EyeDropperColorPicker` | `Umbraco.ColorPicker.EyeDropper` | `Umb.PropertyEditorUi.EyeDropper` | `string` |
-| `FileUpload` | `Umbraco.UploadField` | `Umb.PropertyEditorUi.UploadField` | `IPublishedContent` |
-| `ImageCropper` | `Umbraco.ImageCropper` | `Umb.PropertyEditorUi.ImageCropper` | `MediaWithCrops` |
+| `FileUpload` | `Umbraco.UploadField` | `Umb.PropertyEditorUi.UploadField` | `string` |
+| `ImageCropper` | `Umbraco.ImageCropper` | `Umb.PropertyEditorUi.ImageCropper` | `ImageCropperValue` |
 | `Integer` | `Umbraco.Integer` | `Umb.PropertyEditorUi.Integer` | `int` |
 | `Label` | `Umbraco.Label` | `Umb.PropertyEditorUi.Label` | `string` |
-| `MarkdownEditor` | `Umbraco.MarkdownEditor` | `Umb.PropertyEditorUi.MarkdownEditor` | `string` |
+| `MarkdownEditor` | `Umbraco.MarkdownEditor` | `Umb.PropertyEditorUi.MarkdownEditor` | `IHtmlEncodedString` |
 | `MediaPicker` | `Umbraco.MediaPicker3` | `Umb.PropertyEditorUi.MediaPicker` | `MediaWithCrops` |
 | `MediaPickerSingle` | `Umbraco.MediaPicker.Single` | `Umb.PropertyEditorUi.MediaPicker.Single` | `MediaWithCrops` |
-| `MemberGroupPicker` | `Umbraco.MemberGroupPicker` | `Umb.PropertyEditorUi.MemberGroupPicker` | `IEnumerable<string>` |
+| `MemberGroupPicker` | `Umbraco.MemberGroupPicker` | `Umb.PropertyEditorUi.MemberGroupPicker` | `string` |
 | `MemberPicker` | `Umbraco.MemberPicker` | `Umb.PropertyEditorUi.MemberPicker` | `IPublishedContent` |
 | `MemberPickerMultiple` | `Umbraco.MemberPicker.Multiple` | `Umb.PropertyEditorUi.MemberPicker.Multiple` | `IEnumerable<IPublishedContent>` |
 | `MultiUrlPicker` | `Umbraco.MultiUrlPicker` | `Umb.PropertyEditorUi.MultiUrlPicker` | `IEnumerable<Link>` |
 | `RadioButtonList` | `Umbraco.RadioButtonList` | `Umb.PropertyEditorUi.RadioButtonList` | `string` |
 | `RepeatableTextstrings` | `Umbraco.MultipleTextstring` | `Umb.PropertyEditorUi.MultipleTextString` | `IEnumerable<string>` |
-| `RichTextEditor` | `Umbraco.RichText` | `Umb.PropertyEditorUi.Tiptap` | `string` |
+| `RichTextEditor` | `Umbraco.RichText` | `Umb.PropertyEditorUi.Tiptap` | `IHtmlEncodedString` |
 | `SingleBlock` | `Umbraco.SingleBlock` | `Umb.PropertyEditorUi.BlockSingle` | `BlockListItem` |
 | `Slider` | `Umbraco.Slider` | `Umb.PropertyEditorUi.Slider` | `decimal` |
 | `SliderRange` | `Umbraco.Slider.Range` | `Umb.PropertyEditorUi.Slider.Range` | `Range<decimal>` |
@@ -214,8 +214,12 @@ deliberately loose:
 - `IEnumerable<string>` requires an array or enumerable of `string`.
 - `IEnumerable<Umbraco...>` requires any array or enumerable (other than `string`), because the element type
   may not resolve in your compilation.
-- Any other `Umbraco...` return type is always accepted, so you can use a more specific model type (for
-  example a generated Element Type model instead of `IPublishedElement`).
+- Any other `Umbraco...` return type requires that type, a type deriving from or implementing it (for
+  example `HtmlEncodedString` for `IHtmlEncodedString`, or a generated model for `IPublishedContent`), or a
+  base type or interface of it, such as `IEnumerable<BlockListItem>` for `BlockListModel` or `object`.
+  Base types are only recognized when the Umbraco type is referenced by your project.
+- `ContentPicker` (`Umbraco.MultiNodeTreePicker`) and `UserPicker` accept any type: the picker's
+  value type depends on its configuration, and the user picker has no value converter.
 - `MediaPicker` (`Umbraco.MediaPicker3`) depends on multiplicity: a single picker expects `MediaWithCrops`
   or `IPublishedContent`, a multiple one an enumerable of those. Multiplicity is read from
   `"multiple"` in `ConfigurationJson`, or from a class deriving directly from

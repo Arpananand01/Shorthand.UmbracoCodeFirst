@@ -4,7 +4,7 @@
 @* Not marked with UCFTemplate, so this partial view does not become an Umbraco template. *@
 @switch(Model) {
     case ContentBlock content:
-        <div>@Html.Raw(content.Text)</div>
+        <div>@content.Text</div>
         break;
     case ImageBlock image when image.Image is not null:
         <figure>

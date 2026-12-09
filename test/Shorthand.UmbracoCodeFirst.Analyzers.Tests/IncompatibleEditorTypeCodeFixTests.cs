@@ -158,4 +158,47 @@ public class IncompatibleEditorTypeCodeFixTests : AnalyzerTestBase {
             nameof(IncompatibleEditorTypeCodeFixProvider),
             [("umbraco-property-editors.json", metadata)]);
     }
+
+    [Fact]
+    public async Task ChangeType_RichTextStringProperty_UsesHtmlEncodedStringAsync() {
+        // Arrange
+        const string metadata = """
+            {"editors":[{"alias":"Umbraco.RichText","returnType":"Umbraco.Cms.Core.Strings.IHtmlEncodedString"}]}
+            """;
+        const string stubs = """
+
+            namespace Umbraco.Cms.Core.Strings { public interface IHtmlEncodedString; }
+            """;
+        var source = SourceWithAppended("""
+            #nullable enable
+            using Shorthand.UmbracoCodeFirst.Attributes;
+            using Umbraco.Cms.Core.Strings;
+            [UCFDataType("richText", "Umbraco.RichText")]
+            public partial class RichTextEditor;
+            [UCFDocument("Article")]
+            public partial class Article {
+                [UCFProperty("Body", "richText")]
+                public string? [|Body|] { get; }
+            }
+            """, stubs);
+        var fixedSource = SourceWithAppended("""
+            #nullable enable
+            using Shorthand.UmbracoCodeFirst.Attributes;
+            using Umbraco.Cms.Core.Strings;
+            [UCFDataType("richText", "Umbraco.RichText")]
+            public partial class RichTextEditor;
+            [UCFDocument("Article")]
+            public partial class Article {
+                [UCFProperty("Body", "richText")]
+                public IHtmlEncodedString? Body { get; }
+            }
+            """, stubs);
+
+        // Act & Assert
+        await VerifyFixCS.VerifyCodeFixAsync(
+            source,
+            fixedSource,
+            nameof(IncompatibleEditorTypeCodeFixProvider),
+            [("umbraco-property-editors.json", metadata)]);
+    }
 }

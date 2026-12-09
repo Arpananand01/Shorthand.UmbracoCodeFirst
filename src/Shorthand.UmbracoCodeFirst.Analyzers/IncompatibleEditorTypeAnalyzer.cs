@@ -78,7 +78,7 @@ public sealed class IncompatibleEditorTypeAnalyzer : DiagnosticAnalyzer {
                         : null;
                     var compatible = editorAlias == MediaPickerCompatibility.EditorAlias
                         ? MediaPickerCompatibility.IsCompatible(property.Property.Type, multiple)
-                        : EditorCompatibilityHelpers.IsCompatible(property.Property.Type, editor.ReturnType);
+                        : EditorCompatibilityHelpers.IsCompatible(endContext.Compilation, property.Property.Type, editorAlias, editor.ReturnType);
                     if(compatible) {
                         continue;
                     }
