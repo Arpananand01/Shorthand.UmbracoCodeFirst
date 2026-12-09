@@ -90,12 +90,13 @@
 
 .exampleGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 2rem;
   align-items: start;
 }
 
 .exampleCode :global(.theme-code-block) {
+  --ifm-code-font-size: 85%;
   margin-bottom: 0;
 }
 

@@ -88,8 +88,8 @@ function Example(): ReactNode {
           From a C# class to the backoffice
         </Heading>
         <p className={styles.sectionLead}>
-          Declare the type once. The generator writes the published model, and startup synchronization creates
-          or updates the Document Type in Umbraco.
+          Declare the type once. The source generator gives you typed aliases and models at compile time, and
+          startup synchronization creates or updates the Data Type in Umbraco.
         </p>
         <div className={styles.exampleGrid}>
           <div className={styles.exampleCode}>
