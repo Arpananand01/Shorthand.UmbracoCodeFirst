@@ -5,6 +5,7 @@ using Shorthand.UmbracoCodeFirst.PropertyEditors;
 namespace MySite.Models.DataTypes;
 
 [UCFDataType("Heading", typeof(UmbracoEditors.TextBox), typeof(HeadingConfiguration))]
+[UCFFolderPath("My Site")]
 public partial class HeadingDataType;
 
 public sealed class HeadingConfiguration : UmbracoEditors.TextBox.Configuration {

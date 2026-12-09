@@ -1,0 +1,24 @@
+@* <snippet:block-partial> *@
+@using MySite.Models.Elements
+@model IPublishedElement
+@* Not marked with UCFTemplate, so this partial view does not become an Umbraco template. *@
+@switch(Model) {
+    case ContentBlock content:
+        <div>@Html.Raw(content.Text)</div>
+        break;
+    case ImageBlock image when image.Image is not null:
+        <figure>
+            <img src="@image.Image.GetCropUrl("card")" alt="@image.Caption" />
+            @if(!string.IsNullOrEmpty(image.Caption)) {
+                <figcaption>@image.Caption</figcaption>
+            }
+        </figure>
+        break;
+    case QuoteBlock quote:
+        <blockquote>
+            <p>@quote.Quote</p>
+            <footer>@quote.Author</footer>
+        </blockquote>
+        break;
+}
+@* </snippet:block-partial> *@

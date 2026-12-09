@@ -5,8 +5,117 @@ title: "The backoffice page and cleanup"
 
 # The backoffice page and cleanup
 
-Part of the Getting started guide.
+The site now uses every kind of definition. This step tours the **Code First** page you have been
+glancing at, renames something to see how obsolete definitions are cleaned up, and looks at the help
+you get in the IDE while writing declarations.
 
-:::note
-This page is being written.
+## The Code First page
+
+Open **Settings**, then **Code First** under **Advanced**.
+
+{/* screenshot: the Code First page with the header tiles and the Document types tab */}
+
+**The header** shows the overall result of the last synchronization, when it ran, and tiles with the
+number of generated definitions and how many were created, updated, skipped and failed. Failures are
+highlighted.
+
+**One tab per kind of definition**: Data types, Document types, Element types, Media types, Member
+types, Templates, Languages and Webhooks. A tab is only shown when the site declares something of that
+kind. When something failed, the page opens on the first tab with a failure.
+
+Each row shows the name, alias, folder, number of properties and the synchronization status, with a
+message for skipped and failed items. The statuses are:
+
+| Status | Meaning |
+| ------ | ------- |
+| Created | It did not exist and was created. |
+| Updated | It is owned by Code First and was changed to match the code. |
+| Unchanged | It is owned by Code First and already matched. |
+| Skipped | It was not applied, usually because something with the same alias exists that Code First does not own. |
+| Failed | An error occurred; the message says why. The other definitions are still synchronized. |
+| Pending | The site has not finished its first synchronization since it started. |
+
+**Expand a row** to see what the code declares: settings such as icon, variations, templates,
+allowed children, collection and history cleanup, the compositions, and every property with its
+Data Type, tab or group, mandatory setting and validation. Member Type properties also show the
+sensitive data and member access settings.
+
+**Row actions** open the item in its Umbraco workspace, and **View generated code** shows the C#
+the generator wrote for it next to your original declaration, in a read-only viewer.
+
+{/* screenshot: the generated code viewer for the Blog Post */}
+
+The generated code viewer is a development aid. It only works when the project with the declarations
+is built in the **Debug** configuration and the site runs in the **Development** environment, and only
+for users with access to the Settings section. Debug builds embed the source in the assembly, so do
+not deploy Debug builds if the source is sensitive.
+
+The report on the page is kept in memory: restarting the site synchronizes again and replaces it.
+
+## Clean up obsolete definitions
+
+Synchronization never deletes anything. Rename the Quote block's Author property to see what that
+means: change `[UCFProperty("Author", ...)]` to `[UCFProperty("Attribution", ...)]` and restart. The
+Quote block now has an **Attribution** property, and the old **Author** property is still there,
+with its content, because removing it from code does not remove it from Umbraco.
+
+To remove it, select **Clean up obsolete items** on the Code First page. A preview lists every
+candidate with its kind, name, alias and parent:
+
+{/* screenshot: the cleanup preview listing the Author property of the Quote block */}
+
+Select **Cancel** to leave everything as it is, or **Proceed with cleanup** to delete the listed
+items. The result says how many were removed and lists anything Umbraco refused to delete, for
+example a Data Type that is still in use.
+
+The cleanup only considers definitions Code First owns:
+
+- Data Types, Document Types, Element Types, Media Types and Member Types that are no longer declared;
+- properties of owned types that are no longer declared, and tabs and groups left empty by that;
+- compositions that Code First added and that are no longer declared (removing a composition deletes
+  the content stored in its properties);
+- Webhooks whose declaration was removed.
+
+Anything created in the backoffice, properties that come from a composition, Templates and Languages
+are never candidates. The preview and the cleanup both work from the current code, so nothing is
+deleted that the preview did not show. See [Ownership and cleanup](../how-it-works/ownership-and-cleanup.md).
+
+:::danger
+Cleanup deletes content. Removing a property or composition deletes the values stored in it on every
+item. Read the preview carefully and back up the database before you proceed on a site with real
+content.
 :::
+
+## Help in the IDE
+
+The analyzers run in Visual Studio, Rider and VS Code as you type, and in every build. Most of the
+diagnostics you met in this guide have code fixes (the light bulb):
+
+| Diagnostic | Code fix |
+| ---------- | -------- |
+| [UCF100](../analyzers/ucf100.md) invalid alias | Change the alias to a valid one. |
+| [UCF102](../analyzers/ucf102.md) repeated tab or group | Create a shared layout attribute. |
+| [UCF103](../analyzers/ucf103.md) repeated validation | Create a shared validation attribute. |
+| [UCF105](../analyzers/ucf105.md) property outside a content type | Add `UCFDocument` to the class. |
+| [UCF106](../analyzers/ucf106.md) composition target is not a code-first type | Add the type attribute to the target. |
+| [UCF107](../analyzers/ucf107.md) duplicate or cyclic composition | Remove the composition. |
+| [UCF108](../analyzers/ucf108.md) unknown editor alias | Use the closest known alias. |
+| [UCF109](../analyzers/ucf109.md) property type does not match the editor | Change the property type. |
+| [UCF115](../analyzers/ucf115.md) invalid collection configuration class | Inherit from `CodeFirstCollectionConfiguration`. |
+| [UCF117](../analyzers/ucf117.md) generated alias used in an attribute | Use the alias string. |
+| [UCF119](../analyzers/ucf119.md) default template not allowed | Add it to `AllowedTemplateAliases`. |
+| [UCF127](../analyzers/ucf127.md) property varies more than its type | Set the variation on the type, or remove it from the property. |
+| [UCF129](../analyzers/ucf129.md) member property outside a Member Type | Use `UCFProperty`. |
+| [UCF130](../analyzers/ucf130.md) mandatory message without `Mandatory` | Set `Mandatory = true`, or remove the message. |
+| [UCF131](../analyzers/ucf131.md) invalid history cleanup | Remove the attribute or the conflicting values. |
+| [UCF132](../analyzers/ucf132.md) duplicate color | Remove the duplicate. |
+
+The [Analyzers](../analyzers/index.md) section has a page for every diagnostic.
+
+:::tip
+The IDE runs the generator and analyzers from the package. If you build the library from source and
+the IDE shows errors the command-line build does not, rebuild in the Debug configuration: IDEs load
+the Debug build of a referenced generator.
+:::
+
+Next: [Going to production](production.md).

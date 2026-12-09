@@ -1,0 +1,42 @@
+@* <snippet:blog-post-view> *@
+@using MySite.Models.Documents
+@using MySite.Models.Elements
+@using MySite.Models.Languages
+@attribute [UCFTemplate("Blog Post")]
+@inherits UmbracoViewPage<BlogPost>
+@{
+    Layout = "BaseLayout.cshtml";
+    ViewData["Title"] = Model.SeoTitle ?? Model.Title;
+}
+<article>
+    <h1>@Model.Title</h1>
+    <p>
+        <time datetime="@Model.PublishDate.ToString("yyyy-MM-dd")">@Model.PublishDate.ToShortDateString()</time>
+        · @Model.ReadingTime min
+    </p>
+
+    @if(Model.MainImage is not null) {
+        <img src="@Model.MainImage.GetCropUrl("card")" alt="" />
+    }
+
+    @if(Model.Body is not null) {
+        foreach(var block in Model.Body) {
+            // Umbraco stores color picker values without the leading #.
+            var background = (block.Settings as BlockSettings)?.Background;
+            <section style="@(background is null ? null : $"background: #{background}")">
+                @await Html.PartialAsync("~/Views/Partials/Block.cshtml", block.Content)
+            </section>
+        }
+    }
+
+    @* <snippet:culture-accessor> *@
+    @{
+        // Title reads the current request's culture; GetTitle reads a specific one.
+        var swedishTitle = Model.GetTitle(Swedish.IsoCode, fallback: Fallback.ToLanguage);
+    }
+    @if(!string.IsNullOrEmpty(swedishTitle) && swedishTitle != Model.Title) {
+        <p lang="@Swedish.IsoCode">@swedishTitle</p>
+    }
+    @* </snippet:culture-accessor> *@
+</article>
+@* </snippet:blog-post-view> *@

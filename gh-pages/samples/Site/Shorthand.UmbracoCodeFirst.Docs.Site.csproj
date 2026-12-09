@@ -1,3 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <!-- The example site built in the Getting started guide. Settings are in ../Directory.Build.props. -->
+  <PropertyGroup>
+    <RootNamespace>MySite</RootNamespace>
+  </PropertyGroup>
 </Project>

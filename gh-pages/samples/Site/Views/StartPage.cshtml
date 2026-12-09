@@ -1,0 +1,41 @@
+@* <snippet:start-page-view> *@
+@using MySite.Models.Documents
+@using MySite.Models.Elements
+@using Umbraco.Cms.Core.Models.Blocks
+@attribute [UCFTemplate("Start Page")]
+@inherits UmbracoViewPage<StartPage>
+@{
+    Layout = "BaseLayout.cshtml";
+    var settings = Model.SiteSettings?.OfType<SiteSettings>().FirstOrDefault();
+    ViewData["Title"] = Model.SeoTitle ?? settings?.SiteName;
+}
+@* A single block property returns the block item; its Content is the generated Hero model. *@
+@if(Model.Hero?.Content is Hero hero) {
+    <header>
+        <h1>@hero.Heading</h1>
+        <p>@hero.Introduction</p>
+    </header>
+}
+
+@if(Model.PageContent is not null) {
+    foreach(var item in Model.PageContent) {
+        <div class="col-@item.ColumnSpan">
+            @if(item.Content is TwoColumns) {
+                foreach(BlockGridArea area in item.Areas) {
+                    <div class="area-@area.Alias">
+                        @foreach(var child in area) {
+                            @await Html.PartialAsync("~/Views/Partials/Block.cshtml", child.Content)
+                        }
+                    </div>
+                }
+            } else {
+                @await Html.PartialAsync("~/Views/Partials/Block.cshtml", item.Content)
+            }
+        </div>
+    }
+}
+
+@if(settings?.ContactEmail is { Length: > 0 } email) {
+    <footer><a href="mailto:@email">@email</a></footer>
+}
+@* </snippet:start-page-view> *@
